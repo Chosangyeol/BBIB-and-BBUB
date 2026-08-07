@@ -17,9 +17,40 @@ public class PlayerController : MonoBehaviour
     Effector effector;
     Rigidbody2D rb;
     Vector2 moveInput;
+    RopeSystem rope;
+    bool inputEnabled = true;
 
     public PlayerId Id => playerId;
-    public Rigidbody2D Rb => rb != null ? rb : rb = GetComponent<Rigidbody2D>();
+    public bool InputEnabled => inputEnabled;
+    public float MoveSpeed => moveSpeed;
+    public Rigidbody2D Body => rb != null ? rb : rb = GetComponent<Rigidbody2D>();
+
+    public void SetRope(RopeSystem ropeSystem)
+    {
+        rope = ropeSystem;
+    }
+
+    public void SetInputEnabled(bool enabled)
+    {
+        inputEnabled = enabled;
+        moveInput = Vector2.zero;
+    }
+
+    public void Configure(PlayerId id, float speed, RopeSystem ropeSystem)
+    {
+        playerId = id;
+        moveSpeed = speed;
+        rope = ropeSystem;
+    }
+
+    /// <summary>세팅 연출용 강제 이동.</summary>
+    public void TeleportTo(Vector2 worldPosition)
+    {
+        if (rb == null)
+            rb = GetComponent<Rigidbody2D>();
+        rb.position = worldPosition;
+        transform.position = worldPosition;
+    }
 
     void Awake()
     {
@@ -33,17 +64,26 @@ public class PlayerController : MonoBehaviour
 
     void Update()
     {
+        if (!inputEnabled)
+        {
+            moveInput = Vector2.zero;
+            return;
+        }
         moveInput = ReadMoveInput();
     }
 
     void FixedUpdate()
     {
+        if (!inputEnabled)
+            return;
+
         if (moveInput.sqrMagnitude > 0.001f)
             rb.AddForce(moveInput * thrust, ForceMode2D.Force);
 
+        float maxAllowedSpeed = effector != null ? effector.CalculateMoveSpeed(moveSpeed) : moveSpeed;
         Vector2 v = rb.linearVelocity;
-        if (v.magnitude > effector.CalculateMoveSpeed(moveSpeed))
-            rb.linearVelocity = v.normalized * effector.CalculateMoveSpeed(moveSpeed);
+        if (v.magnitude > maxAllowedSpeed)
+            rb.linearVelocity = v.normalized * maxAllowedSpeed;
     }
 
     Vector2 ReadMoveInput()

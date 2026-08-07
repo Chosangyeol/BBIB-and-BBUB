@@ -3,10 +3,37 @@ using System.Collections.Generic;
 using UnityEngine.Serialization;
 using System.Collections.ObjectModel;
 
+public enum RopeLimitResponse
+{
+    RestrictMovingPlayer,
+    NotifyOnly
+}
+
+public readonly struct RopeLimitContext
+{
+    public readonly PlayerController Mover;
+    public readonly Vector2 From;
+    public readonly Vector2 RequestedPosition;
+    public readonly Transform OtherPlayer;
+    public readonly float MaximumLength;
+
+    public RopeLimitContext(PlayerController mover, Vector2 from, Vector2 requestedPosition,
+        Transform otherPlayer, float maximumLength)
+    {
+        Mover = mover;
+        From = from;
+        RequestedPosition = requestedPosition;
+        OtherPlayer = otherPlayer;
+        MaximumLength = maximumLength;
+    }
+}
+
 /// <summary>
 /// P1–P2 베를렛 밧줄.
 /// Peg 감기/충돌 판정은 Collider2D(OverlapPoint, ClosestPoint) + Linecast/Raycast로 수행한다.
+/// Scene 뷰에서도 LineRenderer와 세그먼트 기즈모를 미리볼 수 있다.
 /// </summary>
+[ExecuteAlways]
 [RequireComponent(typeof(LineRenderer))]
 public class RopeSystem : MonoBehaviour
 {
@@ -35,6 +62,7 @@ public class RopeSystem : MonoBehaviour
 
     [Header("Length Limit")]
     [SerializeField, Min(0f)] float maximumLength = 12f;
+    [SerializeField] RopeLimitResponse limitResponse = RopeLimitResponse.RestrictMovingPlayer;
     [SerializeField] float tensionStrength = 120f;
     [SerializeField] float tensionDamping = 8f;
 
@@ -48,6 +76,15 @@ public class RopeSystem : MonoBehaviour
     [SerializeField] float straightDeviation = 0.4f;
     [SerializeField] float tautRatio = 0.85f;
 
+    [Header("Scene Preview")]
+    [Tooltip("에디터 Scene 뷰에서 시작 경로를 LineRenderer로 미리 그립니다.")]
+    [SerializeField] bool previewInSceneView = true;
+    [Tooltip("세그먼트(파티클) 위치를 기즈모 구로 표시합니다.")]
+    [SerializeField] bool showSegmentGizmos = true;
+    [SerializeField] float segmentGizmoRadius = 0.07f;
+    [SerializeField] Color segmentGizmoColor = new Color(1f, 0.82f, 0.25f, 0.95f);
+    [SerializeField] Color segmentEndpointColor = new Color(0.35f, 0.85f, 1f, 1f);
+
     LineRenderer line;
     Vector2[] pos;
     Vector2[] prev;
@@ -56,14 +93,22 @@ public class RopeSystem : MonoBehaviour
     bool cleared;
     bool initialized;
     bool broken;
+    bool stageSetupMode;
 
     readonly RaycastHit2D[] hitBuffer = new RaycastHit2D[16];
     readonly List<Vector2> wrapRingBuffer = new List<Vector2>(64);
 
+    Vector3 previewP1;
+    Vector3 previewP2;
+    int previewPegSignature;
+    int previewSettingsSignature;
+
+    public event System.Action<RopeLimitContext> LengthLimitReached;
     public event System.Action RopeBroken;
 
     public bool IsCleared => cleared;
     public bool IsBroken => broken;
+    public bool IsStageSetupMode => stageSetupMode;
     public bool IsWrapped => Mathf.Abs(WrapAngle) > clearWindingRadians || HasPegContact();
     public float WrapAngle => MeasureMaxWinding();
     public float PegRadius => pegRadius;
@@ -116,29 +161,100 @@ public class RopeSystem : MonoBehaviour
     public void SetPlayers(Rigidbody2D p1, Rigidbody2D p2) { player1 = p1; player2 = p2; }
     public void SetMaximumLength(float length) => maximumLength = Mathf.Max(0f, length);
 
+    /// <summary>스테이지 세팅 연출 시작: 클리어 판정 중지, 길이 확장 허용.</summary>
+    public void BeginStageSetup()
+    {
+        stageSetupMode = true;
+        cleared = false;
+        broken = false;
+        if (line != null)
+            line.enabled = true;
+    }
+
+    /// <summary>세팅 종료: 현재 경로 길이로 rest length를 고정해 팽팽한 플레이 상태로 전환.</summary>
+    public void EndStageSetup()
+    {
+        stageSetupMode = false;
+        if (pos != null && pos.Length > 1)
+        {
+            float pathLen = Mathf.Max(0.01f, MeasurePathLength());
+
+            if (maximumLength > 0f)
+            {
+                totalRestLength = Mathf.Min(pathLen, maximumLength);
+            }
+            else
+            {
+                totalRestLength = pathLen;
+            }
+
+            restLength = totalRestLength / Mathf.Max(1, pos.Length - 1);
+
+            for (int i = 0; i < pos.Length; i++)
+                prev[i] = pos[i];
+        }
+    }
+
+    public void ForceRebuildRope()
+    {
+        if (player1 == null || player2 == null)
+            return;
+        initialized = false;
+        BuildRope();
+    }
+
     public void BreakRope()
     {
         if (broken)
             return;
         broken = true;
-        line.enabled = false;
+        if (line != null)
+            line.enabled = false;
         RopeBroken?.Invoke();
     }
+
+    void OnEnable()
+    {
+        EnsureLineRenderer();
+        if (!Application.isPlaying && previewInSceneView)
+            RefreshScenePreview(force: true);
+    }
+
+    void OnValidate()
+    {
+        maximumLength = Mathf.Max(0f, maximumLength);
+
+#if UNITY_EDITOR
+        if (!Application.isPlaying && previewInSceneView)
+        {
+            UnityEditor.EditorApplication.delayCall -= RefreshScenePreviewFromEditor;
+            UnityEditor.EditorApplication.delayCall += RefreshScenePreviewFromEditor;
+        }
+#endif
+    }
+
+#if UNITY_EDITOR
+    void RefreshScenePreviewFromEditor()
+    {
+        if (this == null || Application.isPlaying)
+            return;
+        RefreshScenePreview(force: true);
+    }
+#endif
 
     void Awake()
     {
         if (legacyPeg != null && !pegs.Contains(legacyPeg))
             pegs.Insert(0, legacyPeg);
 
-        line = GetComponent<LineRenderer>();
-        line.useWorldSpace = true;
-        line.textureMode = LineTextureMode.Stretch;
-        line.numCapVertices = 4;
-        line.numCornerVertices = 4;
+        EnsureLineRenderer();
     }
 
     void Start()
     {
+        if (!Application.isPlaying)
+            return;
+
         RemoveMissingPegs();
         EnsurePegComponents();
         if (!initialized && player1 != null && player2 != null && pegs.Count > 0)
@@ -147,19 +263,150 @@ public class RopeSystem : MonoBehaviour
 
     void FixedUpdate()
     {
-        if (!initialized || cleared || broken)
+        if (!Application.isPlaying || !initialized || broken)
+            return;
+
+        if (cleared && !stageSetupMode)
             return;
 
         Simulate(Time.fixedDeltaTime);
-        ApplyTension();
-        CheckClear();
+
+        if (stageSetupMode)
+            ExpandRestLengthIfNeeded();
+        else
+        {
+            ApplyTension();
+            CheckClear();
+        }
     }
 
     void LateUpdate()
     {
+        if (!Application.isPlaying)
+            return;
         if (!initialized || broken)
             return;
         DrawRope();
+    }
+
+    void OnDrawGizmos()
+    {
+        if (!Application.isPlaying && previewInSceneView && IsPreviewDirty())
+            RefreshScenePreview(force: false);
+
+        if (!showSegmentGizmos || pos == null || pos.Length == 0)
+            return;
+
+        for (int i = 0; i < pos.Length; i++)
+        {
+            bool endpoint = i == 0 || i == pos.Length - 1;
+            Gizmos.color = endpoint ? segmentEndpointColor : segmentGizmoColor;
+            Gizmos.DrawSphere(pos[i], endpoint ? segmentGizmoRadius * 1.25f : segmentGizmoRadius);
+        }
+
+        Gizmos.color = segmentGizmoColor;
+        for (int i = 0; i < pos.Length - 1; i++)
+            Gizmos.DrawLine(pos[i], pos[i + 1]);
+    }
+
+    void EnsureLineRenderer()
+    {
+        if (line == null)
+            line = GetComponent<LineRenderer>();
+        if (line == null)
+            return;
+
+        line.useWorldSpace = true;
+        line.textureMode = LineTextureMode.Stretch;
+        line.numCapVertices = 4;
+        line.numCornerVertices = 4;
+        if (line.sharedMaterial == null)
+        {
+            Shader shader = Shader.Find("Sprites/Default");
+            if (shader != null)
+                line.sharedMaterial = new Material(shader);
+        }
+    }
+
+    void RefreshScenePreview(bool force)
+    {
+        if (Application.isPlaying || !previewInSceneView)
+            return;
+        if (player1 == null || player2 == null)
+            return;
+
+        EnsureLineRenderer();
+        RemoveMissingPegs();
+
+        initialized = false;
+        broken = false;
+        cleared = false;
+        BuildRope();
+        DrawRope();
+        CachePreviewSignature();
+    }
+
+    bool IsPreviewDirty()
+    {
+        if (player1 == null || player2 == null)
+            return false;
+        if ((Vector3)player1.position != previewP1 || (Vector3)player2.position != previewP2)
+            return true;
+        if (ComputePegSignature() != previewPegSignature)
+            return true;
+        if (ComputeSettingsSignature() != previewSettingsSignature)
+            return true;
+        return pos == null || pos.Length == 0;
+    }
+
+    void CachePreviewSignature()
+    {
+        previewP1 = player1 != null ? (Vector3)player1.position : Vector3.zero;
+        previewP2 = player2 != null ? (Vector3)player2.position : Vector3.zero;
+        previewPegSignature = ComputePegSignature();
+        previewSettingsSignature = ComputeSettingsSignature();
+    }
+
+    int ComputePegSignature()
+    {
+        unchecked
+        {
+            int hash = 17;
+            for (int i = 0; i < pegs.Count; i++)
+            {
+                Transform peg = pegs[i];
+                if (peg == null)
+                {
+                    hash = hash * 31;
+                    continue;
+                }
+                Vector3 p = peg.position;
+                Vector3 s = peg.lossyScale;
+                hash = hash * 31 + p.GetHashCode();
+                hash = hash * 31 + s.GetHashCode();
+                Peg pegComp = peg.GetComponent<Peg>();
+                if (pegComp != null)
+                {
+                    hash = hash * 31 + pegComp.WrapTurnsOnStart;
+                    hash = hash * 31 + (pegComp.WrapCounterClockwise ? 1 : 0);
+                }
+            }
+            return hash;
+        }
+    }
+
+    int ComputeSettingsSignature()
+    {
+        unchecked
+        {
+            int hash = 17;
+            hash = hash * 31 + segmentCount;
+            hash = hash * 31 + initialExtraTurns.GetHashCode();
+            hash = hash * 31 + wrapRaySamples;
+            hash = hash * 31 + particleRadius.GetHashCode();
+            hash = hash * 31 + pegRadius.GetHashCode();
+            return hash;
+        }
     }
 
     void EnsurePegComponents()
@@ -175,7 +422,9 @@ public class RopeSystem : MonoBehaviour
 
     void BuildRope()
     {
-        EnsurePegComponents();
+        if (Application.isPlaying)
+            EnsurePegComponents();
+
         Vector2[] path = BuildInitialPath(initialExtraTurns);
         float pathLength = 0f;
         for (int i = 1; i < path.Length; i++)
@@ -183,6 +432,11 @@ public class RopeSystem : MonoBehaviour
 
         if (pathLength < 0.01f)
             pathLength = Vector2.Distance(player1.position, player2.position);
+
+        if (maximumLength > 0f)
+        {
+            pathLength = Mathf.Min(pathLength, maximumLength);
+        }
 
         segmentCount = Mathf.Max(16, segmentCount);
         restLength = pathLength / segmentCount;
@@ -241,7 +495,6 @@ public class RopeSystem : MonoBehaviour
             AppendWrapAroundPeg(path, ref cursor, pegs[i], turns, ccw);
         }
 
-        // Peg에 횟수가 하나도 없으면 첫 Peg에 RopeSystem 기본 횟수로 감음 (기본: 시계방향)
         if (!anyWrapFlag && pegs.Count > 0 && pegs[0] != null)
         {
             Peg first = pegs[0].GetComponent<Peg>();
@@ -262,14 +515,10 @@ public class RopeSystem : MonoBehaviour
             return;
         }
 
-        // 콜라이더 없음 → 원형 폴백
         Vector2 c = pegTransform.position;
         AppendWrapAroundCircle(path, ref cursor, c, pegRadius + particleRadius, extraTurns, counterClockwise);
     }
 
-    /// <summary>
-    /// Peg 중심 바깥에서 안쪽으로 Raycast해 표면 링을 샘플링한 뒤, 지정 방향으로 감는 경로를 만든다.
-    /// </summary>
     void AppendWrapAroundCollider(List<Vector2> path, ref Vector2 cursor, Collider2D col, float extraTurns, bool counterClockwise)
     {
         Vector2 center = col.bounds.center;
@@ -314,7 +563,6 @@ public class RopeSystem : MonoBehaviour
         int turns = Mathf.Max(1, Mathf.RoundToInt(Mathf.Max(1f, extraTurns)));
         int steps = wrapRingBuffer.Count * turns;
         int ringCount = wrapRingBuffer.Count;
-        // 샘플이 각도 증가(CCW) 순이므로, 시계방향은 인덱스를 감소시킨다.
         int stepDir = counterClockwise ? 1 : -1;
         for (int s = 1; s <= steps; s++)
         {
@@ -343,7 +591,6 @@ public class RopeSystem : MonoBehaviour
         }
         else
         {
-            // 시계방향: minus 접선 쌍, 각도를 감소시키며 감음
             GetTangentAngles(cursor, c, r, out _, out float tInMinus);
             GetTangentAngles(p2, c, r, out _, out float tOutMinus);
             entry = tInMinus;
@@ -382,7 +629,6 @@ public class RopeSystem : MonoBehaviour
             PinEnds();
         }
 
-        // 충돌 해석은 스텝당 한 번만 수행한다 (반복마다 하면 Linecast 폭증).
         CollideWithPegs();
         PinEnds();
     }
@@ -395,6 +641,27 @@ public class RopeSystem : MonoBehaviour
         prev[0] = p1;
         pos[pos.Length - 1] = p2;
         prev[pos.Length - 1] = p2;
+    }
+
+    void ExpandRestLengthIfNeeded()
+    {
+        if (pos == null || pos.Length < 2)
+            return;
+
+        float pathLen = MeasurePathLength();
+        if (pathLen <= totalRestLength + 0.001f)
+            return;
+
+        if (maximumLength > 0f)
+        {
+            totalRestLength = Mathf.Min(pathLen, maximumLength);
+        }
+        else
+        {
+            totalRestLength = pathLen;
+        }
+
+        restLength = totalRestLength / (pos.Length - 1);
     }
 
     void SatisfyDistanceConstraints()
@@ -420,7 +687,6 @@ public class RopeSystem : MonoBehaviour
         }
     }
 
-    /// <summary>모든 Peg Collider에 대해 파티클/선분 충돌을 Physics2D로 해석.</summary>
     void CollideWithPegs()
     {
         float skin = particleRadius;
@@ -433,7 +699,6 @@ public class RopeSystem : MonoBehaviour
             Collider2D col = GetPegCollider(pegTransform);
             if (col == null)
             {
-                // 콜라이더 없는 레거시 Peg → 원형 폴백
                 Vector2 c = pegTransform.position;
                 float minDist = pegRadius + particleRadius;
                 CollideParticlesWithCircle(c, minDist);
@@ -465,10 +730,6 @@ public class RopeSystem : MonoBehaviour
         }
     }
 
-    /// <summary>
-    /// OverlapPoint로 내부 판정 → 바깥에서 Linecast로 표면/법선 확보 → skin만큼 밖으로.
-    /// 내부가 아니면 ClosestPoint로 근접 표면 스키닝.
-    /// </summary>
     Vector2 ResolvePointAgainstCollider(Collider2D col, Vector2 p, float skin)
     {
         if (col.OverlapPoint(p))
@@ -515,7 +776,6 @@ public class RopeSystem : MonoBehaviour
             Vector2 a = pos[i];
             Vector2 b = pos[i + 1];
 
-            // 선분이 Peg를 관통하면 Linecast 히트로 밀어냄
             if (TryLinecastCollider(a, b, col, out RaycastHit2D hit) ||
                 TryLinecastCollider(b, a, col, out hit))
             {
@@ -527,7 +787,6 @@ public class RopeSystem : MonoBehaviour
                 continue;
             }
 
-            // 중점이 내부인 경우 (양 끝이 밖에 있어도 관통)
             Vector2 mid = (a + b) * 0.5f;
             if (col.OverlapPoint(mid))
             {
@@ -650,9 +909,6 @@ public class RopeSystem : MonoBehaviour
 
     bool HasPegContact()
     {
-        if (pos == null || pos.Length < 2)
-            return false;
-
         float pad = particleRadius + clearContactPadding;
         float padSq = pad * pad;
 
@@ -747,22 +1003,21 @@ public class RopeSystem : MonoBehaviour
         if (pos == null)
             return;
 
+        EnsureLineRenderer();
+        if (line == null)
+            return;
+
+        line.enabled = !broken;
         line.positionCount = pos.Length;
         for (int i = 0; i < pos.Length; i++)
             line.SetPosition(i, pos[i]);
 
-        // 장력이 생기기 전까지는 기본색, 늘어나기 시작하면 빨간색으로 전환한다.
         float t = Tension > 0f ? Mathf.InverseLerp(0f, 0.5f, Tension) : 0f;
         Color color = Color.Lerp(ropeColor, tautColor, Mathf.Clamp01(t));
         line.startColor = color;
         line.endColor = color;
     }
 
-    /// <summary>
-    /// 밧줄이 MaximumLength에 도달하면 양 끝(플레이어)에 장력을 가해 더 이상 벌어지지 않게 한다.
-    /// 플레이어 위치/속도를 직접 바꾸지 않고 Rigidbody2D에 힘만 가한다.
-    /// (힘만 써서 물리 엔진이 통합하도록 하고, 속도 직접 대입은 하지 않아 진동을 막는다.)
-    /// </summary>
     void ApplyTension()
     {
         if (!initialized || broken)
@@ -779,30 +1034,69 @@ public class RopeSystem : MonoBehaviour
         PullEndpoint(player2, last, over);
     }
 
-    /// <summary>
-    /// 로프 경로에서의 끝점 접선 방향으로 장력을 힘으로 적용한다.
-    /// spring: 인장량에 비례 / damping: 밧줄 방향 속도에 비례하는 힘.
-    /// </summary>
     void PullEndpoint(Rigidbody2D rb, int tipIndex, float overreach)
     {
         if (rb == null)
             return;
 
-        // 밧줄 내부 방향: 끝점에서 로프 중앙(다른 플레이어) 쪽으로.
         int inwardIndex = tipIndex == 0 ? 1 : tipIndex - 1;
         Vector2 tip = pos[tipIndex];
         Vector2 towardRope = (pos[inwardIndex] - tip).normalized;
         if (towardRope.sqrMagnitude < 1e-6f)
             towardRope = (tipIndex == 0) ? Vector2.left : Vector2.right;
 
-        // 인장량에 비례해 로프 중앙 방향으로 당기는 힘.
         Vector2 spring = towardRope * (tensionStrength * overreach);
 
-        // 밧줄 방향 속도에 반비례하는 감쇠 힘 (바운스/발진 완화).
         float alongVelocity = Vector2.Dot(rb.linearVelocity, towardRope);
-        Vector2 damping = towardRope * (-tensionDamping * alongVelocity);
+        Vector2 dampingForce = towardRope * (-tensionDamping * alongVelocity);
 
-        rb.AddForce(spring + damping, ForceMode2D.Force);
+        rb.AddForce(spring + dampingForce, ForceMode2D.Force);
+    }
+
+    public Vector2 ClampPlayerMove(PlayerController mover, Vector2 from, Vector2 to)
+    {
+        if (stageSetupMode)
+            return to;
+        for (int i = 0; i < pegs.Count; i++)
+        {
+            if (pegs[i] == null)
+                continue;
+
+            Collider2D col = GetPegCollider(pegs[i]);
+            if (col != null)
+            {
+                to = ResolvePointAgainstCollider(col, to, 0.35f);
+            }
+            else
+            {
+                Vector2 c = pegs[i].position;
+                float minDist = pegRadius + 0.35f;
+                Vector2 away = to - c;
+                if (away.sqrMagnitude < minDist * minDist)
+                {
+                    Vector2 direction = away.sqrMagnitude > 1e-8f ? away.normalized : ((Vector2)from - c).normalized;
+                    if (direction.sqrMagnitude < 1e-8f)
+                        direction = Vector2.right;
+                    to = c + direction * minDist;
+                }
+            }
+        }
+
+        if (!initialized || totalRestLength <= 0f)
+            return to;
+
+        float maxReach = MaximumLength;
+        float currentPathLength = MeasurePathLengthWithEndpoint(mover, from);
+        float requestedPathLength = MeasurePathLengthWithEndpoint(mover, to);
+        if (requestedPathLength > maxReach && requestedPathLength >= currentPathLength)
+        {
+            LengthLimitReached?.Invoke(new RopeLimitContext(mover, from, to,
+                mover.Id == PlayerId.Player1 ? player2.transform : player1.transform, maxReach));
+            if (limitResponse == RopeLimitResponse.RestrictMovingPlayer)
+                to = FindAllowedEndpoint(mover, from, to, maxReach, currentPathLength);
+        }
+
+        return to;
     }
 
     float MeasurePathLength()
@@ -813,6 +1107,42 @@ public class RopeSystem : MonoBehaviour
         for (int i = 0; i < pos.Length - 1; i++)
             length += Vector2.Distance(pos[i], pos[i + 1]);
         return length;
+    }
+
+    float MeasurePathLengthWithEndpoint(PlayerController mover, Vector2 endpoint)
+    {
+        if (pos == null || pos.Length < 2)
+            return 0f;
+
+        float length = 0f;
+        int last = pos.Length - 1;
+        for (int i = 0; i < last; i++)
+        {
+            Vector2 a = i == 0 && mover.Id == PlayerId.Player1 ? endpoint : pos[i];
+            Vector2 b = i + 1 == last && mover.Id == PlayerId.Player2 ? endpoint : pos[i + 1];
+            length += Vector2.Distance(a, b);
+        }
+        return length;
+    }
+
+    Vector2 FindAllowedEndpoint(PlayerController mover, Vector2 from, Vector2 requested,
+        float maxLength, float currentPathLength)
+    {
+        if (currentPathLength > maxLength)
+            return from;
+
+        float low = 0f;
+        float high = 1f;
+        for (int i = 0; i < 12; i++)
+        {
+            float mid = (low + high) * 0.5f;
+            Vector2 candidate = Vector2.Lerp(from, requested, mid);
+            if (MeasurePathLengthWithEndpoint(mover, candidate) <= maxLength)
+                low = mid;
+            else
+                high = mid;
+        }
+        return Vector2.Lerp(from, requested, low);
     }
 
     void RemoveMissingPegs() => pegs.RemoveAll(item => item == null);
@@ -827,7 +1157,12 @@ public class RopeSystem : MonoBehaviour
 
     bool TryLinecastCollider(Vector2 a, Vector2 b, Collider2D target, out RaycastHit2D hit)
     {
-        int count = Physics2D.LinecastNonAlloc(a, b, hitBuffer, pegLayer);
+        // Physics2D.Linecast(start, end, contactFilter, results) 사용 (NonAlloc 대체)
+        ContactFilter2D filter = new ContactFilter2D();
+        filter.SetLayerMask(pegLayer);
+        filter.useTriggers = true;
+
+        int count = Physics2D.Linecast(a, b, filter, hitBuffer);
         for (int i = 0; i < count; i++)
         {
             if (hitBuffer[i].collider == target)
