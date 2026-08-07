@@ -20,7 +20,7 @@ MonoBehaviour:
     targetPegName: Peg
     pegFallbackPosition: {x: -4.72, y: 6.66}
     isClockwise: 1
-    wrapCount: 2
+    wrapCount: 1
     waitDuration: 1
     wrapOrbitPadding: 3
   - actionType: 1
@@ -36,7 +36,7 @@ MonoBehaviour:
     targetPegName: Peg (1)
     pegFallbackPosition: {x: -0.11199999, y: 2.946}
     isClockwise: 1
-    wrapCount: 2
+    wrapCount: 1
     waitDuration: 1
     wrapOrbitPadding: 0.45
   - actionType: 1
@@ -61,6 +61,6 @@ MonoBehaviour:
     pegFallbackPosition: {x: 0, y: 0}
     isClockwise: 1
     wrapCount: 1
-    waitDuration: 2
+    waitDuration: 1
     wrapOrbitPadding: 0.45
-  setupMoveSpeed: 20
+  setupMoveSpeed: 80

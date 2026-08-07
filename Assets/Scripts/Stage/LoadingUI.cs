@@ -9,6 +9,11 @@ public class LoadingUI : MonoBehaviour
     [SerializeField] GameObject root;
     [SerializeField] string statusMessage = "Setting rope...";
 
+    [Header("Rope Acceleration")]
+    [SerializeField] RopeSystem ropeSystem; // 인스펙터 창에서 RopeSystem 연결
+    [SerializeField] int fastSubSteps = 10;   // 로딩 중 가속 배수 (10배)
+    [SerializeField] int normalSubSteps = 1;    // 평소 기본 배수
+
     bool visible;
 
     public bool IsVisible => visible;
@@ -19,6 +24,32 @@ public class LoadingUI : MonoBehaviour
         if (root == null)
             root = gameObject;
         Hide();
+    }
+
+    void OnEnable()
+    {
+        // 로딩 UI가 활성화되는 순간 밧줄 연산 10배 가속
+        ApplyRopeSpeed(fastSubSteps);
+    }
+
+    void OnDisable()
+    {
+        // 로딩 UI가 꺼지는 순간 밧줄 연산 원래 속도로 복구
+        ApplyRopeSpeed(normalSubSteps);
+    }
+
+    void ApplyRopeSpeed(int subSteps)
+    {
+        // 만약 Inspector에서 연결을 놓쳤다면 씬에서 자동으로 찾아봄
+        if (ropeSystem == null)
+        {
+            ropeSystem = Object.FindFirstObjectByType<RopeSystem>();
+        }
+
+        if (ropeSystem != null)
+        {
+            ropeSystem.SetSubStepMultiplier(subSteps);
+        }
     }
 
     public void Show(string message = null)
