@@ -6,7 +6,6 @@ public class LevelManager : MonoBehaviour
     [Header("Scene Managers")]
     [SerializeField] PegManager pegManager;
     [SerializeField] PlayerManager playerManager;
-    [SerializeField] GameManager gameManager;
     [SerializeField] RopeSystem rope;
 
     public PegManager PegManager => pegManager;
@@ -15,7 +14,7 @@ public class LevelManager : MonoBehaviour
 
     void Awake()
     {
-        if (pegManager == null || playerManager == null || gameManager == null || rope == null)
+        if (pegManager == null || playerManager == null || rope == null)
         {
             Debug.LogError("LevelManager scene references are incomplete.", this);
             enabled = false;
@@ -24,7 +23,6 @@ public class LevelManager : MonoBehaviour
 
         SyncPegs();
         playerManager.BindRope(rope);
-        gameManager.Bind(rope);
         pegManager.PegsChanged += SyncPegs;
     }
 

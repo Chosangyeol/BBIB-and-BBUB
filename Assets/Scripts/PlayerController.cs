@@ -13,6 +13,8 @@ public class PlayerController : MonoBehaviour
     [SerializeField] PlayerId playerId = PlayerId.Player1;
     [SerializeField] float moveSpeed = 5f;
     [SerializeField] float thrust = 60f;
+    [SerializeField] Animator animator;
+    [SerializeField] Transform playerSprite;
 
     Effector effector;
     Rigidbody2D rb;
@@ -108,6 +110,16 @@ public class PlayerController : MonoBehaviour
             if (keyboard.leftArrowKey.isPressed) input.x -= 1f;
             if (keyboard.rightArrowKey.isPressed) input.x += 1f;
         }
+
+        if (input.Equals(Vector2.zero))
+            animator?.SetBool("isMoving", false);
+        else
+            animator?.SetBool("isMoving", true);
+        
+        if (input.x > 0f)
+            playerSprite.localScale = new Vector3(-0.5f, 0.5f, 1f);
+        else if (input.x < 0f)
+            playerSprite.localScale = new Vector3(0.5f, 0.5f, 1f);
 
         return input.sqrMagnitude > 1f ? input.normalized : input;
     }
