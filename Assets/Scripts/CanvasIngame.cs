@@ -21,6 +21,7 @@ public class CanvasIngame : MonoBehaviour
     float startTension = 0f;
     float tensionBarStep = 0.01f;
 
+    bool gameStart = false;
     bool isDead = false;
     bool metWinCondition = false;
 
@@ -66,7 +67,7 @@ public class CanvasIngame : MonoBehaviour
 
     void FixedUpdate()
     {
-        if (rope != null)
+        if (rope != null && gameStart)
         {
             if (sliderTensionBar.value >= 1f)
                 Death("Your rope snapped in half!!");
@@ -75,6 +76,11 @@ public class CanvasIngame : MonoBehaviour
             else if (sliderTensionBar.value > 0f)
                 sliderTensionBar.value -= tensionBarStep;
         }
+    }
+
+    public void GameReady()
+    {
+        gameStart = true;
     }
 
     public void CollectTrash()
