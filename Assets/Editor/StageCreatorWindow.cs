@@ -15,6 +15,7 @@ public class StageCreatorWindow : EditorWindow
     bool clockwiseDefault = true;
     float wrapCountDefault = 1f;
     float orbitPreviewRadius = 1.2f;
+    float wrapOrbitPadding = 0.45f;
 
     readonly List<Vector3> previewPolyline = new List<Vector3>(64);
 
@@ -67,13 +68,14 @@ public class StageCreatorWindow : EditorWindow
         stageData.playerA_StartPos = EditorGUILayout.Vector2Field("Player A Start", stageData.playerA_StartPos);
         stageData.playerB_StartPos = EditorGUILayout.Vector2Field("Player B Start", stageData.playerB_StartPos);
         stageData.setupMoveSpeed = EditorGUILayout.FloatField("Setup Move Speed", stageData.setupMoveSpeed);
-        stageData.wrapOrbitPadding = EditorGUILayout.FloatField("Wrap Orbit Padding", stageData.wrapOrbitPadding);
 
         EditorGUILayout.Space(8);
         EditorGUILayout.LabelField("Action Defaults", EditorStyles.boldLabel);
         clockwiseDefault = EditorGUILayout.Toggle(new GUIContent("Clockwise (default)", "No=CCW, Yes=CW"), clockwiseDefault);
         wrapCountDefault = Mathf.Max(0.01f, EditorGUILayout.FloatField("Wrap Count (default)", wrapCountDefault));
         orbitPreviewRadius = EditorGUILayout.FloatField("Scene Orbit Preview Radius", orbitPreviewRadius);
+        wrapOrbitPadding = EditorGUILayout.FloatField("Wrap Orbit Padding", wrapOrbitPadding);
+
 
         EditorGUILayout.Space(8);
         DrawPegTools();

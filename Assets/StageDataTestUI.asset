@@ -1,0 +1,66 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a11b22c33d44e55f6677889900aa11bb, type: 3}
+  m_Name: StageDataTestUI
+  m_EditorClassIdentifier: Assembly-CSharp::StageData
+  playerA_StartPos: {x: -15, y: 7}
+  playerB_StartPos: {x: -10, y: 7}
+  pathActions:
+  - actionType: 1
+    targetPosition: {x: -4.72, y: 6.66}
+    targetPegName: Peg
+    pegFallbackPosition: {x: -4.72, y: 6.66}
+    isClockwise: 1
+    wrapCount: 2
+    waitDuration: 1
+    wrapOrbitPadding: 3
+  - actionType: 1
+    targetPosition: {x: -4.72, y: 6.66}
+    targetPegName: Peg
+    pegFallbackPosition: {x: -4.72, y: 6.66}
+    isClockwise: 1
+    wrapCount: 0.5
+    waitDuration: 1
+    wrapOrbitPadding: 0.45
+  - actionType: 1
+    targetPosition: {x: -0.11199999, y: 2.946}
+    targetPegName: Peg (1)
+    pegFallbackPosition: {x: -0.11199999, y: 2.946}
+    isClockwise: 1
+    wrapCount: 2
+    waitDuration: 1
+    wrapOrbitPadding: 0.45
+  - actionType: 1
+    targetPosition: {x: -0.11199999, y: 2.946}
+    targetPegName: Peg (1)
+    pegFallbackPosition: {x: -0.11199999, y: 2.946}
+    isClockwise: 1
+    wrapCount: 0.25
+    waitDuration: 1
+    wrapOrbitPadding: 2
+  - actionType: 1
+    targetPosition: {x: 12, y: 7}
+    targetPegName: WayPoint
+    pegFallbackPosition: {x: 12, y: 7}
+    isClockwise: 1
+    wrapCount: 0.25
+    waitDuration: 1
+    wrapOrbitPadding: 0.45
+  - actionType: 3
+    targetPosition: {x: 0, y: 0}
+    targetPegName: 
+    pegFallbackPosition: {x: 0, y: 0}
+    isClockwise: 1
+    wrapCount: 1
+    waitDuration: 2
+    wrapOrbitPadding: 0.45
+  setupMoveSpeed: 20

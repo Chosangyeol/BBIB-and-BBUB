@@ -175,7 +175,7 @@ public class StageInitializer : MonoBehaviour
         if (peg != null && peg.Collider != null)
             pegRadius = Mathf.Max(peg.Collider.bounds.extents.x, peg.Collider.bounds.extents.y);
 
-        float orbitRadius = pegRadius + Mathf.Max(0.1f, stageData.wrapOrbitPadding);
+        float orbitRadius = pegRadius + Mathf.Max(0.1f, action.wrapOrbitPadding);
         float wraps = Mathf.Max(0.01f, action.wrapCount);
         float sign = action.isClockwise ? -1f : 1f;
 
