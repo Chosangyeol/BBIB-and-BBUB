@@ -4,8 +4,9 @@ public enum EObstacleType
 {
     NormalObstacle,
     RotateAsteroid,
-    SlowAsteroid,
+    MoveAsteroid,
     TrashBundle,
+    SleepingMonster
 }
 
 public enum EEffectToPlayer
@@ -19,7 +20,8 @@ public enum EEffectToPlayer
 public enum EEffectToRope
 {
     None = 0,
-    Warp,
+    Wrap,
+    Pull,
     Cut
 }
 
