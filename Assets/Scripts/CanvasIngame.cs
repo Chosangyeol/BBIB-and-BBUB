@@ -13,6 +13,7 @@ public class CanvasIngame : MonoBehaviour
     [SerializeField] TMP_Text textWrapCount;
     [SerializeField] TMP_Text textDeathMessage;
     [SerializeField] Transform panelWinConditionMet;
+    [SerializeField] Transform panelLoading;
     [SerializeField] RopeSystem rope;
 
     [Header("Level Settings")]
@@ -21,7 +22,7 @@ public class CanvasIngame : MonoBehaviour
     float startTension = 0f;
     float tensionBarStep = 0.01f;
 
-    bool gameStart = false;
+    bool gameStart = true;
     bool isDead = false;
     bool metWinCondition = false;
 
@@ -32,10 +33,14 @@ public class CanvasIngame : MonoBehaviour
         textScore.text = $"Trash Left: {trashLeft}";
         textDeathMessage.gameObject.SetActive(false);
         panelWinConditionMet.gameObject.SetActive(false);
+        panelLoading.gameObject.SetActive(true);
     }
 
     void Update()
     {
+        if (!gameStart || isDead)
+            return;
+        
         timer -= Time.deltaTime;
         textTimer.text = $"Timer: {(int)timer}";
         if (timer <= 0f)
@@ -81,6 +86,7 @@ public class CanvasIngame : MonoBehaviour
     public void GameReady()
     {
         gameStart = true;
+        panelLoading.gameObject.SetActive(false);
     }
 
     public void CollectTrash()
