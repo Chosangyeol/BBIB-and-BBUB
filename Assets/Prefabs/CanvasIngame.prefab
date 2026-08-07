@@ -415,7 +415,6 @@ MonoBehaviour:
   textWrapCount: {fileID: 5456847618736792393}
   textDeathMessage: {fileID: 1334766909403162096}
   panelWinConditionMet: {fileID: 4160237984686952947}
-  panelLoading: {fileID: 2276919729083026007}
   rope: {fileID: 0}
   timer: 30
   trashLeft: 0
