@@ -12,24 +12,13 @@ public class PlayerController : MonoBehaviour
 {
     [SerializeField] PlayerId playerId = PlayerId.Player1;
     [SerializeField] float moveSpeed = 5f;
+    [SerializeField] float thrust = 60f;
 
     Rigidbody2D rb;
     Vector2 moveInput;
-    RopeSystem rope;
 
     public PlayerId Id => playerId;
-
-    public void SetRope(RopeSystem ropeSystem)
-    {
-        rope = ropeSystem;
-    }
-
-    public void Configure(PlayerId id, float speed, RopeSystem ropeSystem)
-    {
-        playerId = id;
-        moveSpeed = speed;
-        rope = ropeSystem;
-    }
+    public Rigidbody2D Rb => rb != null ? rb : rb = GetComponent<Rigidbody2D>();
 
     void Awake()
     {
@@ -37,6 +26,7 @@ public class PlayerController : MonoBehaviour
         rb.gravityScale = 0f;
         rb.freezeRotation = true;
         rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
+        rb.linearDamping = 1.5f;
     }
 
     void Update()
@@ -46,10 +36,12 @@ public class PlayerController : MonoBehaviour
 
     void FixedUpdate()
     {
-        Vector2 target = rb.position + moveInput * moveSpeed * Time.fixedDeltaTime;
-        if (rope != null)
-            target = rope.ClampPlayerMove(this, rb.position, target);
-        rb.MovePosition(target);
+        if (moveInput.sqrMagnitude > 0.001f)
+            rb.AddForce(moveInput * thrust, ForceMode2D.Force);
+
+        Vector2 v = rb.linearVelocity;
+        if (v.magnitude > moveSpeed)
+            rb.linearVelocity = v.normalized * moveSpeed;
     }
 
     Vector2 ReadMoveInput()

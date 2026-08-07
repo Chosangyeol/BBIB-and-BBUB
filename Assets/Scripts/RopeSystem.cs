@@ -3,31 +3,6 @@ using System.Collections.Generic;
 using UnityEngine.Serialization;
 using System.Collections.ObjectModel;
 
-public enum RopeLimitResponse
-{
-    RestrictMovingPlayer,
-    NotifyOnly
-}
-
-public readonly struct RopeLimitContext
-{
-    public readonly PlayerController Mover;
-    public readonly Vector2 From;
-    public readonly Vector2 RequestedPosition;
-    public readonly Transform OtherPlayer;
-    public readonly float MaximumLength;
-
-    public RopeLimitContext(PlayerController mover, Vector2 from, Vector2 requestedPosition,
-        Transform otherPlayer, float maximumLength)
-    {
-        Mover = mover;
-        From = from;
-        RequestedPosition = requestedPosition;
-        OtherPlayer = otherPlayer;
-        MaximumLength = maximumLength;
-    }
-}
-
 /// <summary>
 /// P1–P2 베를렛 밧줄.
 /// Peg 감기/충돌 판정은 Collider2D(OverlapPoint, ClosestPoint) + Linecast/Raycast로 수행한다.
@@ -35,8 +10,8 @@ public readonly struct RopeLimitContext
 [RequireComponent(typeof(LineRenderer))]
 public class RopeSystem : MonoBehaviour
 {
-    [SerializeField] Transform player1;
-    [SerializeField] Transform player2;
+    [SerializeField] Rigidbody2D player1;
+    [SerializeField] Rigidbody2D player2;
     [FormerlySerializedAs("peg")]
     [SerializeField, HideInInspector] Transform legacyPeg;
     [SerializeField] List<Transform> pegs = new List<Transform>();
@@ -60,7 +35,8 @@ public class RopeSystem : MonoBehaviour
 
     [Header("Length Limit")]
     [SerializeField, Min(0f)] float maximumLength = 12f;
-    [SerializeField] RopeLimitResponse limitResponse = RopeLimitResponse.RestrictMovingPlayer;
+    [SerializeField] float tensionStrength = 120f;
+    [SerializeField] float tensionDamping = 8f;
 
     [Header("Clear")]
     [SerializeField] float clearWindingRadians = 0.45f;
@@ -80,7 +56,6 @@ public class RopeSystem : MonoBehaviour
     readonly RaycastHit2D[] hitBuffer = new RaycastHit2D[16];
     readonly List<Vector2> wrapRingBuffer = new List<Vector2>(64);
 
-    public event System.Action<RopeLimitContext> LengthLimitReached;
     public event System.Action RopeBroken;
 
     public bool IsCleared => cleared;
@@ -94,12 +69,12 @@ public class RopeSystem : MonoBehaviour
     public float CurrentPathLength => MeasurePathLength();
     public ReadOnlyCollection<Transform> Pegs => pegs.AsReadOnly();
 
-    public void Configure(Transform p1, Transform p2, Transform pegTransform, float radius, float extraTurns = 1f)
+    public void Configure(Rigidbody2D p1, Rigidbody2D p2, Transform pegTransform, float radius, float extraTurns = 1f)
     {
         Configure(p1, p2, new[] { pegTransform }, radius, extraTurns);
     }
 
-    public void Configure(Transform p1, Transform p2, IEnumerable<Transform> pegTransforms, float radius, float extraTurns = 1f)
+    public void Configure(Rigidbody2D p1, Rigidbody2D p2, IEnumerable<Transform> pegTransforms, float radius, float extraTurns = 1f)
     {
         player1 = p1;
         player2 = p2;
@@ -133,7 +108,7 @@ public class RopeSystem : MonoBehaviour
     }
 
     public void SetPegRadius(float radius) => pegRadius = Mathf.Max(0.01f, radius);
-    public void SetPlayers(Transform p1, Transform p2) { player1 = p1; player2 = p2; }
+    public void SetPlayers(Rigidbody2D p1, Rigidbody2D p2) { player1 = p1; player2 = p2; }
     public void SetMaximumLength(float length) => maximumLength = Mathf.Max(0f, length);
 
     public void BreakRope()
@@ -171,6 +146,7 @@ public class RopeSystem : MonoBehaviour
             return;
 
         Simulate(Time.fixedDeltaTime);
+        ApplyTension();
         CheckClear();
     }
 
@@ -398,9 +374,12 @@ public class RopeSystem : MonoBehaviour
         for (int iter = 0; iter < solverIterations; iter++)
         {
             SatisfyDistanceConstraints();
-            CollideWithPegs();
             PinEnds();
         }
+
+        // 충돌 해석은 스텝당 한 번만 수행한다 (반복마다 하면 Linecast 폭증).
+        CollideWithPegs();
+        PinEnds();
     }
 
     void PinEnds()
@@ -666,6 +645,9 @@ public class RopeSystem : MonoBehaviour
 
     bool HasPegContact()
     {
+        if (pos == null || pos.Length < 2)
+            return false;
+
         float pad = particleRadius + clearContactPadding;
         float padSq = pad * pad;
 
@@ -765,48 +747,51 @@ public class RopeSystem : MonoBehaviour
             line.SetPosition(i, pos[i]);
     }
 
-    public Vector2 ClampPlayerMove(PlayerController mover, Vector2 from, Vector2 to)
+    /// <summary>
+    /// 밧줄이 MaximumLength에 도달하면 양 끝(플레이어)에 장력을 가해 더 이상 벌어지지 않게 한다.
+    /// 플레이어 위치/속도를 직접 바꾸지 않고 Rigidbody2D에 힘만 가한다.
+    /// (힘만 써서 물리 엔진이 통합하도록 하고, 속도 직접 대입은 하지 않아 진동을 막는다.)
+    /// </summary>
+    void ApplyTension()
     {
-        for (int i = 0; i < pegs.Count; i++)
-        {
-            if (pegs[i] == null)
-                continue;
+        if (!initialized || broken)
+            return;
 
-            Collider2D col = GetPegCollider(pegs[i]);
-            if (col != null)
-            {
-                to = ResolvePointAgainstCollider(col, to, 0.35f);
-            }
-            else
-            {
-                Vector2 c = pegs[i].position;
-                float minDist = pegRadius + 0.35f;
-                Vector2 away = to - c;
-                if (away.sqrMagnitude < minDist * minDist)
-                {
-                    Vector2 direction = away.sqrMagnitude > 1e-8f ? away.normalized : ((Vector2)from - c).normalized;
-                    if (direction.sqrMagnitude < 1e-8f)
-                        direction = Vector2.right;
-                    to = c + direction * minDist;
-                }
-            }
-        }
+        float slack = MaximumLength;
+        float path = MeasurePathLength();
+        float over = path - slack;
+        if (over <= 1e-3f)
+            return;
 
-        if (!initialized || totalRestLength <= 0f)
-            return to;
+        PullEndpoint(player1, 0, over);
+        int last = pos.Length - 1;
+        PullEndpoint(player2, last, over);
+    }
 
-        float maxReach = MaximumLength;
-        float currentPathLength = MeasurePathLengthWithEndpoint(mover, from);
-        float requestedPathLength = MeasurePathLengthWithEndpoint(mover, to);
-        if (requestedPathLength > maxReach && requestedPathLength >= currentPathLength)
-        {
-            LengthLimitReached?.Invoke(new RopeLimitContext(mover, from, to,
-                mover.Id == PlayerId.Player1 ? player2 : player1, maxReach));
-            if (limitResponse == RopeLimitResponse.RestrictMovingPlayer)
-                to = FindAllowedEndpoint(mover, from, to, maxReach, currentPathLength);
-        }
+    /// <summary>
+    /// 로프 경로에서의 끝점 접선 방향으로 장력을 힘으로 적용한다.
+    /// spring: 인장량에 비례 / damping: 밧줄 방향 속도에 비례하는 힘.
+    /// </summary>
+    void PullEndpoint(Rigidbody2D rb, int tipIndex, float overreach)
+    {
+        if (rb == null)
+            return;
 
-        return to;
+        // 밧줄 내부 방향: 끝점에서 로프 중앙(다른 플레이어) 쪽으로.
+        int inwardIndex = tipIndex == 0 ? 1 : tipIndex - 1;
+        Vector2 tip = pos[tipIndex];
+        Vector2 towardRope = (pos[inwardIndex] - tip).normalized;
+        if (towardRope.sqrMagnitude < 1e-6f)
+            towardRope = (tipIndex == 0) ? Vector2.left : Vector2.right;
+
+        // 인장량에 비례해 로프 중앙 방향으로 당기는 힘.
+        Vector2 spring = towardRope * (tensionStrength * overreach);
+
+        // 밧줄 방향 속도에 반비례하는 감쇠 힘 (바운스/발진 완화).
+        float alongVelocity = Vector2.Dot(rb.linearVelocity, towardRope);
+        Vector2 damping = towardRope * (-tensionDamping * alongVelocity);
+
+        rb.AddForce(spring + damping, ForceMode2D.Force);
     }
 
     float MeasurePathLength()
@@ -817,42 +802,6 @@ public class RopeSystem : MonoBehaviour
         for (int i = 0; i < pos.Length - 1; i++)
             length += Vector2.Distance(pos[i], pos[i + 1]);
         return length;
-    }
-
-    float MeasurePathLengthWithEndpoint(PlayerController mover, Vector2 endpoint)
-    {
-        if (pos == null || pos.Length < 2)
-            return 0f;
-
-        float length = 0f;
-        int last = pos.Length - 1;
-        for (int i = 0; i < last; i++)
-        {
-            Vector2 a = i == 0 && mover.Id == PlayerId.Player1 ? endpoint : pos[i];
-            Vector2 b = i + 1 == last && mover.Id == PlayerId.Player2 ? endpoint : pos[i + 1];
-            length += Vector2.Distance(a, b);
-        }
-        return length;
-    }
-
-    Vector2 FindAllowedEndpoint(PlayerController mover, Vector2 from, Vector2 requested,
-        float maxLength, float currentPathLength)
-    {
-        if (currentPathLength > maxLength)
-            return from;
-
-        float low = 0f;
-        float high = 1f;
-        for (int i = 0; i < 12; i++)
-        {
-            float mid = (low + high) * 0.5f;
-            Vector2 candidate = Vector2.Lerp(from, requested, mid);
-            if (MeasurePathLengthWithEndpoint(mover, candidate) <= maxLength)
-                low = mid;
-            else
-                high = mid;
-        }
-        return Vector2.Lerp(from, requested, low);
     }
 
     void RemoveMissingPegs() => pegs.RemoveAll(item => item == null);

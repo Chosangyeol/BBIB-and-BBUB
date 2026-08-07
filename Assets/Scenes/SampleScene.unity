@@ -369,7 +369,7 @@ Camera:
   far clip plane: 1000
   field of view: 34
   orthographic: 1
-  orthographic size: 15
+  orthographic size: 9.7
   m_Depth: -1
   m_CullingMask:
     serializedVersion: 2
@@ -394,7 +394,7 @@ Transform:
   m_GameObject: {fileID: 519420028}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: -10}
+  m_LocalPosition: {x: 0, y: 4, z: -10}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -983,14 +983,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a30a3367acbafd2419e3400c5a199faa, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  player1: {fileID: 1780000601}
-  player2: {fileID: 1780000701}
+  player1: {fileID: 1780000602}
+  player2: {fileID: 1780000702}
   legacyPeg: {fileID: 0}
   pegs:
   - {fileID: 1780000501}
   pegRadius: 1.25
-  segmentCount: 300
-  solverIterations: 20
+  segmentCount: 200
+  solverIterations: 10
   damping: 0.98
   particleRadius: 0.04
   initialExtraTurns: 1
@@ -1000,7 +1000,8 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   maximumLength: 60
-  limitResponse: 0
+  tensionStrength: 120
+  tensionDamping: 8
   clearWindingRadians: 0.45
   clearContactPadding: 0.08
   straightDeviation: 0.4
@@ -1260,7 +1261,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   playerId: 0
-  moveSpeed: 10
+  moveSpeed: 5
+  thrust: 60
 --- !u!212 &1780000605
 SpriteRenderer:
   serializedVersion: 2
@@ -1431,7 +1433,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   playerId: 1
-  moveSpeed: 10
+  moveSpeed: 5
+  thrust: 60
 --- !u!212 &1780000705
 SpriteRenderer:
   serializedVersion: 2
