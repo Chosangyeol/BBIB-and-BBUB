@@ -591,11 +591,20 @@ public class RopeSystem : MonoBehaviour
                 continue;
 
             pos[i] = after;
+            
             Vector2 outward = delta.normalized;
+
+            // [수정] 장애물 표면을 따라 입자가 양방향으로 미끄러질 수 있도록 접선(Tangential) 속도 성분 보존 완화 및 미끄럼 유도
             Vector2 vel = pos[i] - prev[i];
+            Vector2 tangent = new Vector2(-outward.y, outward.x);
+            float tangentVel = Vector2.Dot(vel, tangent);
             float inward = Vector2.Dot(vel, outward);
+
             if (inward < 0f)
-                prev[i] = pos[i] - (vel - outward * inward);
+            {
+                // 장애물 바깥으로 밀려날 때 접선 방향 움직임(미끄러짐)을 100% 가까이 보존하여 꽉 낌 방지
+                prev[i] = pos[i] - (tangent * tangentVel * 0.95f);
+            }
         }
     }
 
@@ -690,15 +699,21 @@ public class RopeSystem : MonoBehaviour
             if (d < minDist && d > 1e-6f)
             {
                 pos[i] = c + to / d * minDist;
+                
                 Vector2 outward = to / d;
+
+                // [수정] 원형 폴백에서도 접선 미끄러짐 보존
                 Vector2 vel = pos[i] - prev[i];
+                Vector2 tangent = new Vector2(-outward.y, outward.x);
+                float tangentVel = Vector2.Dot(vel, tangent);
                 float inward = Vector2.Dot(vel, outward);
                 if (inward < 0f)
-                    prev[i] = pos[i] - (vel - outward * inward);
+                    prev[i] = pos[i] - (tangent * tangentVel * 0.95f);
             }
             else if (d <= 1e-6f)
             {
                 pos[i] = c + Vector2.right * minDist;
+                
             }
         }
     }
@@ -1026,7 +1041,6 @@ public class RopeSystem : MonoBehaviour
 
     bool TryLinecastCollider(Vector2 a, Vector2 b, Collider2D target, out RaycastHit2D hit)
     {
-        // Physics2D.Linecast(start, end, contactFilter, results) 사용 (NonAlloc 대체)
         ContactFilter2D filter = new ContactFilter2D();
         filter.SetLayerMask(pegLayer);
         filter.useTriggers = true;

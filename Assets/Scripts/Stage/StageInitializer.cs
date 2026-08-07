@@ -134,6 +134,10 @@ public class StageInitializer : MonoBehaviour
             case RopePathActionType.LoopPeg:
                 yield return OrbitPeg(carrier, action, speed, figureEight: true);
                 break;
+            case RopePathActionType.Wait:
+                // [핵심] 지정된 시간만큼 플레이어 이동을 멈추고 물리 연산만 돌아가게 함
+                yield return new WaitForSeconds(action.waitDuration);
+                break;
         }
     }
 

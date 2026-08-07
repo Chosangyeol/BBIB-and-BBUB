@@ -156,6 +156,12 @@ public class StageCreatorWindow : EditorWindow
                 stageData.pathActions.Add(RopePathAction.LoopPeg(peg, clockwiseDefault, 1f));
                 MarkDirty();
             }
+
+            if (GUILayout.Button("Preset: 2초 정지 (마무리용)"))
+            {
+                stageData.pathActions.Add(RopePathAction.Wait(2f));
+                MarkDirty();
+            }
         }
 
         if (selectedPegs.Length == 0)
@@ -213,6 +219,11 @@ public class StageCreatorWindow : EditorWindow
             if (action.actionType == RopePathActionType.MoveToPoint)
             {
                 action.targetPosition = EditorGUILayout.Vector2Field("Target", action.targetPosition);
+            }
+            else if (action.actionType == RopePathActionType.Wait)
+            {
+                // [추가] Wait 타입일 때 대기 시간 입력 필드 노출
+                action.waitDuration = Mathf.Max(0.01f, EditorGUILayout.FloatField("Wait Duration (Sec)", action.waitDuration));
             }
             else
             {
@@ -376,7 +387,8 @@ public class StageCreatorWindow : EditorWindow
         {
             if (action == null)
                 continue;
-
+            if (action.actionType == RopePathActionType.Wait)
+                continue;
             if (action.actionType == RopePathActionType.MoveToPoint)
             {
                 cursor = action.targetPosition;

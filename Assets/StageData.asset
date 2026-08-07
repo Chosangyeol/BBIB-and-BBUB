@@ -20,36 +20,56 @@ MonoBehaviour:
     targetPegName: Peg
     pegFallbackPosition: {x: -4.72, y: 6.66}
     isClockwise: 1
-    wrapCount: 1
+    wrapCount: 2
+    waitDuration: 1
   - actionType: 1
     targetPosition: {x: -4.72, y: 6.66}
     targetPegName: Peg
     pegFallbackPosition: {x: -4.72, y: 6.66}
     isClockwise: 1
     wrapCount: 0.5
+    waitDuration: 1
   - actionType: 1
     targetPosition: {x: -0.11199999, y: 2.946}
     targetPegName: Peg (1)
     pegFallbackPosition: {x: -0.11199999, y: 2.946}
     isClockwise: 1
-    wrapCount: 1
+    wrapCount: 2
+    waitDuration: 1
   - actionType: 1
     targetPosition: {x: -0.11199999, y: 2.946}
     targetPegName: Peg (1)
     pegFallbackPosition: {x: -0.11199999, y: 2.946}
     isClockwise: 1
     wrapCount: 0.5
+    waitDuration: 1
   - actionType: 1
     targetPosition: {x: 3.29, y: 8.605026}
     targetPegName: Triangle
     pegFallbackPosition: {x: 3.29, y: 8.605026}
     isClockwise: 1
-    wrapCount: 1
+    wrapCount: 2
+    waitDuration: 1
   - actionType: 1
     targetPosition: {x: 3.29, y: 8.605026}
     targetPegName: Triangle
     pegFallbackPosition: {x: 3.29, y: 8.605026}
     isClockwise: 1
     wrapCount: 0.5
+    waitDuration: 1
+  - actionType: 1
+    targetPosition: {x: 9.6, y: 8.42}
+    targetPegName: Waypoint
+    pegFallbackPosition: {x: 9.6, y: 8.42}
+    isClockwise: 1
+    wrapCount: 0.25
+    waitDuration: 1
+  - actionType: 3
+    targetPosition: {x: 9.6, y: 8.42}
+    targetPegName: Waypoint
+    pegFallbackPosition: {x: 9.6, y: 8.42}
+    isClockwise: 1
+    wrapCount: 1
+    waitDuration: 2
   setupMoveSpeed: 10
   wrapOrbitPadding: 2

@@ -10,7 +10,10 @@ public enum RopePathActionType
     /// <summary>대상 Peg 주변을 따라 감음.</summary>
     WrapAroundPeg = 1,
     /// <summary>Peg를 루프(연속 공전)로 감음.</summary>
-    LoopPeg = 2
+    LoopPeg = 2,
+    /// <summary>대기.</summary>
+    Wait = 3
+
 }
 
 /// <summary>
@@ -37,6 +40,19 @@ public class RopePathAction
     [Tooltip("감을 바퀴 수 (1=한 바퀴, 0.5=반 바퀴, 0.25=1/4 바퀴)")]
     [Min(0.01f)]
     public float wrapCount = 1f;
+
+    [Tooltip("Wait 액션 시 제자리에 멈춰 대기할 시간 (초)")]
+    public float waitDuration = 1f;
+
+    // [추가] Wait 액션 생성용 팩토리 메서드
+    public static RopePathAction Wait(float duration = 1f)
+    {
+        return new RopePathAction
+        {
+            actionType = RopePathActionType.Wait,
+            waitDuration = Mathf.Max(0.01f, duration)
+        };
+    }
 
     public static RopePathAction MoveTo(Vector2 position)
     {
