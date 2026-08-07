@@ -1,4 +1,32 @@
 using UnityEngine;
+using System.Collections.Generic;
+using UnityEngine.Serialization;
+using System.Collections.ObjectModel;
+
+public enum RopeLimitResponse
+{
+    RestrictMovingPlayer,
+    NotifyOnly
+}
+
+public readonly struct RopeLimitContext
+{
+    public readonly PlayerController Mover;
+    public readonly Vector2 From;
+    public readonly Vector2 RequestedPosition;
+    public readonly Transform OtherPlayer;
+    public readonly float MaximumLength;
+
+    public RopeLimitContext(PlayerController mover, Vector2 from, Vector2 requestedPosition,
+        Transform otherPlayer, float maximumLength)
+    {
+        Mover = mover;
+        From = from;
+        RequestedPosition = requestedPosition;
+        OtherPlayer = otherPlayer;
+        MaximumLength = maximumLength;
+    }
+}
 
 /// <summary>
 /// Player1–Player2 rope simulated with Verlet integration.
@@ -9,15 +37,26 @@ public class RopeSystem : MonoBehaviour
 {
     [SerializeField] Transform player1;
     [SerializeField] Transform player2;
-    [SerializeField] Transform peg;
+    [FormerlySerializedAs("peg")]
+    [SerializeField, HideInInspector] Transform legacyPeg;
+    [SerializeField] List<Transform> pegs = new List<Transform>();
     [SerializeField] float pegRadius = 1.2f;
 
     [Header("Verlet")]
-    [SerializeField] int segmentCount = 48;
+    [SerializeField] int segmentCount = 100;
     [SerializeField] int solverIterations = 12;
     [SerializeField] float damping = 0.98f;
     [SerializeField] float particleRadius = 0.04f;
     [SerializeField] float initialExtraTurns = 1f;
+
+    [Header("Peg Collision")]
+    [Tooltip("선분-기둥 관통 보정 강도입니다. 1이면 한 번에 계산된 관통 깊이만큼 보정합니다.")]
+    [SerializeField, Range(0.1f, 1.5f)] float segmentCollisionStrength = 1f;
+
+    [Header("Length Limit")]
+    [Tooltip("두 플레이어 사이의 최대 거리입니다. 0이면 초기 로프 길이를 사용합니다.")]
+    [SerializeField, Min(0f)] float maximumLength = 12f;
+    [SerializeField] RopeLimitResponse limitResponse = RopeLimitResponse.RestrictMovingPlayer;
 
     [Header("Clear")]
     [SerializeField] float clearWindingRadians = 0.45f;
@@ -32,26 +71,91 @@ public class RopeSystem : MonoBehaviour
     float totalRestLength;
     bool cleared;
     bool initialized;
+    bool broken;
+
+    public event System.Action<RopeLimitContext> LengthLimitReached;
+    public event System.Action RopeBroken;
 
     public bool IsCleared => cleared;
+    public bool IsBroken => broken;
     public bool IsWrapped => Mathf.Abs(WrapAngle) > clearWindingRadians || HasPegContact();
-    public float WrapAngle => MeasureWinding();
+    public float WrapAngle => MeasureMaxWinding();
     public float PegRadius => pegRadius;
-    public Vector2 PegCenter => peg != null ? (Vector2)peg.position : Vector2.zero;
+    public Vector2 PegCenter => pegs.Count > 0 && pegs[0] != null ? (Vector2)pegs[0].position : Vector2.zero;
     public float TotalRestLength => totalRestLength;
+    public float MaximumLength => maximumLength > 0f ? maximumLength : totalRestLength;
+    public float CurrentPathLength => MeasurePathLength();
+    public ReadOnlyCollection<Transform> Pegs => pegs.AsReadOnly();
 
     public void Configure(Transform p1, Transform p2, Transform pegTransform, float radius, float extraTurns = 1f)
     {
+        Configure(p1, p2, new[] { pegTransform }, radius, extraTurns);
+    }
+
+    public void Configure(Transform p1, Transform p2, IEnumerable<Transform> pegTransforms, float radius, float extraTurns = 1f)
+    {
         player1 = p1;
         player2 = p2;
-        peg = pegTransform;
+        pegs.Clear();
+        if (pegTransforms != null)
+        {
+            foreach (Transform pegTransform in pegTransforms)
+            {
+                if (pegTransform != null && !pegs.Contains(pegTransform))
+                    pegs.Add(pegTransform);
+            }
+        }
         pegRadius = radius;
+        legacyPeg = pegs.Count > 0 ? pegs[0] : null;
         initialExtraTurns = extraTurns;
         BuildRope();
     }
 
+    /// <summary>Updates collision targets without rebuilding the simulated rope.</summary>
+    public void SetPegs(IEnumerable<Transform> pegTransforms)
+    {
+        pegs.Clear();
+        if (pegTransforms != null)
+        {
+            foreach (Transform pegTransform in pegTransforms)
+            {
+                if (pegTransform != null && !pegs.Contains(pegTransform))
+                    pegs.Add(pegTransform);
+            }
+        }
+        legacyPeg = pegs.Count > 0 ? pegs[0] : null;
+    }
+
+    public void SetPegRadius(float radius)
+    {
+        pegRadius = Mathf.Max(0.01f, radius);
+    }
+
+    public void SetPlayers(Transform p1, Transform p2)
+    {
+        player1 = p1;
+        player2 = p2;
+    }
+
+    public void SetMaximumLength(float length)
+    {
+        maximumLength = Mathf.Max(0f, length);
+    }
+
+    public void BreakRope()
+    {
+        if (broken)
+            return;
+        broken = true;
+        line.enabled = false;
+        RopeBroken?.Invoke();
+    }
+
     void Awake()
     {
+        if (legacyPeg != null && !pegs.Contains(legacyPeg))
+            pegs.Insert(0, legacyPeg);
+
         line = GetComponent<LineRenderer>();
         line.useWorldSpace = true;
         line.textureMode = LineTextureMode.Stretch;
@@ -61,13 +165,14 @@ public class RopeSystem : MonoBehaviour
 
     void Start()
     {
-        if (!initialized && player1 != null && player2 != null && peg != null)
+        RemoveMissingPegs();
+        if (!initialized && player1 != null && player2 != null && pegs.Count > 0)
             BuildRope();
     }
 
     void FixedUpdate()
     {
-        if (!initialized || cleared)
+        if (!initialized || cleared || broken)
             return;
 
         Simulate(Time.fixedDeltaTime);
@@ -76,7 +181,7 @@ public class RopeSystem : MonoBehaviour
 
     void LateUpdate()
     {
-        if (!initialized)
+        if (!initialized || broken)
             return;
         DrawRope();
     }
@@ -170,7 +275,7 @@ public class RopeSystem : MonoBehaviour
         for (int iter = 0; iter < solverIterations; iter++)
         {
             SatisfyDistanceConstraints();
-            CollideWithCircle();
+            CollideWithPegs();
             PinEnds();
         }
     }
@@ -214,30 +319,103 @@ public class RopeSystem : MonoBehaviour
         }
     }
 
-    void CollideWithCircle()
+    void CollideWithPegs()
     {
-        Vector2 c = PegCenter;
         float minDist = pegRadius + particleRadius;
-
-        for (int i = 1; i < pos.Length - 1; i++)
+        for (int pegIndex = 0; pegIndex < pegs.Count; pegIndex++)
         {
-            Vector2 to = pos[i] - c;
-            float d = to.magnitude;
-            if (d < minDist && d > 1e-6f)
+            if (pegs[pegIndex] == null)
+                continue;
+
+            Vector2 c = pegs[pegIndex].position;
+            for (int i = 1; i < pos.Length - 1; i++)
             {
-                pos[i] = c + to / d * minDist;
-                // Kill inward velocity so the rope rests on the surface.
-                Vector2 outward = to / d;
-                Vector2 vel = pos[i] - prev[i];
-                float inward = Vector2.Dot(vel, outward);
-                if (inward < 0f)
-                    prev[i] = pos[i] - (vel - outward * inward);
+                Vector2 to = pos[i] - c;
+                float d = to.magnitude;
+                if (d < minDist && d > 1e-6f)
+                {
+                    pos[i] = c + to / d * minDist;
+                    Vector2 outward = to / d;
+                    Vector2 vel = pos[i] - prev[i];
+                    float inward = Vector2.Dot(vel, outward);
+                    if (inward < 0f)
+                        prev[i] = pos[i] - (vel - outward * inward);
+                }
+                else if (d <= 1e-6f)
+                {
+                    pos[i] = c + Vector2.right * minDist;
+                }
             }
-            else if (d <= 1e-6f)
+
+            ResolveSegmentIntersections(c, minDist);
+        }
+    }
+
+    void ResolveSegmentIntersections(Vector2 center, float radius)
+    {
+        float radiusSq = radius * radius;
+        for (int i = 0; i < pos.Length - 1; i++)
+        {
+            Vector2 a = pos[i];
+            Vector2 b = pos[i + 1];
+            Vector2 ab = b - a;
+            float abLengthSq = ab.sqrMagnitude;
+            if (abLengthSq < 1e-8f)
+                continue;
+
+            float t = Mathf.Clamp01(Vector2.Dot(center - a, ab) / abLengthSq);
+            Vector2 closest = a + ab * t;
+            Vector2 fromCenter = closest - center;
+            float distanceSq = fromCenter.sqrMagnitude;
+            if (distanceSq >= radiusSq)
+                continue;
+
+            float distance = Mathf.Sqrt(distanceSq);
+            Vector2 pushDirection = distance > 1e-5f
+                ? fromCenter / distance
+                : ChooseSegmentPushDirection(i, center, ab);
+            Vector2 correction = pushDirection * ((radius - distance) * segmentCollisionStrength);
+
+            bool pinA = i == 0;
+            bool pinB = i + 1 == pos.Length - 1;
+            if (!pinA && !pinB)
             {
-                pos[i] = c + Vector2.right * minDist;
+                ApplyCollisionCorrection(i, correction);
+                ApplyCollisionCorrection(i + 1, correction);
+            }
+            else if (!pinA)
+            {
+                ApplyCollisionCorrection(i, correction);
+            }
+            else if (!pinB)
+            {
+                ApplyCollisionCorrection(i + 1, correction);
             }
         }
+    }
+
+    Vector2 ChooseSegmentPushDirection(int segmentIndex, Vector2 center, Vector2 segment)
+    {
+        Vector2 perpendicular = new Vector2(-segment.y, segment.x).normalized;
+        Vector2 previousMidpoint = (prev[segmentIndex] + prev[segmentIndex + 1]) * 0.5f;
+        Vector2 previousSide = previousMidpoint - center;
+        if (previousSide.sqrMagnitude > 1e-8f && Vector2.Dot(perpendicular, previousSide) < 0f)
+            perpendicular = -perpendicular;
+
+        if (previousSide.sqrMagnitude <= 1e-8f)
+        {
+            int neighbor = segmentIndex > 0 ? segmentIndex - 1 : Mathf.Min(segmentIndex + 2, pos.Length - 1);
+            Vector2 neighborSide = pos[neighbor] - center;
+            if (Vector2.Dot(perpendicular, neighborSide) < 0f)
+                perpendicular = -perpendicular;
+        }
+        return perpendicular.sqrMagnitude > 1e-8f ? perpendicular : Vector2.right;
+    }
+
+    void ApplyCollisionCorrection(int particleIndex, Vector2 correction)
+    {
+        pos[particleIndex] += correction;
+        prev[particleIndex] += correction;
     }
 
     void CheckClear()
@@ -247,18 +425,21 @@ public class RopeSystem : MonoBehaviour
 
         Vector2 p1 = pos[0];
         Vector2 p2 = pos[pos.Length - 1];
-        Vector2 c = PegCenter;
 
         float chord = Vector2.Distance(p1, p2);
         // Must pull the rope nearly taut so it forms a straight line.
         if (chord < totalRestLength * tautRatio)
             return;
 
-        if (SegmentIntersectsCircle(p1, p2, c, pegRadius + clearContactPadding))
-            return;
-
-        if (Mathf.Abs(MeasureWinding()) > clearWindingRadians)
-            return;
+        for (int i = 0; i < pegs.Count; i++)
+        {
+            if (pegs[i] == null)
+                continue;
+            Vector2 c = pegs[i].position;
+            if (SegmentIntersectsCircle(p1, p2, c, pegRadius + clearContactPadding) ||
+                Mathf.Abs(MeasureWinding(c)) > clearWindingRadians)
+                return;
+        }
 
         if (HasPegContact())
             return;
@@ -271,23 +452,38 @@ public class RopeSystem : MonoBehaviour
 
     bool HasPegContact()
     {
-        Vector2 c = PegCenter;
         float contact = pegRadius + particleRadius + clearContactPadding;
         float contactSq = contact * contact;
-        for (int i = 1; i < pos.Length - 1; i++)
+        for (int pegIndex = 0; pegIndex < pegs.Count; pegIndex++)
         {
-            if ((pos[i] - c).sqrMagnitude <= contactSq)
-                return true;
+            if (pegs[pegIndex] == null)
+                continue;
+            Vector2 c = pegs[pegIndex].position;
+            for (int i = 1; i < pos.Length - 1; i++)
+            {
+                if ((pos[i] - c).sqrMagnitude <= contactSq)
+                    return true;
+            }
         }
         return false;
     }
 
-    float MeasureWinding()
+    float MeasureMaxWinding()
+    {
+        float winding = 0f;
+        for (int i = 0; i < pegs.Count; i++)
+        {
+            if (pegs[i] != null)
+                winding = Mathf.Max(winding, Mathf.Abs(MeasureWinding(pegs[i].position)));
+        }
+        return winding;
+    }
+
+    float MeasureWinding(Vector2 c)
     {
         if (pos == null || pos.Length < 2)
             return 0f;
 
-        Vector2 c = PegCenter;
         float winding = 0f;
         Vector2 prevDir = pos[0] - c;
         if (prevDir.sqrMagnitude < 1e-8f)
@@ -341,22 +537,89 @@ public class RopeSystem : MonoBehaviour
     /// </summary>
     public Vector2 ClampPlayerMove(PlayerController mover, Vector2 from, Vector2 to)
     {
-        Vector2 c = PegCenter;
         float minDist = pegRadius + 0.35f;
-        Vector2 away = to - c;
-        if (away.magnitude < minDist)
-            to = c + away.normalized * minDist;
+        for (int i = 0; i < pegs.Count; i++)
+        {
+            if (pegs[i] == null)
+                continue;
+            Vector2 c = pegs[i].position;
+            Vector2 away = to - c;
+            if (away.sqrMagnitude < minDist * minDist)
+            {
+                Vector2 direction = away.sqrMagnitude > 1e-8f ? away.normalized : ((Vector2)from - c).normalized;
+                if (direction.sqrMagnitude < 1e-8f)
+                    direction = Vector2.right;
+                to = c + direction * minDist;
+            }
+        }
 
         if (!initialized || totalRestLength <= 0f)
             return to;
 
-        Vector2 other = mover.Id == PlayerId.Player1 ? (Vector2)player2.position : (Vector2)player1.position;
-        float maxReach = totalRestLength * 0.98f;
-        Vector2 delta = to - other;
-        if (delta.magnitude > maxReach)
-            to = other + delta.normalized * maxReach;
+        float maxReach = MaximumLength;
+        float currentPathLength = MeasurePathLengthWithEndpoint(mover, from);
+        float requestedPathLength = MeasurePathLengthWithEndpoint(mover, to);
+        if (requestedPathLength > maxReach && requestedPathLength >= currentPathLength)
+        {
+            LengthLimitReached?.Invoke(new RopeLimitContext(mover, from, to,
+                mover.Id == PlayerId.Player1 ? player2 : player1, maxReach));
+            if (limitResponse == RopeLimitResponse.RestrictMovingPlayer)
+                to = FindAllowedEndpoint(mover, from, to, maxReach, currentPathLength);
+        }
 
         return to;
+    }
+
+    float MeasurePathLength()
+    {
+        if (pos == null || pos.Length < 2)
+            return 0f;
+
+        float length = 0f;
+        for (int i = 0; i < pos.Length - 1; i++)
+            length += Vector2.Distance(pos[i], pos[i + 1]);
+        return length;
+    }
+
+    float MeasurePathLengthWithEndpoint(PlayerController mover, Vector2 endpoint)
+    {
+        if (pos == null || pos.Length < 2)
+            return 0f;
+
+        float length = 0f;
+        int last = pos.Length - 1;
+        for (int i = 0; i < last; i++)
+        {
+            Vector2 a = i == 0 && mover.Id == PlayerId.Player1 ? endpoint : pos[i];
+            Vector2 b = i + 1 == last && mover.Id == PlayerId.Player2 ? endpoint : pos[i + 1];
+            length += Vector2.Distance(a, b);
+        }
+        return length;
+    }
+
+    Vector2 FindAllowedEndpoint(PlayerController mover, Vector2 from, Vector2 requested,
+        float maxLength, float currentPathLength)
+    {
+        if (currentPathLength > maxLength)
+            return from;
+
+        float low = 0f;
+        float high = 1f;
+        for (int i = 0; i < 12; i++)
+        {
+            float mid = (low + high) * 0.5f;
+            Vector2 candidate = Vector2.Lerp(from, requested, mid);
+            if (MeasurePathLengthWithEndpoint(mover, candidate) <= maxLength)
+                low = mid;
+            else
+                high = mid;
+        }
+        return Vector2.Lerp(from, requested, low);
+    }
+
+    void RemoveMissingPegs()
+    {
+        pegs.RemoveAll(item => item == null);
     }
 
     static void GetTangentAngles(Vector2 p, Vector2 c, float r, out float plus, out float minus)

@@ -19,6 +19,11 @@ public class PlayerController : MonoBehaviour
 
     public PlayerId Id => playerId;
 
+    public void SetRope(RopeSystem ropeSystem)
+    {
+        rope = ropeSystem;
+    }
+
     public void Configure(PlayerId id, float speed, RopeSystem ropeSystem)
     {
         playerId = id;
