@@ -17,6 +17,7 @@ public class StageInitializer : MonoBehaviour
     [SerializeField] RopeSystem rope;
     [SerializeField] PegManager pegManager;
     [SerializeField] LoadingUI loadingUI;
+    [SerializeField] CanvasIngame canvasIngame;
 
     [Header("Options")]
     [Tooltip("true면 pathActions를 Player B(Player2)가 수행 (권장). false면 Player A.")]
@@ -111,6 +112,9 @@ public class StageInitializer : MonoBehaviour
 
         if (loadingUI != null)
             loadingUI.Hide();
+
+        if (canvasIngame != null)
+            canvasIngame.GameReady();
 
         playerA.SetInputEnabled(true);
         playerB.SetInputEnabled(true);

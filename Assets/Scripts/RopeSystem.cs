@@ -85,6 +85,9 @@ public class RopeSystem : MonoBehaviour
     [SerializeField] Color segmentGizmoColor = new Color(1f, 0.82f, 0.25f, 0.95f);
     [SerializeField] Color segmentEndpointColor = new Color(0.35f, 0.85f, 1f, 1f);
 
+    [Header("Sub-step Acceleration")]
+    [SerializeField] int currentSubSteps = 1; // 기본 서브스텝 (평소에는 1)
+
     LineRenderer line;
     Vector2[] pos;
     Vector2[] prev;
@@ -483,25 +486,35 @@ public class RopeSystem : MonoBehaviour
     }
     void Simulate(float dt)
     {
-        PinEnds();
+        int steps = Mathf.Max(1, currentSubSteps);
+        float subDt = dt / steps;
 
-        for (int i = 1; i < pos.Length - 1; i++)
+        for (int s = 0; s < steps; s++)
         {
-            Vector2 velocity = (pos[i] - prev[i]) * damping;
-            prev[i] = pos[i];
-            pos[i] += velocity;
-        }
+            PinEnds();
 
-        for (int iter = 0; iter < solverIterations; iter++)
-        {
-            SatisfyDistanceConstraints();
+            for (int i = 1; i < pos.Length - 1; i++)
+            {
+                Vector2 velocity = (pos[i] - prev[i]) * damping;
+                prev[i] = pos[i];
+                pos[i] += velocity;
+            }
+
+            for (int iter = 0; iter < solverIterations; iter++)
+            {
+                SatisfyDistanceConstraints();
+                PinEnds();
+            }
+
+            CollideWithPegs();
             PinEnds();
         }
-
-        CollideWithPegs();
-        PinEnds();
     }
 
+    public void SetSubStepMultiplier(int subSteps)
+    {
+        currentSubSteps = Mathf.Max(1, subSteps);
+    }
     void PinEnds()
     {
         Vector2 p1 = player1.position;

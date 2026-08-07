@@ -13,7 +13,6 @@ public class CanvasIngame : MonoBehaviour
     [SerializeField] TMP_Text textWrapCount;
     [SerializeField] TMP_Text textDeathMessage;
     [SerializeField] Transform panelWinConditionMet;
-    [SerializeField] Transform panelLoading;
     [SerializeField] RopeSystem rope;
 
     [Header("Level Settings")]
@@ -22,7 +21,7 @@ public class CanvasIngame : MonoBehaviour
     float startTension = 0f;
     float tensionBarStep = 0.01f;
 
-    bool gameStart = true;
+    bool gameStart = false;
     bool isDead = false;
     bool metWinCondition = false;
 
@@ -33,7 +32,6 @@ public class CanvasIngame : MonoBehaviour
         textScore.text = $"Trash Left: {trashLeft}";
         textDeathMessage.gameObject.SetActive(false);
         panelWinConditionMet.gameObject.SetActive(false);
-        panelLoading.gameObject.SetActive(true);
     }
 
     void Update()
@@ -76,7 +74,7 @@ public class CanvasIngame : MonoBehaviour
         {
             if (sliderTensionBar.value >= 1f)
                 Death("Your rope snapped in half!!");
-            else if (rope.Tension > 0f)
+            else if (rope.Tension > 0.1f)
                 sliderTensionBar.value += tensionBarStep;
             else if (sliderTensionBar.value > 0f)
                 sliderTensionBar.value -= tensionBarStep;
@@ -86,7 +84,6 @@ public class CanvasIngame : MonoBehaviour
     public void GameReady()
     {
         gameStart = true;
-        panelLoading.gameObject.SetActive(false);
     }
 
     public void CollectTrash()
