@@ -41,7 +41,7 @@ public class Effector : MonoBehaviour
             ActiveStatEffects.Remove(source);
         }
     }
-    public void SetSpeedEffect(Component source, float amount, float duration = 0)
+    public void SetSpeedEffect(object source, float amount, float duration = 0)
     {
         if (source == null)
             return;
@@ -56,7 +56,7 @@ public class Effector : MonoBehaviour
         };
     }
 
-    public void RemoveSpeedEffect(Component source)
+    public void RemoveSpeedEffect(object source)
     {
         if (source == null)
             return;

@@ -6,6 +6,7 @@ public enum EObstacleType
     RotateAsteroid,
     MoveAsteroid,
     TrashBundle,
+    Magneticfield,
     SleepingMonster
 }
 
@@ -14,6 +15,7 @@ public enum EEffectToPlayer
     None = 0,
     Slow,
     Knockback,
+    Pull,
     Kill
 }
 
@@ -21,7 +23,6 @@ public enum EEffectToRope
 {
     None = 0,
     Wrap,
-    Pull,
     Cut
 }
 
