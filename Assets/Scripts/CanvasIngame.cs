@@ -16,7 +16,6 @@ public class CanvasIngame : MonoBehaviour
     [SerializeField] float timer = 100;
     [SerializeField] int trashLeft = 0;
     float startTension = 0f;
-    float tensionBarMax = 1f;
     float tensionBarStep = 0.01f;
 
     bool isDead = false;
