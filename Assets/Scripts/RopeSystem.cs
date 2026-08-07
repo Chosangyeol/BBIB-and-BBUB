@@ -29,8 +29,8 @@ public readonly struct RopeLimitContext
 }
 
 /// <summary>
-/// Player1–Player2 rope simulated with Verlet integration.
-/// Distance constraints + circle collision make the rope wrap/unwrap around the peg.
+/// P1–P2 베를렛 밧줄.
+/// Peg 감기/충돌 판정은 Collider2D(OverlapPoint, ClosestPoint) + Linecast/Raycast로 수행한다.
 /// </summary>
 [RequireComponent(typeof(LineRenderer))]
 public class RopeSystem : MonoBehaviour
@@ -40,6 +40,7 @@ public class RopeSystem : MonoBehaviour
     [FormerlySerializedAs("peg")]
     [SerializeField, HideInInspector] Transform legacyPeg;
     [SerializeField] List<Transform> pegs = new List<Transform>();
+    [Tooltip("Collider2D가 없을 때만 쓰는 원형 폴백 반지름")]
     [SerializeField] float pegRadius = 1.2f;
 
     [Header("Verlet")]
@@ -47,14 +48,17 @@ public class RopeSystem : MonoBehaviour
     [SerializeField] int solverIterations = 12;
     [SerializeField] float damping = 0.98f;
     [SerializeField] float particleRadius = 0.04f;
+    [Tooltip("Peg의 Wrap Turns On Start가 모두 0일 때 첫 Peg에 적용할 기본 감김 횟수")]
     [SerializeField] float initialExtraTurns = 1f;
+    [SerializeField] int wrapRaySamples = 48;
 
     [Header("Peg Collision")]
-    [Tooltip("선분-기둥 관통 보정 강도입니다. 1이면 한 번에 계산된 관통 깊이만큼 보정합니다.")]
+    [Tooltip("선분-기둥 관통 보정 강도입니다.")]
     [SerializeField, Range(0.1f, 1.5f)] float segmentCollisionStrength = 1f;
+    [Tooltip("Peg 레이어. Everything이면 히트 후 Peg 목록으로 필터링한다.")]
+    [SerializeField] LayerMask pegLayer = ~0;
 
     [Header("Length Limit")]
-    [Tooltip("두 플레이어 사이의 최대 거리입니다. 0이면 초기 로프 길이를 사용합니다.")]
     [SerializeField, Min(0f)] float maximumLength = 12f;
     [SerializeField] RopeLimitResponse limitResponse = RopeLimitResponse.RestrictMovingPlayer;
 
@@ -72,6 +76,9 @@ public class RopeSystem : MonoBehaviour
     bool cleared;
     bool initialized;
     bool broken;
+
+    readonly RaycastHit2D[] hitBuffer = new RaycastHit2D[16];
+    readonly List<Vector2> wrapRingBuffer = new List<Vector2>(64);
 
     public event System.Action<RopeLimitContext> LengthLimitReached;
     public event System.Action RopeBroken;
@@ -111,7 +118,6 @@ public class RopeSystem : MonoBehaviour
         BuildRope();
     }
 
-    /// <summary>Updates collision targets without rebuilding the simulated rope.</summary>
     public void SetPegs(IEnumerable<Transform> pegTransforms)
     {
         pegs.Clear();
@@ -126,21 +132,9 @@ public class RopeSystem : MonoBehaviour
         legacyPeg = pegs.Count > 0 ? pegs[0] : null;
     }
 
-    public void SetPegRadius(float radius)
-    {
-        pegRadius = Mathf.Max(0.01f, radius);
-    }
-
-    public void SetPlayers(Transform p1, Transform p2)
-    {
-        player1 = p1;
-        player2 = p2;
-    }
-
-    public void SetMaximumLength(float length)
-    {
-        maximumLength = Mathf.Max(0f, length);
-    }
+    public void SetPegRadius(float radius) => pegRadius = Mathf.Max(0.01f, radius);
+    public void SetPlayers(Transform p1, Transform p2) { player1 = p1; player2 = p2; }
+    public void SetMaximumLength(float length) => maximumLength = Mathf.Max(0f, length);
 
     public void BreakRope()
     {
@@ -166,6 +160,7 @@ public class RopeSystem : MonoBehaviour
     void Start()
     {
         RemoveMissingPegs();
+        EnsurePegComponents();
         if (!initialized && player1 != null && player2 != null && pegs.Count > 0)
             BuildRope();
     }
@@ -186,12 +181,27 @@ public class RopeSystem : MonoBehaviour
         DrawRope();
     }
 
+    void EnsurePegComponents()
+    {
+        for (int i = 0; i < pegs.Count; i++)
+        {
+            if (pegs[i] == null)
+                continue;
+            if (pegs[i].GetComponent<Peg>() == null)
+                pegs[i].gameObject.AddComponent<Peg>();
+        }
+    }
+
     void BuildRope()
     {
-        Vector2[] path = BuildWrappedPath(initialExtraTurns);
+        EnsurePegComponents();
+        Vector2[] path = BuildInitialPath(initialExtraTurns);
         float pathLength = 0f;
         for (int i = 1; i < path.Length; i++)
             pathLength += Vector2.Distance(path[i - 1], path[i]);
+
+        if (pathLength < 0.01f)
+            pathLength = Vector2.Distance(player1.position, player2.position);
 
         segmentCount = Mathf.Max(16, segmentCount);
         restLength = pathLength / segmentCount;
@@ -201,7 +211,6 @@ public class RopeSystem : MonoBehaviour
         pos = new Vector2[n];
         prev = new Vector2[n];
 
-        // Resample the wrapped path into equal rest-length segments.
         pos[0] = path[0];
         float traveled = 0f;
         int pathIndex = 0;
@@ -230,41 +239,155 @@ public class RopeSystem : MonoBehaviour
         initialized = true;
     }
 
-    Vector2[] BuildWrappedPath(float extraTurns)
+    Vector2[] BuildInitialPath(float fallbackExtraTurns)
     {
-        Vector2 c = PegCenter;
-        Vector2 p1 = player1.position;
+        var path = new List<Vector2> { player1.position };
+        Vector2 cursor = player1.position;
+
+        bool anyWrapFlag = false;
+        for (int i = 0; i < pegs.Count; i++)
+        {
+            if (pegs[i] == null)
+                continue;
+
+            Peg peg = pegs[i].GetComponent<Peg>();
+            int turns = peg != null ? peg.WrapTurnsOnStart : 0;
+            if (turns <= 0)
+                continue;
+
+            anyWrapFlag = true;
+            bool ccw = peg != null && peg.WrapCounterClockwise;
+            AppendWrapAroundPeg(path, ref cursor, pegs[i], turns, ccw);
+        }
+
+        // Peg에 횟수가 하나도 없으면 첫 Peg에 RopeSystem 기본 횟수로 감음 (기본: 시계방향)
+        if (!anyWrapFlag && pegs.Count > 0 && pegs[0] != null)
+        {
+            Peg first = pegs[0].GetComponent<Peg>();
+            bool ccw = first != null && first.WrapCounterClockwise;
+            AppendWrapAroundPeg(path, ref cursor, pegs[0], Mathf.Max(1f, fallbackExtraTurns), ccw);
+        }
+
+        path.Add(player2.position);
+        return path.ToArray();
+    }
+
+    void AppendWrapAroundPeg(List<Vector2> path, ref Vector2 cursor, Transform pegTransform, float extraTurns, bool counterClockwise)
+    {
+        Collider2D col = GetPegCollider(pegTransform);
+        if (col != null)
+        {
+            AppendWrapAroundCollider(path, ref cursor, col, extraTurns, counterClockwise);
+            return;
+        }
+
+        // 콜라이더 없음 → 원형 폴백
+        Vector2 c = pegTransform.position;
+        AppendWrapAroundCircle(path, ref cursor, c, pegRadius + particleRadius, extraTurns, counterClockwise);
+    }
+
+    /// <summary>
+    /// Peg 중심 바깥에서 안쪽으로 Raycast해 표면 링을 샘플링한 뒤, 지정 방향으로 감는 경로를 만든다.
+    /// </summary>
+    void AppendWrapAroundCollider(List<Vector2> path, ref Vector2 cursor, Collider2D col, float extraTurns, bool counterClockwise)
+    {
+        Vector2 center = col.bounds.center;
+        float reach = col.bounds.extents.magnitude + 1.5f;
+        int samples = Mathf.Max(16, wrapRaySamples);
+        float skin = particleRadius + 0.02f;
+
+        wrapRingBuffer.Clear();
+        for (int i = 0; i < samples; i++)
+        {
+            float ang = (i / (float)samples) * Mathf.PI * 2f;
+            Vector2 dir = new Vector2(Mathf.Cos(ang), Mathf.Sin(ang));
+            Vector2 from = center + dir * reach;
+            if (TryLinecastCollider(from, center, col, out RaycastHit2D hit))
+                wrapRingBuffer.Add(hit.point + hit.normal * skin);
+            else
+            {
+                Vector2 closest = col.ClosestPoint(from);
+                Vector2 normal = (from - closest).normalized;
+                if (normal.sqrMagnitude < 1e-8f)
+                    normal = dir;
+                wrapRingBuffer.Add(closest + normal * skin);
+            }
+        }
+
+        if (wrapRingBuffer.Count == 0)
+            return;
+
+        int start = 0;
+        float best = float.MaxValue;
+        for (int i = 0; i < wrapRingBuffer.Count; i++)
+        {
+            float d = (wrapRingBuffer[i] - cursor).sqrMagnitude;
+            if (d < best)
+            {
+                best = d;
+                start = i;
+            }
+        }
+
+        path.Add(wrapRingBuffer[start]);
+        int turns = Mathf.Max(1, Mathf.RoundToInt(Mathf.Max(1f, extraTurns)));
+        int steps = wrapRingBuffer.Count * turns;
+        int ringCount = wrapRingBuffer.Count;
+        // 샘플이 각도 증가(CCW) 순이므로, 시계방향은 인덱스를 감소시킨다.
+        int stepDir = counterClockwise ? 1 : -1;
+        for (int s = 1; s <= steps; s++)
+        {
+            int idx = ((start + stepDir * s) % ringCount + ringCount) % ringCount;
+            path.Add(wrapRingBuffer[idx]);
+        }
+
+        cursor = path[path.Count - 1];
+    }
+
+    void AppendWrapAroundCircle(List<Vector2> path, ref Vector2 cursor, Vector2 c, float r, float extraTurns, bool counterClockwise)
+    {
         Vector2 p2 = player2.position;
-        float r = pegRadius + particleRadius;
 
-        GetTangentAngles(p1, c, r, out float t1Plus, out _);
-        GetTangentAngles(p2, c, r, out float t2Plus, out _);
-
-        float entry = t1Plus;
-        float shortSpan = Mathf.Repeat(t2Plus - entry, Mathf.PI * 2f);
-        if (shortSpan < 0.001f)
-            shortSpan = Mathf.PI * 2f;
-        float exit = entry + shortSpan + Mathf.PI * 2f * Mathf.Max(0f, extraTurns);
+        float entry;
+        float exit;
+        if (counterClockwise)
+        {
+            GetTangentAngles(cursor, c, r, out float tInPlus, out _);
+            GetTangentAngles(p2, c, r, out float tOutPlus, out _);
+            entry = tInPlus;
+            float shortSpan = Mathf.Repeat(tOutPlus - entry, Mathf.PI * 2f);
+            if (shortSpan < 0.001f)
+                shortSpan = Mathf.PI * 2f;
+            exit = entry + shortSpan + Mathf.PI * 2f * Mathf.Max(0f, extraTurns);
+        }
+        else
+        {
+            // 시계방향: minus 접선 쌍, 각도를 감소시키며 감음
+            GetTangentAngles(cursor, c, r, out _, out float tInMinus);
+            GetTangentAngles(p2, c, r, out _, out float tOutMinus);
+            entry = tInMinus;
+            float shortSpan = Mathf.Repeat(entry - tOutMinus, Mathf.PI * 2f);
+            if (shortSpan < 0.001f)
+                shortSpan = Mathf.PI * 2f;
+            exit = entry - shortSpan - Mathf.PI * 2f * Mathf.Max(0f, extraTurns);
+        }
 
         int arcCount = Mathf.Max(24, Mathf.CeilToInt(Mathf.Abs(exit - entry) / (Mathf.PI * 2f) * 48f));
-        var path = new Vector2[arcCount + 3];
-        path[0] = p1;
-        path[1] = PointOnCircle(c, r, entry);
+        path.Add(PointOnCircle(c, r, entry));
         for (int i = 1; i < arcCount; i++)
         {
             float t = i / (float)arcCount;
-            path[i + 1] = PointOnCircle(c, r, Mathf.Lerp(entry, exit, t));
+            path.Add(PointOnCircle(c, r, Mathf.Lerp(entry, exit, t)));
         }
-        path[arcCount + 1] = PointOnCircle(c, r, exit);
-        path[arcCount + 2] = p2;
-        return path;
+        Vector2 exitPos = PointOnCircle(c, r, exit);
+        path.Add(exitPos);
+        cursor = exitPos;
     }
 
     void Simulate(float dt)
     {
         PinEnds();
 
-        // Verlet integration (no gravity — top-down puzzle).
         for (int i = 1; i < pos.Length - 1; i++)
         {
             Vector2 velocity = (pos[i] - prev[i]) * damping;
@@ -300,58 +423,175 @@ public class RopeSystem : MonoBehaviour
                 continue;
 
             float diff = (dist - restLength) / dist;
-            Vector2 correction = delta * 0.5f * diff;
-
             if (i == 0)
-            {
-                // First particle pinned — move only the free neighbor.
                 pos[i + 1] -= delta * diff;
-            }
             else if (i == pos.Length - 2)
-            {
                 pos[i] += delta * diff;
-            }
             else
             {
+                Vector2 correction = delta * 0.5f * diff;
                 pos[i] += correction;
                 pos[i + 1] -= correction;
             }
         }
     }
 
+    /// <summary>모든 Peg Collider에 대해 파티클/선분 충돌을 Physics2D로 해석.</summary>
     void CollideWithPegs()
     {
-        float minDist = pegRadius + particleRadius;
+        float skin = particleRadius;
         for (int pegIndex = 0; pegIndex < pegs.Count; pegIndex++)
         {
-            if (pegs[pegIndex] == null)
+            Transform pegTransform = pegs[pegIndex];
+            if (pegTransform == null)
                 continue;
 
-            Vector2 c = pegs[pegIndex].position;
-            for (int i = 1; i < pos.Length - 1; i++)
+            Collider2D col = GetPegCollider(pegTransform);
+            if (col == null)
             {
-                Vector2 to = pos[i] - c;
-                float d = to.magnitude;
-                if (d < minDist && d > 1e-6f)
-                {
-                    pos[i] = c + to / d * minDist;
-                    Vector2 outward = to / d;
-                    Vector2 vel = pos[i] - prev[i];
-                    float inward = Vector2.Dot(vel, outward);
-                    if (inward < 0f)
-                        prev[i] = pos[i] - (vel - outward * inward);
-                }
-                else if (d <= 1e-6f)
-                {
-                    pos[i] = c + Vector2.right * minDist;
-                }
+                // 콜라이더 없는 레거시 Peg → 원형 폴백
+                Vector2 c = pegTransform.position;
+                float minDist = pegRadius + particleRadius;
+                CollideParticlesWithCircle(c, minDist);
+                ResolveSegmentIntersectionsCircle(c, minDist);
+                continue;
             }
 
-            ResolveSegmentIntersections(c, minDist);
+            CollideParticlesWithCollider(col, skin);
+            ResolveSegmentIntersectionsCollider(col, skin);
         }
     }
 
-    void ResolveSegmentIntersections(Vector2 center, float radius)
+    void CollideParticlesWithCollider(Collider2D col, float skin)
+    {
+        for (int i = 1; i < pos.Length - 1; i++)
+        {
+            Vector2 before = pos[i];
+            Vector2 after = ResolvePointAgainstCollider(col, before, skin);
+            Vector2 delta = after - before;
+            if (delta.sqrMagnitude < 1e-12f)
+                continue;
+
+            pos[i] = after;
+            Vector2 outward = delta.normalized;
+            Vector2 vel = pos[i] - prev[i];
+            float inward = Vector2.Dot(vel, outward);
+            if (inward < 0f)
+                prev[i] = pos[i] - (vel - outward * inward);
+        }
+    }
+
+    /// <summary>
+    /// OverlapPoint로 내부 판정 → 바깥에서 Linecast로 표면/법선 확보 → skin만큼 밖으로.
+    /// 내부가 아니면 ClosestPoint로 근접 표면 스키닝.
+    /// </summary>
+    Vector2 ResolvePointAgainstCollider(Collider2D col, Vector2 p, float skin)
+    {
+        if (col.OverlapPoint(p))
+        {
+            Vector2 center = col.bounds.center;
+            Vector2 outward = p - center;
+            if (outward.sqrMagnitude < 1e-8f)
+                outward = Vector2.right;
+            else
+                outward.Normalize();
+
+            float reach = col.bounds.extents.magnitude + 2f;
+            Vector2 fromOutside = center + outward * reach;
+
+            if (TryLinecastCollider(fromOutside, p, col, out RaycastHit2D hit) ||
+                TryLinecastCollider(fromOutside, center, col, out hit))
+            {
+                Vector2 n = hit.normal.sqrMagnitude > 1e-8f ? hit.normal : outward;
+                return hit.point + n * skin;
+            }
+
+            Vector2 closestInside = col.ClosestPoint(fromOutside);
+            Vector2 n2 = (fromOutside - closestInside).normalized;
+            if (n2.sqrMagnitude < 1e-8f)
+                n2 = outward;
+            return closestInside + n2 * skin;
+        }
+
+        Vector2 closest = col.ClosestPoint(p);
+        float dist = Vector2.Distance(p, closest);
+        if (dist < skin && dist > 1e-8f)
+        {
+            Vector2 n = (p - closest).normalized;
+            return closest + n * skin;
+        }
+
+        return p;
+    }
+
+    void ResolveSegmentIntersectionsCollider(Collider2D col, float skin)
+    {
+        for (int i = 0; i < pos.Length - 1; i++)
+        {
+            Vector2 a = pos[i];
+            Vector2 b = pos[i + 1];
+
+            // 선분이 Peg를 관통하면 Linecast 히트로 밀어냄
+            if (TryLinecastCollider(a, b, col, out RaycastHit2D hit) ||
+                TryLinecastCollider(b, a, col, out hit))
+            {
+                Vector2 n = hit.normal;
+                if (n.sqrMagnitude < 1e-8f)
+                    n = ((a + b) * 0.5f - (Vector2)col.bounds.center).normalized;
+                Vector2 correction = n * (skin * segmentCollisionStrength);
+                ApplySegmentCorrection(i, correction);
+                continue;
+            }
+
+            // 중점이 내부인 경우 (양 끝이 밖에 있어도 관통)
+            Vector2 mid = (a + b) * 0.5f;
+            if (col.OverlapPoint(mid))
+            {
+                Vector2 resolved = ResolvePointAgainstCollider(col, mid, skin);
+                Vector2 correction = (resolved - mid) * segmentCollisionStrength;
+                ApplySegmentCorrection(i, correction);
+            }
+        }
+    }
+
+    void ApplySegmentCorrection(int segmentIndex, Vector2 correction)
+    {
+        bool pinA = segmentIndex == 0;
+        bool pinB = segmentIndex + 1 == pos.Length - 1;
+        if (!pinA && !pinB)
+        {
+            ApplyCollisionCorrection(segmentIndex, correction);
+            ApplyCollisionCorrection(segmentIndex + 1, correction);
+        }
+        else if (!pinA)
+            ApplyCollisionCorrection(segmentIndex, correction);
+        else if (!pinB)
+            ApplyCollisionCorrection(segmentIndex + 1, correction);
+    }
+
+    void CollideParticlesWithCircle(Vector2 c, float minDist)
+    {
+        for (int i = 1; i < pos.Length - 1; i++)
+        {
+            Vector2 to = pos[i] - c;
+            float d = to.magnitude;
+            if (d < minDist && d > 1e-6f)
+            {
+                pos[i] = c + to / d * minDist;
+                Vector2 outward = to / d;
+                Vector2 vel = pos[i] - prev[i];
+                float inward = Vector2.Dot(vel, outward);
+                if (inward < 0f)
+                    prev[i] = pos[i] - (vel - outward * inward);
+            }
+            else if (d <= 1e-6f)
+            {
+                pos[i] = c + Vector2.right * minDist;
+            }
+        }
+    }
+
+    void ResolveSegmentIntersectionsCircle(Vector2 center, float radius)
     {
         float radiusSq = radius * radius;
         for (int i = 0; i < pos.Length - 1; i++)
@@ -371,45 +611,10 @@ public class RopeSystem : MonoBehaviour
                 continue;
 
             float distance = Mathf.Sqrt(distanceSq);
-            Vector2 pushDirection = distance > 1e-5f
-                ? fromCenter / distance
-                : ChooseSegmentPushDirection(i, center, ab);
+            Vector2 pushDirection = distance > 1e-5f ? fromCenter / distance : Vector2.right;
             Vector2 correction = pushDirection * ((radius - distance) * segmentCollisionStrength);
-
-            bool pinA = i == 0;
-            bool pinB = i + 1 == pos.Length - 1;
-            if (!pinA && !pinB)
-            {
-                ApplyCollisionCorrection(i, correction);
-                ApplyCollisionCorrection(i + 1, correction);
-            }
-            else if (!pinA)
-            {
-                ApplyCollisionCorrection(i, correction);
-            }
-            else if (!pinB)
-            {
-                ApplyCollisionCorrection(i + 1, correction);
-            }
+            ApplySegmentCorrection(i, correction);
         }
-    }
-
-    Vector2 ChooseSegmentPushDirection(int segmentIndex, Vector2 center, Vector2 segment)
-    {
-        Vector2 perpendicular = new Vector2(-segment.y, segment.x).normalized;
-        Vector2 previousMidpoint = (prev[segmentIndex] + prev[segmentIndex + 1]) * 0.5f;
-        Vector2 previousSide = previousMidpoint - center;
-        if (previousSide.sqrMagnitude > 1e-8f && Vector2.Dot(perpendicular, previousSide) < 0f)
-            perpendicular = -perpendicular;
-
-        if (previousSide.sqrMagnitude <= 1e-8f)
-        {
-            int neighbor = segmentIndex > 0 ? segmentIndex - 1 : Mathf.Min(segmentIndex + 2, pos.Length - 1);
-            Vector2 neighborSide = pos[neighbor] - center;
-            if (Vector2.Dot(perpendicular, neighborSide) < 0f)
-                perpendicular = -perpendicular;
-        }
-        return perpendicular.sqrMagnitude > 1e-8f ? perpendicular : Vector2.right;
     }
 
     void ApplyCollisionCorrection(int particleIndex, Vector2 correction)
@@ -427,7 +632,6 @@ public class RopeSystem : MonoBehaviour
         Vector2 p2 = pos[pos.Length - 1];
 
         float chord = Vector2.Distance(p1, p2);
-        // Must pull the rope nearly taut so it forms a straight line.
         if (chord < totalRestLength * tautRatio)
             return;
 
@@ -435,9 +639,19 @@ public class RopeSystem : MonoBehaviour
         {
             if (pegs[i] == null)
                 continue;
-            Vector2 c = pegs[i].position;
-            if (SegmentIntersectsCircle(p1, p2, c, pegRadius + clearContactPadding) ||
-                Mathf.Abs(MeasureWinding(c)) > clearWindingRadians)
+
+            Collider2D col = GetPegCollider(pegs[i]);
+            if (col != null)
+            {
+                if (SegmentHitsCollider(p1, p2, col))
+                    return;
+            }
+            else if (SegmentIntersectsCircle(p1, p2, pegs[i].position, pegRadius + clearContactPadding))
+            {
+                return;
+            }
+
+            if (Mathf.Abs(MeasureWinding(pegs[i].position)) > clearWindingRadians)
                 return;
         }
 
@@ -452,17 +666,36 @@ public class RopeSystem : MonoBehaviour
 
     bool HasPegContact()
     {
-        float contact = pegRadius + particleRadius + clearContactPadding;
-        float contactSq = contact * contact;
+        float pad = particleRadius + clearContactPadding;
+        float padSq = pad * pad;
+
         for (int pegIndex = 0; pegIndex < pegs.Count; pegIndex++)
         {
             if (pegs[pegIndex] == null)
                 continue;
-            Vector2 c = pegs[pegIndex].position;
-            for (int i = 1; i < pos.Length - 1; i++)
+
+            Collider2D col = GetPegCollider(pegs[pegIndex]);
+            if (col != null)
             {
-                if ((pos[i] - c).sqrMagnitude <= contactSq)
-                    return true;
+                for (int i = 1; i < pos.Length - 1; i++)
+                {
+                    if (col.OverlapPoint(pos[i]))
+                        return true;
+
+                    Vector2 closest = col.ClosestPoint(pos[i]);
+                    if ((pos[i] - closest).sqrMagnitude <= padSq)
+                        return true;
+                }
+            }
+            else
+            {
+                Vector2 c = pegs[pegIndex].position;
+                float contactSq = (pegRadius + pad) * (pegRadius + pad);
+                for (int i = 1; i < pos.Length - 1; i++)
+                {
+                    if ((pos[i] - c).sqrMagnitude <= contactSq)
+                        return true;
+                }
             }
         }
         return false;
@@ -532,24 +765,30 @@ public class RopeSystem : MonoBehaviour
             line.SetPosition(i, pos[i]);
     }
 
-    /// <summary>
-    /// Limits player motion so ends stay outside the peg and within rope reach.
-    /// </summary>
     public Vector2 ClampPlayerMove(PlayerController mover, Vector2 from, Vector2 to)
     {
-        float minDist = pegRadius + 0.35f;
         for (int i = 0; i < pegs.Count; i++)
         {
             if (pegs[i] == null)
                 continue;
-            Vector2 c = pegs[i].position;
-            Vector2 away = to - c;
-            if (away.sqrMagnitude < minDist * minDist)
+
+            Collider2D col = GetPegCollider(pegs[i]);
+            if (col != null)
             {
-                Vector2 direction = away.sqrMagnitude > 1e-8f ? away.normalized : ((Vector2)from - c).normalized;
-                if (direction.sqrMagnitude < 1e-8f)
-                    direction = Vector2.right;
-                to = c + direction * minDist;
+                to = ResolvePointAgainstCollider(col, to, 0.35f);
+            }
+            else
+            {
+                Vector2 c = pegs[i].position;
+                float minDist = pegRadius + 0.35f;
+                Vector2 away = to - c;
+                if (away.sqrMagnitude < minDist * minDist)
+                {
+                    Vector2 direction = away.sqrMagnitude > 1e-8f ? away.normalized : ((Vector2)from - c).normalized;
+                    if (direction.sqrMagnitude < 1e-8f)
+                        direction = Vector2.right;
+                    to = c + direction * minDist;
+                }
             }
         }
 
@@ -574,7 +813,6 @@ public class RopeSystem : MonoBehaviour
     {
         if (pos == null || pos.Length < 2)
             return 0f;
-
         float length = 0f;
         for (int i = 0; i < pos.Length - 1; i++)
             length += Vector2.Distance(pos[i], pos[i + 1]);
@@ -617,9 +855,36 @@ public class RopeSystem : MonoBehaviour
         return Vector2.Lerp(from, requested, low);
     }
 
-    void RemoveMissingPegs()
+    void RemoveMissingPegs() => pegs.RemoveAll(item => item == null);
+
+    Collider2D GetPegCollider(Transform pegTransform)
     {
-        pegs.RemoveAll(item => item == null);
+        Peg peg = pegTransform.GetComponent<Peg>();
+        if (peg != null && peg.Collider != null)
+            return peg.Collider;
+        return pegTransform.GetComponent<Collider2D>();
+    }
+
+    bool TryLinecastCollider(Vector2 a, Vector2 b, Collider2D target, out RaycastHit2D hit)
+    {
+        int count = Physics2D.LinecastNonAlloc(a, b, hitBuffer, pegLayer);
+        for (int i = 0; i < count; i++)
+        {
+            if (hitBuffer[i].collider == target)
+            {
+                hit = hitBuffer[i];
+                return true;
+            }
+        }
+        hit = default;
+        return false;
+    }
+
+    bool SegmentHitsCollider(Vector2 a, Vector2 b, Collider2D col)
+    {
+        if (col.OverlapPoint(a) || col.OverlapPoint(b))
+            return true;
+        return TryLinecastCollider(a, b, col, out _);
     }
 
     static void GetTangentAngles(Vector2 p, Vector2 c, float r, out float plus, out float minus)
