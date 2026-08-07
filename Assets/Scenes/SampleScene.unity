@@ -989,7 +989,7 @@ MonoBehaviour:
   pegs:
   - {fileID: 1780000501}
   pegRadius: 1.25
-  segmentCount: 200
+  segmentCount: 300
   solverIterations: 10
   damping: 0.98
   particleRadius: 0.04
@@ -999,7 +999,7 @@ MonoBehaviour:
   pegLayer:
     serializedVersion: 2
     m_Bits: 4294967295
-  maximumLength: 60
+  maximumLength: 55
   tensionStrength: 120
   tensionDamping: 8
   clearWindingRadians: 0.45

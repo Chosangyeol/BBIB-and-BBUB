@@ -38,6 +38,10 @@ public class RopeSystem : MonoBehaviour
     [SerializeField] float tensionStrength = 120f;
     [SerializeField] float tensionDamping = 8f;
 
+    [Header("Tension Color")]
+    [SerializeField] Color ropeColor = Color.white;
+    [SerializeField] Color tautColor = Color.red;
+
     [Header("Clear")]
     [SerializeField] float clearWindingRadians = 0.45f;
     [SerializeField] float clearContactPadding = 0.08f;
@@ -67,6 +71,7 @@ public class RopeSystem : MonoBehaviour
     public float TotalRestLength => totalRestLength;
     public float MaximumLength => maximumLength > 0f ? maximumLength : totalRestLength;
     public float CurrentPathLength => MeasurePathLength();
+    public float Tension => Mathf.Max(0f, CurrentPathLength - MaximumLength);
     public ReadOnlyCollection<Transform> Pegs => pegs.AsReadOnly();
 
     public void Configure(Rigidbody2D p1, Rigidbody2D p2, Transform pegTransform, float radius, float extraTurns = 1f)
@@ -745,6 +750,12 @@ public class RopeSystem : MonoBehaviour
         line.positionCount = pos.Length;
         for (int i = 0; i < pos.Length; i++)
             line.SetPosition(i, pos[i]);
+
+        // 장력이 생기기 전까지는 기본색, 늘어나기 시작하면 빨간색으로 전환한다.
+        float t = Tension > 0f ? Mathf.InverseLerp(0f, 0.5f, Tension) : 0f;
+        Color color = Color.Lerp(ropeColor, tautColor, Mathf.Clamp01(t));
+        line.startColor = color;
+        line.endColor = color;
     }
 
     /// <summary>

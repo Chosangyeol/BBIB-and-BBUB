@@ -14,6 +14,7 @@ public class PlayerController : MonoBehaviour
     [SerializeField] float moveSpeed = 5f;
     [SerializeField] float thrust = 60f;
 
+    Effector effector;
     Rigidbody2D rb;
     Vector2 moveInput;
 
@@ -22,11 +23,12 @@ public class PlayerController : MonoBehaviour
 
     void Awake()
     {
+        effector = GetComponent<Effector>();
         rb = GetComponent<Rigidbody2D>();
         rb.gravityScale = 0f;
         rb.freezeRotation = true;
         rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
-        rb.linearDamping = 1.5f;
+        rb.linearDamping = 0.5f;
     }
 
     void Update()
@@ -40,8 +42,8 @@ public class PlayerController : MonoBehaviour
             rb.AddForce(moveInput * thrust, ForceMode2D.Force);
 
         Vector2 v = rb.linearVelocity;
-        if (v.magnitude > moveSpeed)
-            rb.linearVelocity = v.normalized * moveSpeed;
+        if (v.magnitude > effector.CalculateMoveSpeed(moveSpeed))
+            rb.linearVelocity = v.normalized * effector.CalculateMoveSpeed(moveSpeed);
     }
 
     Vector2 ReadMoveInput()

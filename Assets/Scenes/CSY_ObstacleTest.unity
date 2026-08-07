@@ -212,7 +212,10 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   maximumLength: 60
-  limitResponse: 0
+  tensionStrength: 120
+  tensionDamping: 8
+  ropeColor: {r: 1, g: 1, b: 1, a: 1}
+  tautColor: {r: 1, g: 0, b: 0, a: 1}
   clearWindingRadians: 0.45
   clearContactPadding: 0.08
   straightDeviation: 0.4
@@ -353,6 +356,7 @@ GameObject:
   - component: {fileID: 152497663}
   - component: {fileID: 152497661}
   - component: {fileID: 152497662}
+  - component: {fileID: 152497665}
   m_Layer: 0
   m_Name: Player2
   m_TagString: Untagged
@@ -389,6 +393,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   playerId: 1
   moveSpeed: 10
+  thrust: 60
 --- !u!212 &152497662
 SpriteRenderer:
   serializedVersion: 2
@@ -511,6 +516,18 @@ Rigidbody2D:
   m_SleepingMode: 1
   m_CollisionDetection: 0
   m_Constraints: 4
+--- !u!114 &152497665
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 152497659}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 21f16bce9526ef7489f717406df7f01f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Effector
 --- !u!1 &235951563
 GameObject:
   m_ObjectHideFlags: 0
@@ -805,6 +822,7 @@ GameObject:
   - component: {fileID: 362968661}
   - component: {fileID: 362968659}
   - component: {fileID: 362968660}
+  - component: {fileID: 362968663}
   m_Layer: 0
   m_Name: Player1
   m_TagString: Untagged
@@ -841,6 +859,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   playerId: 0
   moveSpeed: 10
+  thrust: 60
 --- !u!212 &362968660
 SpriteRenderer:
   serializedVersion: 2
@@ -963,6 +982,18 @@ Rigidbody2D:
   m_SleepingMode: 1
   m_CollisionDetection: 0
   m_Constraints: 4
+--- !u!114 &362968663
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 362968657}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 21f16bce9526ef7489f717406df7f01f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Effector
 --- !u!1 &371553495
 GameObject:
   m_ObjectHideFlags: 0
@@ -1417,7 +1448,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::KnockbackEffect
   knockbackPower: 8
-  controlLockDuration: 0.25
+  resetPlayerVelocity: 1
 --- !u!114 &875995918
 MonoBehaviour:
   m_ObjectHideFlags: 0
