@@ -15,6 +15,8 @@ public class PlayerManager : MonoBehaviour
             Debug.LogError("PlayerManager scene references are incomplete.", this);
             return;
         }
-        rope.SetPlayers(player1.GetComponent<Rigidbody2D>(), player2.GetComponent<Rigidbody2D>());
+        player1.SetRope(rope);
+        player2.SetRope(rope);
+        rope.SetPlayers(player1.Body, player2.Body);
     }
 }

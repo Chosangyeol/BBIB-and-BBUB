@@ -1,0 +1,119 @@
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+using UnityEngine.SceneManagement;
+using UnityEngine.InputSystem;
+
+public class CanvasIngame : MonoBehaviour
+{
+    [Header("References")]
+    [SerializeField] Slider sliderTensionBar;
+    [SerializeField] TMP_Text textTimer;
+    [SerializeField] TMP_Text textScore;
+    [SerializeField] TMP_Text textWrapCount;
+    [SerializeField] TMP_Text textDeathMessage;
+    [SerializeField] Transform panelWinConditionMet;
+    [SerializeField] Transform panelLoading;
+    [SerializeField] RopeSystem rope;
+
+    [Header("Level Settings")]
+    [SerializeField] float timer = 100;
+    [SerializeField] int trashLeft = 0;
+    float startTension = 0f;
+    float tensionBarStep = 0.01f;
+
+    bool gameStart = true;
+    bool isDead = false;
+    bool metWinCondition = false;
+
+    void Awake()
+    {
+        sliderTensionBar.value = startTension;
+        textTimer.text = $"Timer: {(int)timer}";
+        textScore.text = $"Trash Left: {trashLeft}";
+        textDeathMessage.gameObject.SetActive(false);
+        panelWinConditionMet.gameObject.SetActive(false);
+        panelLoading.gameObject.SetActive(true);
+    }
+
+    void Update()
+    {
+        if (!gameStart || isDead)
+            return;
+        
+        timer -= Time.deltaTime;
+        textTimer.text = $"Timer: {(int)timer}";
+        if (timer <= 0f)
+            Death("You ran out of time!!");
+
+        if (rope != null && !rope.IsCleared)
+        {
+            float turns = Mathf.Abs(rope.WrapAngle) / (Mathf.PI * 2f);
+            textWrapCount.text = $"Wrap Count: {turns:0.00}";
+            if (!metWinCondition && turns < 0.5f && trashLeft <= 0)
+            {
+                metWinCondition = true;
+                panelWinConditionMet.gameObject.SetActive(true);
+            }
+            if (metWinCondition && turns >= 0.5f)
+            {
+                metWinCondition = false;
+                panelWinConditionMet.gameObject.SetActive(false);
+            }
+        }
+        
+        Keyboard keyboard = Keyboard.current;
+        if (keyboard != null)
+        {
+            if (keyboard.rKey.wasPressedThisFrame)
+                Death("You gave up!!");
+        }
+    }
+
+    void FixedUpdate()
+    {
+        if (rope != null && gameStart)
+        {
+            if (sliderTensionBar.value >= 1f)
+                Death("Your rope snapped in half!!");
+            else if (rope.Tension > 0f)
+                sliderTensionBar.value += tensionBarStep;
+            else if (sliderTensionBar.value > 0f)
+                sliderTensionBar.value -= tensionBarStep;
+        }
+    }
+
+    public void GameReady()
+    {
+        gameStart = true;
+        panelLoading.gameObject.SetActive(false);
+    }
+
+    public void CollectTrash()
+    {
+        trashLeft--;
+        textScore.text = $"Trash Left: {trashLeft}";
+    }
+    
+    async public void TryWin()
+    {
+        if (metWinCondition)
+        {
+            Debug.Log("You win!");
+            await Awaitable.WaitForSecondsAsync(2f);
+            SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex + 1);
+        }
+    }
+
+    async void Death(string message = "You Died!")
+    {
+        if (isDead)
+            return;
+        
+        isDead = true;
+        textDeathMessage.gameObject.SetActive(true);
+        textDeathMessage.text = message;
+        await Awaitable.WaitForSecondsAsync(2f);
+        SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+    }
+}
