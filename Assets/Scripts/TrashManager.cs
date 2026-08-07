@@ -1,0 +1,68 @@
+using NUnit.Framework;
+using System.Collections.Generic;
+using UnityEngine;
+
+public class TrashManager : MonoBehaviour
+{
+    private static TrashManager instance;
+    public static TrashManager Instance => instance;
+
+    [SerializeField] Transform TrashParent;
+    [SerializeField] List<ScoreTrashBase> TrashContainer;
+    [SerializeField] List<ScoreTrashBase> CollectedTrash;
+
+
+    private void Awake()
+    {
+        instance = this;
+        TrashParent = this.gameObject.transform;
+    }
+
+    private void Start()
+    {
+        PushTrashToContainer();
+    }
+
+    /// <summary>
+    /// 스테이지 시작 시 TrashParent의 자식에 있는 오브젝트 중 ScoreTrashBase가 있는 클래스를 쓰래기로 등록함
+    /// </summary>
+    public void PushTrashToContainer()
+    {
+        if (TrashParent != null)
+        {
+            Debug.LogWarning($"{TrashParent.name}가 없습니다.");
+            return;
+        }
+
+        foreach (Transform trash in TrashParent.transform)
+        {
+            TrashContainer.Add(trash.GetComponent<ScoreTrashBase>());
+        }
+
+        if (TrashContainer.Count <= 0)
+        {
+            Debug.LogWarning($"{TrashParent.name}가 있지만, 쓰레기가 존재하지 않습니다.");
+            Debug.LogWarning($"{TrashParent.name}의 자식에 쓰레기를 넣어야합니다.");
+            return;
+        }
+    }
+
+    /// <summary>
+    /// 현재 맵에 남은 쓰레기의 숫자를 반환
+    /// </summary>
+    /// <returns></returns>
+    public int RemainTrashCount()
+    {
+        int returnValue = 0;
+
+        if (TrashContainer.Count <= 0)
+        {
+            Debug.LogWarning("등록된 쓰래기가 없습니다.");
+            return -1;
+        }
+
+        returnValue = TrashContainer.Count - CollectedTrash.Count;
+
+        return returnValue;
+    }
+}
