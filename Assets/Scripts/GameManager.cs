@@ -46,7 +46,7 @@ public class GameManager : MonoBehaviour
 
         GUI.Label(new Rect(0, 12, w, 30), "ROPE", title);
         GUI.Label(new Rect(0, 40, w, 24), "P1: WASD   P2: Arrow Keys   R: Restart", body);
-        GUI.Label(new Rect(0, 64, w, 24), "Unwrap the rope from the circle until it is a straight line.", body);
+        GUI.Label(new Rect(0, 64, w, 24), "Unwrap the rope from pegs until it is a straight line.", body);
 
         if (rope != null && !rope.IsCleared)
         {

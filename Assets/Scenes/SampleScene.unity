@@ -1336,7 +1336,7 @@ MonoBehaviour:
   particleRadius: 0.04
   initialExtraTurns: 1
   segmentCollisionStrength: 1
-  maximumLength: 30
+  maximumLength: 50
   limitResponse: 0
   clearWindingRadians: 0.45
   clearContactPadding: 0.08
