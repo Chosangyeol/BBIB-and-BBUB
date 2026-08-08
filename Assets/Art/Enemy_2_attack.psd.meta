@@ -1,0 +1,547 @@
+fileFormatVersion: 2
+guid: 24c4d069196f6364c876307aa73f997f
+importerOverride:
+  nativeImporterType: 2089858483
+  scriptedImporterType:
+    serializedVersion: 2
+    Hash: b10b55a1aa6a1aa32521bc0cab59632e
+ScriptedImporter:
+  internalIDToNameTable: []
+  externalObjects: {}
+  serializedVersion: 2
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+  script: {fileID: 11500000, guid: b2a9591990af98743ba3ff7cf1000886, type: 3}
+  textureImporterSettings:
+    alphaSource: 1
+    mipMapMode: 0
+    enableMipMap: 1
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+    convertToNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+    swizzle: 50462976
+    isReadable: 0
+    streamingMipmaps: 0
+    streamingMipmapsPriority: 0
+    vTOnly: 0
+    ignoreMipmapLimit: 0
+    nPOTScale: 1
+    sRGBTexture: 1
+    spriteMode: 2
+    spriteExtrude: 1
+    spriteMeshType: 1
+    alignment: 0
+    spritePivot: {x: 0.5, y: 0.5}
+    spritePixelsToUnits: 100
+    spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+    spriteGenerateFallbackPhysicsShape: 0
+    generateCubemap: 6
+    cubemapConvolution: 0
+    seamlessCubemap: 0
+    alphaIsTransparency: 1
+    spriteTessellationDetail: -1
+    textureType: 8
+    textureShape: 1
+    singleChannelComponent: 0
+    flipbookRows: 0
+    flipbookColumns: 0
+    ignorePngGamma: 0
+    cookieMode: 0
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 0
+    wrapV: 0
+    wrapW: 0
+    normalMap: 0
+    textureFormat: 0
+    maxTextureSize: 0
+    lightmap: 0
+    compressionQuality: 0
+    linearTexture: 0
+    grayScaleToAlpha: 0
+    rGBM: 0
+    cubemapConvolutionSteps: 0
+    cubemapConvolutionExponent: 0
+    maxTextureSizeSet: 0
+    compressionQualitySet: 0
+    textureFormatSet: 0
+    applyGammaDecoding: 0
+  singleSpriteImportData:
+  - name: 
+    originalName: 
+    pivot: {x: 0, y: 0}
+    alignment: 0
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    spriteID: 8f5a4ed2aa8c3c04aa1de2b991b9b831
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 0, y: 0}
+    spritePosition: {x: 0, y: 0}
+  multiSpriteImportData: []
+  layeredSpriteImportData:
+  - name: Enemy 2_attack 11
+    originalName: 
+    pivot: {x: 0.5, y: 0.5}
+    alignment: 0
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 4
+      y: 4
+      width: 949
+      height: 1131
+    spriteID: 4bb257595c390314eb6bc0764cc6ee5f
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: -26, y: -18}
+    spritePosition: {x: 30, y: 22}
+  - name: Enemy 2_attack 10
+    originalName: 
+    pivot: {x: 0.5, y: 0.5}
+    alignment: 0
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 4
+      y: 1143
+      width: 850
+      height: 1057
+    spriteID: 1c7a4d91a72d0524ababbcaa0629fafc
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: -95, y: 1110}
+    spritePosition: {x: 99, y: 33}
+  - name: Enemy 2_attack 9
+    originalName: 
+    pivot: {x: 0.5, y: 0.5}
+    alignment: 0
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 4
+      y: 2208
+      width: 854
+      height: 1016
+    spriteID: c88151e59feb5f94e93042887da0ab42
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: -99, y: 2175}
+    spritePosition: {x: 103, y: 33}
+  - name: Enemy 2_attack 8
+    originalName: 
+    pivot: {x: 0.5, y: 0.5}
+    alignment: 0
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 961
+      y: 4
+      width: 837
+      height: 943
+    spriteID: 68c58983ec88e534bba51c0989745b20
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 873, y: -23}
+    spritePosition: {x: 88, y: 27}
+  - name: Enemy 2_attack 7
+    originalName: 
+    pivot: {x: 0.5, y: 0.5}
+    alignment: 0
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 961
+      y: 955
+      width: 837
+      height: 943
+    spriteID: 20ec19e8d59f74d4a8a3a070e583a28e
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 873, y: 928}
+    spritePosition: {x: 88, y: 27}
+  - name: Enemy 2_attack 6
+    originalName: 
+    pivot: {x: 0.5, y: 0.5}
+    alignment: 0
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 961
+      y: 1906
+      width: 837
+      height: 943
+    spriteID: a2bf4701bc2565f4284c56d44327332b
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 873, y: 1879}
+    spritePosition: {x: 88, y: 27}
+  - name: Enemy 2_attack 5
+    originalName: 
+    pivot: {x: 0.5, y: 0.5}
+    alignment: 0
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 961
+      y: 2857
+      width: 837
+      height: 943
+    spriteID: 3832e635b8a2ff04a85ad94922d2f555
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 873, y: 2830}
+    spritePosition: {x: 88, y: 27}
+  - name: Enemy 2_attack 4
+    originalName: 
+    pivot: {x: 0.5, y: 0.5}
+    alignment: 0
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 1806
+      y: 4
+      width: 837
+      height: 943
+    spriteID: 78250272335adf547ae22df1ffbd217e
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 1718, y: -23}
+    spritePosition: {x: 88, y: 27}
+  - name: Enemy 2_attack 3
+    originalName: 
+    pivot: {x: 0.5, y: 0.5}
+    alignment: 0
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 1806
+      y: 955
+      width: 837
+      height: 943
+    spriteID: b97ef4d9f9e8bc04382fa0e0bdd9a97e
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 1718, y: 928}
+    spritePosition: {x: 88, y: 27}
+  - name: Enemy 2_attack 2
+    originalName: 
+    pivot: {x: 0.5, y: 0.5}
+    alignment: 0
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 1806
+      y: 1906
+      width: 837
+      height: 943
+    spriteID: 0b7be667ac3a8874abfbbe2955889595
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 1718, y: 1879}
+    spritePosition: {x: 88, y: 27}
+  - name: Enemy 2_attack 1
+    originalName: 
+    pivot: {x: 0.5, y: 0.5}
+    alignment: 0
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 1806
+      y: 2857
+      width: 837
+      height: 943
+    spriteID: d4a45e3a9542e5a48a46a17e7fda6b49
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 1718, y: 2830}
+    spritePosition: {x: 88, y: 27}
+  spriteImportData: []
+  rigSpriteImportData: []
+  sharedRigSpriteImportData: []
+  mosaicSpriteImportData: []
+  sharedRigCharacterData:
+    bones: []
+    parts: []
+    dimension: {x: 0, y: 0}
+    characterGroups: []
+    pivot: {x: 0, y: 0}
+    boneReadOnly: 0
+  characterData:
+    bones: []
+    parts: []
+    dimension: {x: 0, y: 0}
+    characterGroups: []
+    pivot: {x: 0, y: 0}
+    boneReadOnly: 0
+  platformSettings:
+  - name: DefaultTexturePlatform
+    overridden: 0
+    ignorePlatformSupport: 0
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    androidETC2FallbackOverride: 0
+  - name: Standalone
+    overridden: 0
+    ignorePlatformSupport: 0
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    androidETC2FallbackOverride: 0
+  mosaicLayers: 1
+  characterMode: 1
+  documentPivot: {x: 0, y: 0}
+  documentAlignment: 0
+  importHiddenLayers: 0
+  layerMappingOption: 2
+  generatePhysicsShape: 0
+  paperDollMode: 0
+  keepDupilcateSpriteName: 1
+  generateTileAssets: 0
+  tilePaletteCellLayout: 0
+  tilePaletteHexagonLayout: 0
+  tilePaletteCellSize: {x: 1, y: 1, z: 0}
+  tilePaletteCellSizing: 0
+  transparencySortMode: 0
+  transparencySortAxis: {x: 0, y: 0, z: 1}
+  tileTemplate: {instanceID: 0}
+  padding: 4
+  spriteSizeExpand: 0
+  skeletonAssetReferenceID: 
+  pipeline: {instanceID: 0}
+  pipelineVersion: 
+  spriteCategoryList:
+    categories: []
+  spritePackingTag: 
+  resliceFromLayer: 0
+  pSDLayerImportSetting: []
+  psdLayers:
+  - name: Enemy 2_attack 11
+    spriteName: Enemy 2_attack 11
+    isGroup: 0
+    parentIndex: -1
+    spriteID: 4bb257595c390314eb6bc0764cc6ee5f
+    layerID: 12
+    mosaicPosition: {x: 4, y: 4}
+    flatten: 0
+    isImported: 1
+    isVisible: 1
+  - name: Enemy 2_attack 10
+    spriteName: Enemy 2_attack 10
+    isGroup: 0
+    parentIndex: -1
+    spriteID: 1c7a4d91a72d0524ababbcaa0629fafc
+    layerID: 11
+    mosaicPosition: {x: 4, y: 1143}
+    flatten: 0
+    isImported: 1
+    isVisible: 1
+  - name: Enemy 2_attack 9
+    spriteName: Enemy 2_attack 9
+    isGroup: 0
+    parentIndex: -1
+    spriteID: c88151e59feb5f94e93042887da0ab42
+    layerID: 10
+    mosaicPosition: {x: 4, y: 2208}
+    flatten: 0
+    isImported: 1
+    isVisible: 1
+  - name: Enemy 2_attack 8
+    spriteName: Enemy 2_attack 8
+    isGroup: 0
+    parentIndex: -1
+    spriteID: 68c58983ec88e534bba51c0989745b20
+    layerID: 9
+    mosaicPosition: {x: 961, y: 4}
+    flatten: 0
+    isImported: 1
+    isVisible: 1
+  - name: Enemy 2_attack 7
+    spriteName: Enemy 2_attack 7
+    isGroup: 0
+    parentIndex: -1
+    spriteID: 20ec19e8d59f74d4a8a3a070e583a28e
+    layerID: 8
+    mosaicPosition: {x: 961, y: 955}
+    flatten: 0
+    isImported: 1
+    isVisible: 1
+  - name: Enemy 2_attack 6
+    spriteName: Enemy 2_attack 6
+    isGroup: 0
+    parentIndex: -1
+    spriteID: a2bf4701bc2565f4284c56d44327332b
+    layerID: 7
+    mosaicPosition: {x: 961, y: 1906}
+    flatten: 0
+    isImported: 1
+    isVisible: 1
+  - name: Enemy 2_attack 5
+    spriteName: Enemy 2_attack 5
+    isGroup: 0
+    parentIndex: -1
+    spriteID: 3832e635b8a2ff04a85ad94922d2f555
+    layerID: 6
+    mosaicPosition: {x: 961, y: 2857}
+    flatten: 0
+    isImported: 1
+    isVisible: 1
+  - name: Enemy 2_attack 4
+    spriteName: Enemy 2_attack 4
+    isGroup: 0
+    parentIndex: -1
+    spriteID: 78250272335adf547ae22df1ffbd217e
+    layerID: 5
+    mosaicPosition: {x: 1806, y: 4}
+    flatten: 0
+    isImported: 1
+    isVisible: 1
+  - name: Enemy 2_attack 3
+    spriteName: Enemy 2_attack 3
+    isGroup: 0
+    parentIndex: -1
+    spriteID: b97ef4d9f9e8bc04382fa0e0bdd9a97e
+    layerID: 4
+    mosaicPosition: {x: 1806, y: 955}
+    flatten: 0
+    isImported: 1
+    isVisible: 1
+  - name: Enemy 2_attack 2
+    spriteName: Enemy 2_attack 2
+    isGroup: 0
+    parentIndex: -1
+    spriteID: 0b7be667ac3a8874abfbbe2955889595
+    layerID: 3
+    mosaicPosition: {x: 1806, y: 1906}
+    flatten: 0
+    isImported: 1
+    isVisible: 1
+  - name: Enemy 2_attack 1
+    spriteName: Enemy 2_attack 1
+    isGroup: 0
+    parentIndex: -1
+    spriteID: d4a45e3a9542e5a48a46a17e7fda6b49
+    layerID: 2
+    mosaicPosition: {x: 1806, y: 2857}
+    flatten: 0
+    isImported: 1
+    isVisible: 1
+  - name: "\uBC30\uACBD"
+    spriteName: 
+    isGroup: 0
+    parentIndex: -1
+    spriteID: 393c331c6f190e14ca2ab38afb81fc48
+    layerID: 1
+    mosaicPosition: {x: 0, y: 0}
+    flatten: 0
+    isImported: 0
+    isVisible: 0
+  mosaicPSDLayers: []
+  rigPSDLayers: []
+  sharedRigPSDLayers: []
+  importFileNodeState: 1
+  platformSettingsDirtyTick: 0
+  spriteSizeExpandChanged: 0
+  generateGOHierarchy: 0
+  textureAssetName: 
+  prefabAssetName: 
+  spriteLibAssetName: 
+  skeletonAssetName: 
+  secondarySpriteTextures: []
