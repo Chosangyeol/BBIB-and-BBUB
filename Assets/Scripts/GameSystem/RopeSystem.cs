@@ -1120,7 +1120,7 @@ public class RopeSystem : MonoBehaviour
         if (line == null)
             return;
 
-        float t = Tension > 0f ? Mathf.InverseLerp(0f, 0.5f, Tension) : 0f;
+        float t = Tension > 0f ? Mathf.InverseLerp(0f, 0.2f, Tension) : 0f;
         Color color = Color.Lerp(ropeColor, tautColor, Mathf.Clamp01(t));
 
         if (!broken)
