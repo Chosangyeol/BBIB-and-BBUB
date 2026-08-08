@@ -7,12 +7,20 @@ using UnityEngine.Events;
 [RequireComponent(typeof(Collider2D))]
 public class LobbyGate : MonoBehaviour
 {
+    [Header("Stage Unlock")]
+    [SerializeField, Min(1)] int stageId = 1;
+
     [Header("References")]
     [SerializeField] PlayerManager playerManager;
     [SerializeField] RopeSystem ropeSystem;
     [SerializeField] SceneLoader sceneLoader;
     [SerializeField] Animator gateAnimator;
     [SerializeField] Transform suctionPoint;
+
+    [Header("Unlock Debug Color")]
+    [SerializeField] SpriteRenderer gateSpriteRenderer;
+    [SerializeField] Color unlockedColor = Color.white;
+    [SerializeField] Color lockedColor = Color.gray;
 
     [Header("Hold")]
     [SerializeField, Min(0f)] float holdDuration = 5f;
@@ -42,12 +50,16 @@ public class LobbyGate : MonoBehaviour
     [SerializeField] UnityEvent<float> holdProgressChanged;
     [SerializeField] UnityEvent holdCanceled;
     [SerializeField] UnityEvent gateActivated;
+    [SerializeField] UnityEvent<bool> unlockStateChanged;
+    [SerializeField] UnityEvent lockedGateTouched;
 
     readonly Dictionary<PlayerController, int> playerColliderCounts = new();
 
     float currentHoldTime;
     float previousMaximumRopeLength;
     bool isActivating;
+    bool isUnlocked;
+    bool unlockStateInitialized;
     int openTriggerHash;
 
     LineRenderer ropeLine;
@@ -61,10 +73,20 @@ public class LobbyGate : MonoBehaviour
         : Mathf.Clamp01(currentHoldTime / holdDuration);
 
     public bool IsActivating => isActivating;
+    public bool IsUnlocked => isUnlocked;
+    public int StageId => stageId;
 
     void Awake()
     {
+        if (gateSpriteRenderer == null)
+            gateSpriteRenderer = GetComponentInChildren<SpriteRenderer>();
+
         openTriggerHash = Animator.StringToHash(openTriggerName);
+    }
+
+    void Start()
+    {
+        RefreshUnlockState();
     }
 
     void Update()
@@ -87,6 +109,13 @@ public class LobbyGate : MonoBehaviour
         PlayerController player = collision.GetComponentInParent<PlayerController>();
         if (player == null)
             return;
+
+        RefreshUnlockState();
+        if (!isUnlocked)
+        {
+            lockedGateTouched?.Invoke();
+            return;
+        }
 
         playerColliderCounts.TryGetValue(player, out int colliderCount);
         playerColliderCounts[player] = colliderCount + 1;
@@ -117,6 +146,13 @@ public class LobbyGate : MonoBehaviour
     {
         if (isActivating)
             yield break;
+
+        RefreshUnlockState();
+        if (!isUnlocked)
+        {
+            ResetHoldProgress();
+            yield break;
+        }
 
         if (!ValidateReferences())
         {
@@ -454,6 +490,41 @@ public class LobbyGate : MonoBehaviour
         return true;
     }
 
+    public void RefreshUnlockState()
+    {
+        bool newUnlockedState;
+
+        if (UserDataManager.Instance != null)
+        {
+            newUnlockedState = UserDataManager.Instance.IsStageUnlocked(stageId);
+        }
+        else
+        {
+            // Lobby 씬만 직접 실행하는 테스트에서는 첫 스테이지만 기본 개방한다.
+            newUnlockedState = stageId == 1;
+        }
+
+        if (unlockStateInitialized && isUnlocked == newUnlockedState)
+            return;
+
+        isUnlocked = newUnlockedState;
+        unlockStateInitialized = true;
+        ApplyUnlockColor();
+        unlockStateChanged?.Invoke(isUnlocked);
+
+        if (!isUnlocked && playerColliderCounts.Count > 0)
+        {
+            playerColliderCounts.Clear();
+            ResetHoldProgress();
+        }
+    }
+
+    void ApplyUnlockColor()
+    {
+        if (gateSpriteRenderer != null)
+            gateSpriteRenderer.color = isUnlocked ? unlockedColor : lockedColor;
+    }
+
     void ResetHoldProgress()
     {
         currentHoldTime = 0f;
@@ -472,6 +543,7 @@ public class LobbyGate : MonoBehaviour
 
     void OnValidate()
     {
+        stageId = Mathf.Max(1, stageId);
         holdDuration = Mathf.Max(0f, holdDuration);
         openAnimationDelay = Mathf.Max(0f, openAnimationDelay);
         suctionDuration = Mathf.Max(0f, suctionDuration);
