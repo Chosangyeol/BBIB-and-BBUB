@@ -2,11 +2,19 @@ using UnityEngine;
 
 public class PlayerManager : MonoBehaviour
 {
+    private static PlayerManager instance;
+    public static PlayerManager Instance => instance;
+
     [SerializeField] PlayerController player1;
     [SerializeField] PlayerController player2;
 
     public PlayerController Player1 => player1;
     public PlayerController Player2 => player2;
+
+    void Awake()
+    {
+        instance = this;
+    }
 
     public void BindRope(RopeSystem rope)
     {
@@ -18,5 +26,13 @@ public class PlayerManager : MonoBehaviour
         player1.SetRope(rope);
         player2.SetRope(rope);
         rope.SetPlayers(player1.Body, player2.Body);
+    }
+
+    public void KillPlayers()
+    {
+        player1.GetComponentInChildren<ParticleSystem>().Play();
+        player2.GetComponentInChildren<ParticleSystem>().Play();
+        player1.GetComponentInChildren<Animator>().SetTrigger("doDIe");
+        player2.GetComponentInChildren<Animator>().SetTrigger("doDIe");
     }
 }
