@@ -2377,6 +2377,14 @@ PrefabInstance:
       propertyPath: timer
       value: 90
       objectReference: {fileID: 0}
+    - target: {fileID: 1378875935759953261, guid: 4c3044f15196e1946bb5eeee846900aa, type: 3}
+      propertyPath: panelLoading
+      value: 
+      objectReference: {fileID: 682700763}
+    - target: {fileID: 1378875935759953261, guid: 4c3044f15196e1946bb5eeee846900aa, type: 3}
+      propertyPath: imageRocketLoading
+      value: 
+      objectReference: {fileID: 0}
     - target: {fileID: 1821491627714195862, guid: 4c3044f15196e1946bb5eeee846900aa, type: 3}
       propertyPath: m_Name
       value: CanvasIngame

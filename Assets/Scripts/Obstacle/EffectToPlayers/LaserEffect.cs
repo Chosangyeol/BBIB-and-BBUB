@@ -130,4 +130,19 @@ public class LaserManager : MonoBehaviour
         if (warningSpriteRenderer) warningSpriteRenderer.gameObject.SetActive(false);
         if (activeLaserObject) activeLaserObject.SetActive(false);
     }
+
+    public void OnEnter(PlayerController player)
+    {
+        Debug.Log("사망");
+        CanvasIngame.Instance.Death("레이저");
+    }
+
+    private void OnTriggerEnter2D(Collider2D collision)
+    {
+        PlayerController player = collision.GetComponent<PlayerController>();
+
+        if (player == null) return;
+
+        OnEnter(player);
+    }
 }
