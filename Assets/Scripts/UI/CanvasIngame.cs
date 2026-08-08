@@ -112,7 +112,7 @@ public class CanvasIngame : MonoBehaviour
         }
     }
 
-    async void Death(string message = "You Died!")
+    public async void Death(string message = "You Died!")
     {
         if (isDead)
             return;
