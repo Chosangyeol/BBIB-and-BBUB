@@ -958,7 +958,7 @@ MonoBehaviour:
   root: {fileID: 0}
   statusMessage: Setting rope...
   ropeSystem: {fileID: 0}
-  fastSubSteps: 10
+  fastSubSteps: 3
   normalSubSteps: 1
 --- !u!4 &660429541
 Transform:
