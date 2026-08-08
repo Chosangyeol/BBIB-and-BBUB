@@ -16,6 +16,11 @@ public class ScoreTrashBase : MonoBehaviour
         spriteRenderer.sprite = sprites[index];
     }
 
+    public void SwitchEnable(bool isEnable)
+    {
+        gameObject.SetActive(isEnable);
+    }
+
     private void OnTriggerEnter2D(Collider2D collision)
     {
         PlayerController player = collision.GetComponent<PlayerController>();

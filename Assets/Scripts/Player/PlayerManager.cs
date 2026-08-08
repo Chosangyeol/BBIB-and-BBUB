@@ -10,10 +10,12 @@ public class PlayerManager : MonoBehaviour
 
     public PlayerController Player1 => player1;
     public PlayerController Player2 => player2;
+    AudioSource explosionSFX;
 
     void Awake()
     {
         instance = this;
+        explosionSFX = GetComponent<AudioSource>();
     }
 
     public void BindRope(RopeSystem rope)
@@ -30,6 +32,7 @@ public class PlayerManager : MonoBehaviour
 
     public void KillPlayers()
     {
+        explosionSFX.Play();
         player1.GetComponentInChildren<ParticleSystem>().Play();
         player2.GetComponentInChildren<ParticleSystem>().Play();
         player1.GetComponentInChildren<Animator>().SetTrigger("doDIe");

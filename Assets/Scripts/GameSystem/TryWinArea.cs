@@ -8,8 +8,14 @@ public class TryWinArea : MonoBehaviour
     [SerializeField] PlayerController player1;
     [SerializeField] PlayerController player2;
     [SerializeField] CanvasIngame canvasIngame;
+    AudioSource rocketSFX;
 
     bool rocketLaunched = false;
+
+    void Awake()
+    {
+        rocketSFX = GetComponent<AudioSource>();
+    }
 
     // Update is called once per frame
     void Update()
@@ -23,6 +29,7 @@ public class TryWinArea : MonoBehaviour
                 {
                     canvasIngame.Win();
                     rocketLaunched = true;
+                    rocketSFX.Play();
                     HidePlayersAfterDelay();
                 }
             }
