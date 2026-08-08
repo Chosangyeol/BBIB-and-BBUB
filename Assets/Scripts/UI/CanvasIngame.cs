@@ -116,6 +116,7 @@ public class CanvasIngame : MonoBehaviour
     
     async public void Win()
     {
+        gameStart = false;
         await Awaitable.WaitForSecondsAsync(2f);
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex + 1);
     }

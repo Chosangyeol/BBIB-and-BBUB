@@ -9,17 +9,19 @@ public class TrashManager : MonoBehaviour
     [SerializeField] Transform TrashParent;
     [SerializeField] List<ScoreTrashBase> TrashContainer = new();
     [SerializeField] List<ScoreTrashBase> CollectedTrash = new();
-
+    AudioSource collectSFX;
 
     private void Awake()
     {
         instance = this;
         TrashParent = this.gameObject.transform;
         PushTrashToContainer();
+        collectSFX = GetComponent<AudioSource>();
     }
 
     private void Start()
     {
+        
     }
 
     /// <summary>
@@ -55,6 +57,7 @@ public class TrashManager : MonoBehaviour
             return;
 
         CollectedTrash.Add(trash);
+        collectSFX.Play();
 
         if (CanvasIngame.Instance != null)
             CanvasIngame.Instance.CollectTrash(RemainTrashCount());

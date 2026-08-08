@@ -15,6 +15,7 @@ public class PlayerController : MonoBehaviour
     [SerializeField] float thrust = 60f;
     [SerializeField] Animator animator;
     [SerializeField] Transform playerSprite;
+    [SerializeField] AudioSource bumpSFX;
 
     Effector effector;
     Rigidbody2D rb;
@@ -90,6 +91,7 @@ public class PlayerController : MonoBehaviour
 
     void OnCollisionEnter2D(Collision2D collision)
     {
+        bumpSFX.Play();
         PlayerController otherPlayer =
             collision.gameObject.GetComponent<PlayerController>();
 
