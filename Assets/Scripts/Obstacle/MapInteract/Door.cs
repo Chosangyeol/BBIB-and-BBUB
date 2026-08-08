@@ -2,18 +2,31 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Serialization;
 
+public enum EDoorOpenType
+{
+    Slide,
+    Fade
+}
+
 public class Door : MonoBehaviour
 {
     [SerializeField] bool isOpen;
+    [SerializeField] EDoorOpenType openType = EDoorOpenType.Fade;
 
-    [Tooltip("기존 프리팹 호환을 위해 두 오브젝트를 유지합니다. 두 오브젝트는 함께 사라집니다.")]
-    [SerializeField] GameObject door1;
-    [SerializeField] GameObject door2;
+    [Header("Slide")]
+    [SerializeField] Transform leftDoor;
+    [SerializeField] Transform rightDoor;
+    [SerializeField] Vector3 leftOpenOffset = Vector3.left;
+    [SerializeField] Vector3 rightOpenOffset = Vector3.right;
+    [SerializeField, Min(0f)] float slideSpeed = 2f;
 
     [Header("Fade")]
+    [FormerlySerializedAs("doorObject")]
+    [FormerlySerializedAs("door1")]
+    [SerializeField] GameObject fadeDoorObject;
     [FormerlySerializedAs("OpenSpeed")]
-    [SerializeField, Min(0f)] float openSpeed = 2f;
-    [SerializeField, Min(0f)] float closeSpeed = 2f;
+    [SerializeField, Min(0f)] float fadeOpenSpeed = 2f;
+    [SerializeField, Min(0f)] float fadeCloseSpeed = 2f;
     [SerializeField, Range(0f, 1f)] float colliderDisableAlpha = 0.05f;
     [SerializeField, Range(0f, 1f)] float colliderEnableAlpha = 0.5f;
 
@@ -21,31 +34,31 @@ public class Door : MonoBehaviour
     readonly List<Color> originalColors = new();
     readonly List<Collider2D> colliders = new();
 
+    Vector3 leftClosedPosition;
+    Vector3 rightClosedPosition;
     float visibility;
     bool collidersEnabled;
 
     void Awake()
     {
+        if (leftDoor != null)
+            leftClosedPosition = leftDoor.localPosition;
+
+        if (rightDoor != null)
+            rightClosedPosition = rightDoor.localPosition;
+
         CacheDoorComponents();
 
         visibility = isOpen ? 0f : 1f;
-        ApplyVisibility();
-        SetCollidersEnabled(!isOpen);
+        ApplyInitialState();
     }
 
     void Update()
     {
-        float targetVisibility = isOpen ? 0f : 1f;
-        float speed = isOpen ? openSpeed : closeSpeed;
-
-        visibility = Mathf.MoveTowards(
-            visibility,
-            targetVisibility,
-            speed * Time.deltaTime
-        );
-
-        ApplyVisibility();
-        UpdateColliderState();
+        if (openType == EDoorOpenType.Slide)
+            UpdateSlideDoor();
+        else
+            UpdateFadeDoor();
     }
 
     public void OpenDoor()
@@ -58,6 +71,70 @@ public class Door : MonoBehaviour
         isOpen = false;
     }
 
+    void UpdateSlideDoor()
+    {
+        bool reachedTarget = true;
+
+        if (leftDoor != null)
+        {
+            Vector3 target = leftClosedPosition + (isOpen ? leftOpenOffset : Vector3.zero);
+            leftDoor.localPosition = Vector3.MoveTowards(
+                leftDoor.localPosition,
+                target,
+                slideSpeed * Time.deltaTime);
+            reachedTarget &= leftDoor.localPosition == target;
+        }
+
+        if (rightDoor != null)
+        {
+            Vector3 target = rightClosedPosition + (isOpen ? rightOpenOffset : Vector3.zero);
+            rightDoor.localPosition = Vector3.MoveTowards(
+                rightDoor.localPosition,
+                target,
+                slideSpeed * Time.deltaTime);
+            reachedTarget &= rightDoor.localPosition == target;
+        }
+
+        if (!isOpen)
+            SetCollidersEnabled(true);
+        else if (reachedTarget)
+            SetCollidersEnabled(false);
+    }
+
+    void UpdateFadeDoor()
+    {
+        float targetVisibility = isOpen ? 0f : 1f;
+        float speed = isOpen ? fadeOpenSpeed : fadeCloseSpeed;
+
+        visibility = Mathf.MoveTowards(
+            visibility,
+            targetVisibility,
+            speed * Time.deltaTime);
+
+        ApplyVisibility();
+        UpdateFadeColliderState();
+    }
+
+    void ApplyInitialState()
+    {
+        if (openType == EDoorOpenType.Slide)
+        {
+            if (leftDoor != null)
+                leftDoor.localPosition = leftClosedPosition + (isOpen ? leftOpenOffset : Vector3.zero);
+
+            if (rightDoor != null)
+                rightDoor.localPosition = rightClosedPosition + (isOpen ? rightOpenOffset : Vector3.zero);
+        }
+        else
+        {
+            ApplyVisibility();
+        }
+
+        // 현재 Collider 상태와 반대값으로 설정해 첫 적용이 생략되지 않게 한다.
+        collidersEnabled = isOpen;
+        SetCollidersEnabled(!isOpen);
+    }
+
     void CacheDoorComponents()
     {
         renderers.Clear();
@@ -67,11 +144,17 @@ public class Door : MonoBehaviour
         var rendererSet = new HashSet<SpriteRenderer>();
         var colliderSet = new HashSet<Collider2D>();
 
-        CacheComponentsFrom(door1, rendererSet, colliderSet);
-        CacheComponentsFrom(door2, rendererSet, colliderSet);
+        if (openType == EDoorOpenType.Slide)
+        {
+            CacheComponentsFrom(leftDoor != null ? leftDoor.gameObject : null, rendererSet, colliderSet);
+            CacheComponentsFrom(rightDoor != null ? rightDoor.gameObject : null, rendererSet, colliderSet);
+        }
+        else
+        {
+            CacheComponentsFrom(fadeDoorObject, rendererSet, colliderSet);
+        }
 
-        // 별도 Door 오브젝트를 지정하지 않은 경우 현재 오브젝트 전체를 사용한다.
-        if (rendererSet.Count == 0)
+        if (rendererSet.Count == 0 && colliderSet.Count == 0)
             CacheComponentsFrom(gameObject, rendererSet, colliderSet);
 
         foreach (SpriteRenderer targetRenderer in rendererSet)
@@ -91,17 +174,11 @@ public class Door : MonoBehaviour
         if (target == null)
             return;
 
-        foreach (SpriteRenderer targetRenderer in
-                 target.GetComponentsInChildren<SpriteRenderer>(true))
-        {
+        foreach (SpriteRenderer targetRenderer in target.GetComponentsInChildren<SpriteRenderer>(true))
             rendererSet.Add(targetRenderer);
-        }
 
-        foreach (Collider2D targetCollider in
-                 target.GetComponentsInChildren<Collider2D>(true))
-        {
+        foreach (Collider2D targetCollider in target.GetComponentsInChildren<Collider2D>(true))
             colliderSet.Add(targetCollider);
-        }
     }
 
     void ApplyVisibility()
@@ -117,20 +194,19 @@ public class Door : MonoBehaviour
         }
     }
 
-    void UpdateColliderState()
+    void UpdateFadeColliderState()
     {
         if (isOpen && collidersEnabled && visibility <= colliderDisableAlpha)
-        {
             SetCollidersEnabled(false);
-        }
         else if (!isOpen && !collidersEnabled && visibility >= colliderEnableAlpha)
-        {
             SetCollidersEnabled(true);
-        }
     }
 
     void SetCollidersEnabled(bool enabledState)
     {
+        if (collidersEnabled == enabledState)
+            return;
+
         collidersEnabled = enabledState;
 
         foreach (Collider2D targetCollider in colliders)
@@ -142,8 +218,9 @@ public class Door : MonoBehaviour
 
     void OnValidate()
     {
-        openSpeed = Mathf.Max(0f, openSpeed);
-        closeSpeed = Mathf.Max(0f, closeSpeed);
+        slideSpeed = Mathf.Max(0f, slideSpeed);
+        fadeOpenSpeed = Mathf.Max(0f, fadeOpenSpeed);
+        fadeCloseSpeed = Mathf.Max(0f, fadeCloseSpeed);
         colliderDisableAlpha = Mathf.Clamp01(colliderDisableAlpha);
         colliderEnableAlpha = Mathf.Clamp01(colliderEnableAlpha);
 
