@@ -118,6 +118,7 @@ public class CanvasIngame : MonoBehaviour
         isDead = true;
         textDeathMessage.gameObject.SetActive(true);
         textDeathMessage.text = message;
+        PlayerManager.Instance.KillPlayers();
         await Awaitable.WaitForSecondsAsync(2f);
         SceneManager.LoadScene(SceneManager.GetActiveScene().name);
     }
