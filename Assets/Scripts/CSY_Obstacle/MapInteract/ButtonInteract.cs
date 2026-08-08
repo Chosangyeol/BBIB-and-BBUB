@@ -31,6 +31,10 @@ public class ButtonInteract : MonoBehaviour
         if (pressingColliders.Count > 1)
             return;
 
+        PlayerController player = collision.GetComponent<PlayerController>();
+
+        if (player == null) return;
+
         Debug.Log($"{targetDoor} : 문 열림");
         if (spriteRender != null)
             spriteRender.color = Color.red;
@@ -48,6 +52,10 @@ public class ButtonInteract : MonoBehaviour
 
         if (buttonType != EButtonType.Hold || pressingColliders.Count > 0)
             return;
+
+        PlayerController player = collision.GetComponent<PlayerController>();
+
+        if (player == null) return;
 
         Debug.Log($"{targetDoor} : 문 닫힘");
         if (spriteRender != null)
