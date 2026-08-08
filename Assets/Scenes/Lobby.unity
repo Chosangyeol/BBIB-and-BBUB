@@ -971,11 +971,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fb0415d95bcbd2141a2c815136d6bbfb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LobbyGate
+  stageId: 4
   playerManager: {fileID: 1411458911}
   ropeSystem: {fileID: 1793650583}
   sceneLoader: {fileID: 518756697}
   gateAnimator: {fileID: 518756698}
   suctionPoint: {fileID: 840696894}
+  gateSpriteRenderer: {fileID: 0}
+  unlockedColor: {r: 1, g: 1, b: 1, a: 1}
+  lockedColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}
   holdDuration: 2
   openTriggerName: Open
   openAnimationDelay: 1
@@ -995,6 +999,12 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   gateActivated:
+    m_PersistentCalls:
+      m_Calls: []
+  unlockStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  lockedGateTouched:
     m_PersistentCalls:
       m_Calls: []
 --- !u!114 &518756697
@@ -1326,11 +1336,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fb0415d95bcbd2141a2c815136d6bbfb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LobbyGate
+  stageId: 2
   playerManager: {fileID: 1411458911}
   ropeSystem: {fileID: 1793650583}
   sceneLoader: {fileID: 690556069}
   gateAnimator: {fileID: 690556070}
   suctionPoint: {fileID: 59260907}
+  gateSpriteRenderer: {fileID: 0}
+  unlockedColor: {r: 1, g: 1, b: 1, a: 1}
+  lockedColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}
   holdDuration: 2
   openTriggerName: Open
   openAnimationDelay: 1
@@ -1350,6 +1364,12 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   gateActivated:
+    m_PersistentCalls:
+      m_Calls: []
+  unlockStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  lockedGateTouched:
     m_PersistentCalls:
       m_Calls: []
 --- !u!114 &690556069
@@ -1710,6 +1730,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 3102046429017002578, guid: e82600d694de6f4418ad6d539eab3260, type: 3}
+      propertyPath: playOnAwake
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 5264529036337943653, guid: e82600d694de6f4418ad6d539eab3260, type: 3}
       propertyPath: m_LocalPosition.x
       value: -20.7
@@ -2238,6 +2262,50 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1225192712
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1225192714}
+  - component: {fileID: 1225192713}
+  m_Layer: 0
+  m_Name: UserDataManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1225192713
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1225192712}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b9af62767d41d3344a0f0b11e1aaafb9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UserDataManager
+--- !u!4 &1225192714
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1225192712}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -11.4908, y: 11.02291, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1251525138
 GameObject:
   m_ObjectHideFlags: 0
@@ -2418,11 +2486,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fb0415d95bcbd2141a2c815136d6bbfb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LobbyGate
+  stageId: 3
   playerManager: {fileID: 1411458911}
   ropeSystem: {fileID: 1793650583}
   sceneLoader: {fileID: 1432996095}
   gateAnimator: {fileID: 1432996096}
   suctionPoint: {fileID: 52770258}
+  gateSpriteRenderer: {fileID: 0}
+  unlockedColor: {r: 1, g: 1, b: 1, a: 1}
+  lockedColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}
   holdDuration: 2
   openTriggerName: Open
   openAnimationDelay: 1
@@ -2442,6 +2514,12 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   gateActivated:
+    m_PersistentCalls:
+      m_Calls: []
+  unlockStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  lockedGateTouched:
     m_PersistentCalls:
       m_Calls: []
 --- !u!114 &1432996095
@@ -2714,11 +2792,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fb0415d95bcbd2141a2c815136d6bbfb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LobbyGate
+  stageId: 1
   playerManager: {fileID: 1411458911}
   ropeSystem: {fileID: 1793650583}
   sceneLoader: {fileID: 1545341061}
   gateAnimator: {fileID: 1545341062}
   suctionPoint: {fileID: 1118196161}
+  gateSpriteRenderer: {fileID: 0}
+  unlockedColor: {r: 1, g: 1, b: 1, a: 1}
+  lockedColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}
   holdDuration: 2
   openTriggerName: Open
   openAnimationDelay: 1
@@ -2738,6 +2820,12 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   gateActivated:
+    m_PersistentCalls:
+      m_Calls: []
+  unlockStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  lockedGateTouched:
     m_PersistentCalls:
       m_Calls: []
 --- !u!114 &1545341061
@@ -2909,6 +2997,10 @@ PrefabInstance:
     - target: {fileID: 2156319195587274737, guid: a0ed011d164653c44b83a4f8597faf71, type: 3}
       propertyPath: m_Name
       value: Player2
+      objectReference: {fileID: 0}
+    - target: {fileID: 4747452491548695446, guid: a0ed011d164653c44b83a4f8597faf71, type: 3}
+      propertyPath: playOnAwake
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5411475371757600264, guid: a0ed011d164653c44b83a4f8597faf71, type: 3}
       propertyPath: m_LocalPosition.x
@@ -3512,5 +3604,6 @@ SceneRoots:
   - {fileID: 1446096999}
   - {fileID: 1545341065}
   - {fileID: 690556073}
-  - {fileID: 518756701}
   - {fileID: 1432996099}
+  - {fileID: 518756701}
+  - {fileID: 1225192714}
