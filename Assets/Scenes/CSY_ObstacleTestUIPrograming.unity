@@ -198,8 +198,7 @@ MonoBehaviour:
   player1: {fileID: 1021941337}
   player2: {fileID: 665536240}
   legacyPeg: {fileID: 0}
-  pegs:
-  - {fileID: 235951564}
+  pegs: []
   pegRadius: 1.25
   segmentCount: 200
   solverIterations: 20
@@ -581,12 +580,12 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 235951563}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: -4.72, y: 6.66, z: 0}
   m_LocalScale: {x: 2.5, y: 2.5, z: 2.5}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 0}
+  m_Father: {fileID: 1669152014}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &235951565
 MonoBehaviour:
@@ -2609,11 +2608,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f1f3de6935fb463da73c4975c4d63234, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  pegs:
-  - {fileID: 235951564}
-  - {fileID: 2024701080}
-  - {fileID: 1215018379}
-  - {fileID: 371553500}
+  pegs: []
   pegRadius: 1.25
 --- !u!4 &1669152014
 Transform:
@@ -2627,7 +2622,9 @@ Transform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 235951564}
+  - {fileID: 2024701080}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2024701076
@@ -2767,12 +2764,12 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2024701076}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: -0.112, y: 2.946, z: 0}
   m_LocalScale: {x: 2.5, y: 2.5, z: 2.5}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 0}
+  m_Father: {fileID: 1669152014}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &1458181144861495041
 PrefabInstance:
@@ -2900,8 +2897,6 @@ SceneRoots:
   - {fileID: 53674821}
   - {fileID: 1669152014}
   - {fileID: 1135225540}
-  - {fileID: 235951564}
-  - {fileID: 2024701080}
   - {fileID: 1215018379}
   - {fileID: 889385050}
   - {fileID: 371553500}
