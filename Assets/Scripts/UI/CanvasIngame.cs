@@ -16,6 +16,8 @@ public class CanvasIngame : MonoBehaviour
     [SerializeField] TMP_Text textWrapCount;
     [SerializeField] TMP_Text textDeathMessage;
     [SerializeField] Transform panelWinConditionMet;
+    [SerializeField] GameObject panelLoading;
+    [SerializeField] Transform imageRocketLoading;
     [SerializeField] RopeSystem rope;
 
     [Header("Level Settings")]
@@ -26,6 +28,7 @@ public class CanvasIngame : MonoBehaviour
 
     bool gameStart = false;
     bool isDead = false;
+    bool loading = true;
     public bool metWinCondition = false;
 
     void Awake()
@@ -36,6 +39,8 @@ public class CanvasIngame : MonoBehaviour
         textTimer.text = $"Timer: {(int)timer}";
         textDeathMessage.gameObject.SetActive(false);
         panelWinConditionMet.gameObject.SetActive(false);
+        panelLoading.SetActive(true);
+        loading = true;
     }
 
     void Start()
@@ -69,7 +74,7 @@ public class CanvasIngame : MonoBehaviour
                 panelWinConditionMet.gameObject.SetActive(false);
             }
         }
-        
+
         Keyboard keyboard = Keyboard.current;
         if (keyboard != null)
         {
@@ -89,11 +94,18 @@ public class CanvasIngame : MonoBehaviour
             else if (sliderTensionBar.value > 0f)
                 sliderTensionBar.value -= tensionBarStep;
         }
+
+        if (loading)
+        {
+            imageRocketLoading.Rotate(0, 0, 90 * Time.fixedDeltaTime);
+        }
     }
 
     public void GameReady()
     {
         gameStart = true;
+        panelLoading.SetActive(false);
+        loading = false;
     }
 
     public void CollectTrash(int trashLeft)
