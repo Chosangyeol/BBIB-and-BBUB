@@ -39,12 +39,4 @@ MonoBehaviour:
     wrapCount: 1
     waitDuration: 1
     wrapOrbitPadding: 0.45
-  - actionType: 1
-    targetPosition: {x: 18, y: -2}
-    targetPegName: NormalAsteroid
-    pegFallbackPosition: {x: 18, y: -2}
-    isClockwise: 1
-    wrapCount: 1
-    waitDuration: 1
-    wrapOrbitPadding: 0.45
   setupMoveSpeed: 20
