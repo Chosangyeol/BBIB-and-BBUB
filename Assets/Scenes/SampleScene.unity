@@ -119,6 +119,63 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
+--- !u!1001 &443918366
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 3035620751359290895, guid: 3d676aec8f423bd4dbb86ebfc5e147fd, type: 3}
+      propertyPath: m_Name
+      value: Enemy_1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4244828645460833900, guid: 3d676aec8f423bd4dbb86ebfc5e147fd, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 10.291237
+      objectReference: {fileID: 0}
+    - target: {fileID: 4244828645460833900, guid: 3d676aec8f423bd4dbb86ebfc5e147fd, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.6984155
+      objectReference: {fileID: 0}
+    - target: {fileID: 4244828645460833900, guid: 3d676aec8f423bd4dbb86ebfc5e147fd, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4244828645460833900, guid: 3d676aec8f423bd4dbb86ebfc5e147fd, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4244828645460833900, guid: 3d676aec8f423bd4dbb86ebfc5e147fd, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4244828645460833900, guid: 3d676aec8f423bd4dbb86ebfc5e147fd, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4244828645460833900, guid: 3d676aec8f423bd4dbb86ebfc5e147fd, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4244828645460833900, guid: 3d676aec8f423bd4dbb86ebfc5e147fd, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4244828645460833900, guid: 3d676aec8f423bd4dbb86ebfc5e147fd, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4244828645460833900, guid: 3d676aec8f423bd4dbb86ebfc5e147fd, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 3d676aec8f423bd4dbb86ebfc5e147fd, type: 3}
 --- !u!1 &490574404
 GameObject:
   m_ObjectHideFlags: 0
@@ -518,6 +575,7 @@ MonoBehaviour:
   rope: {fileID: 1780000403}
   pegManager: {fileID: 1780000102}
   loadingUI: {fileID: 0}
+  canvasIngame: {fileID: 0}
   ropeCarrierIsPlayerB: 1
   autoStartOnPlay: 1
   clearPegWrapOnStartFlags: 1
@@ -1314,6 +1372,9 @@ MonoBehaviour:
   segmentGizmoRadius: 0.07
   segmentGizmoColor: {r: 1, g: 0.82, b: 0.25, a: 0.95}
   segmentEndpointColor: {r: 0.35, g: 0.85, b: 1, a: 1}
+  currentSubSteps: 1
+  line: {fileID: 1780000402}
+  line2: {fileID: 0}
 --- !u!1 &1780000500
 GameObject:
   m_ObjectHideFlags: 0
@@ -1574,6 +1635,7 @@ MonoBehaviour:
   thrust: 60
   animator: {fileID: 0}
   playerSprite: {fileID: 0}
+  bumpSFX: {fileID: 0}
 --- !u!212 &1780000605
 SpriteRenderer:
   serializedVersion: 2
@@ -1761,6 +1823,7 @@ MonoBehaviour:
   thrust: 60
   animator: {fileID: 0}
   playerSprite: {fileID: 0}
+  bumpSFX: {fileID: 0}
 --- !u!212 &1780000705
 SpriteRenderer:
   serializedVersion: 2
@@ -1850,3 +1913,4 @@ SceneRoots:
   - {fileID: 619394802}
   - {fileID: 1087344649}
   - {fileID: 1319517494}
+  - {fileID: 443918366}
