@@ -187,7 +187,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 44c1a252131d74a4ba6ed9e372f4b545, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::KnockbackEffect
-  knockbackPower: 8
+  knockbackPower: 50
   resetPlayerVelocity: 1
 --- !u!114 &689375067317275070
 MonoBehaviour:
@@ -201,5 +201,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 33fe694809108464b88c618cedad50cd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ObstacleRotate
-  rotationSpeed: 90
+  rotationSpeed: 360
   clockwise: 1
