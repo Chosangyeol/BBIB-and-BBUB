@@ -41,6 +41,8 @@ public class SleepingMonster : MonoBehaviour
     [SerializeField, Min(0.1f)] float biteRadius = 1.2f;
     [SerializeField, Range(1f, 360f)] float biteAngle = 120f;
     [SerializeField, Min(0f)] float biteDuration = 0.35f;
+    [Tooltip("활성화하면 Animation Event가 호출되는 프레임에만 물기 판정을 실행합니다.")]
+    [SerializeField] bool useAnimationEventForBite = true;
     [SerializeField] string deathMessage = "몬스터에게 물렸습니다!";
 
     [Header("Recover")]
@@ -96,7 +98,9 @@ public class SleepingMonster : MonoBehaviour
                 break;
 
             case ESleepingMonsterState.Biting:
-                CheckBiteTargets();
+                if (!useAnimationEventForBite)
+                    CheckBiteTargets();
+
                 AdvanceStateTimer(biteDuration, BeginRecover);
                 break;
 
@@ -172,6 +176,17 @@ public class SleepingMonster : MonoBehaviour
 
             return;
         }
+    }
+
+    /// <summary>
+    /// Bite 애니메이션의 실제 공격 프레임에서 Animation Event로 호출합니다.
+    /// </summary>
+    public void AnimationEvent_Bite()
+    {
+        if (!useAnimationEventForBite || state != ESleepingMonsterState.Biting)
+            return;
+
+        CheckBiteTargets();
     }
 
     void OnTriggerEnter2D(Collider2D collision)
