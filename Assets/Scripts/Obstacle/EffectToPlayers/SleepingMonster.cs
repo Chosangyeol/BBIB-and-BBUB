@@ -65,6 +65,7 @@ public class SleepingMonster : MonoBehaviour
     float stateElapsed;
     bool playerWasBitten;
     AudioSource inhaleSfx;
+    AudioSource inhaleBoostSfx;
 
     public ESleepingMonsterState State => state;
 
@@ -88,6 +89,12 @@ public class SleepingMonster : MonoBehaviour
         inhaleSfx.playOnAwake = false;
         inhaleSfx.loop = true;
         inhaleSfx.spatialBlend = 0f;
+
+        inhaleBoostSfx = gameObject.AddComponent<AudioSource>();
+        inhaleBoostSfx.playOnAwake = false;
+        inhaleBoostSfx.loop = true;
+        inhaleBoostSfx.spatialBlend = 0f;
+        inhaleBoostSfx.volume = 0.5f;
 
         playerFilter = new ContactFilter2D();
         playerFilter.SetLayerMask(playerLayer);
@@ -258,13 +265,17 @@ public class SleepingMonster : MonoBehaviour
             return;
 
         inhaleSfx.clip = inhaleClip;
+        inhaleBoostSfx.clip = inhaleClip;
         inhaleSfx.Play();
+        inhaleBoostSfx.Play();
     }
 
     void StopInhaleSound()
     {
         if (inhaleSfx != null && inhaleSfx.isPlaying)
             inhaleSfx.Stop();
+        if (inhaleBoostSfx != null && inhaleBoostSfx.isPlaying)
+            inhaleBoostSfx.Stop();
     }
 
     void OnDisable()
