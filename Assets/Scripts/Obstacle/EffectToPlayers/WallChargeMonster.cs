@@ -9,6 +9,14 @@ public enum EWallChargeMonsterState
     Returning
 }
 
+public enum EWallChargeDirection
+{
+    Right,
+    Left,
+    Up,
+    Down
+}
+
 [RequireComponent(typeof(Rigidbody2D))]
 [RequireComponent(typeof(Collider2D))]
 public class WallChargeMonster : MonoBehaviour
@@ -19,6 +27,8 @@ public class WallChargeMonster : MonoBehaviour
     [SerializeField] Animator animator;
     [SerializeField] SpriteRenderer spriteRenderer;
     [SerializeField] Collider2D monsterCollider;
+    [Tooltip("Animator가 On/Off하는 모든 Sprite의 공통 부모를 지정합니다.")]
+    [SerializeField] Transform visualRoot;
 
     [Header("Detection")]
     [SerializeField] LayerMask playerLayer = ~0;
@@ -28,6 +38,7 @@ public class WallChargeMonster : MonoBehaviour
 
     [Header("Charge")]
     [Tooltip("몬스터의 로컬 오른쪽 방향이 정면입니다.")]
+    [SerializeField] EWallChargeDirection chargeDirection = EWallChargeDirection.Right;
     [SerializeField, Min(0.1f)] float chargeDistance = 15f;
     [SerializeField, Min(0f)] float windupDuration = 0.5f;
     [SerializeField, Min(0.1f)] float chargeSpeed = 12f;
@@ -54,8 +65,6 @@ public class WallChargeMonster : MonoBehaviour
     [Header("Animation Triggers")]
     [SerializeField] string windupTriggerName = "Windup";
     [SerializeField] string chargeTriggerName = "Charge";
-    [SerializeField] string hideTriggerName = "Hide";
-    [SerializeField] string returnTriggerName = "Return";
     [SerializeField] string idleTriggerName = "Idle";
 
     readonly Collider2D[] hitBuffer = new Collider2D[16];
@@ -67,9 +76,17 @@ public class WallChargeMonster : MonoBehaviour
     float stateElapsed;
     bool playerWasHit;
     EWallChargeMonsterState state = EWallChargeMonsterState.Idle;
+    Vector3 baseVisualScale;
+    Quaternion baseVisualRotation;
 
     public EWallChargeMonsterState State => state;
-    Vector2 Forward => transform.right;
+    Vector2 Forward => chargeDirection switch
+    {
+        EWallChargeDirection.Left => Vector2.left,
+        EWallChargeDirection.Up => Vector2.up,
+        EWallChargeDirection.Down => Vector2.down,
+        _ => Vector2.right
+    };
 
     void Awake()
     {
@@ -83,6 +100,16 @@ public class WallChargeMonster : MonoBehaviour
         if (spriteRenderer == null)
             spriteRenderer = GetComponentInChildren<SpriteRenderer>();
 
+        if (visualRoot == null)
+            visualRoot = animator != null ? animator.transform : spriteRenderer?.transform;
+
+        if (visualRoot != null)
+        {
+            baseVisualScale = visualRoot.localScale;
+            baseVisualRotation = visualRoot.localRotation;
+            ApplyVisualDirection();
+        }
+
         startPosition = body.position;
 
         playerFilter = new ContactFilter2D();
@@ -90,6 +117,7 @@ public class WallChargeMonster : MonoBehaviour
         playerFilter.useTriggers = true;
 
         ApplyDebugStateColor();
+        SetAnimatorTrigger(idleTriggerName);
     }
 
     void FixedUpdate()
@@ -191,7 +219,6 @@ public class WallChargeMonster : MonoBehaviour
     {
         state = EWallChargeMonsterState.Hidden;
         stateElapsed = 0f;
-        SetAnimatorTrigger(hideTriggerName);
 
         if (spriteRenderer != null)
             spriteRenderer.enabled = false;
@@ -219,7 +246,6 @@ public class WallChargeMonster : MonoBehaviour
         state = EWallChargeMonsterState.Returning;
         stateElapsed = 0f;
         ApplyDebugStateColor();
-        SetAnimatorTrigger(returnTriggerName);
     }
 
     void MoveToStartPosition()
@@ -316,11 +342,32 @@ public class WallChargeMonster : MonoBehaviour
         };
     }
 
+    void ApplyVisualDirection()
+    {
+        if (visualRoot == null)
+            return;
+
+        // 원본 Sprite가 왼쪽을 바라보는 것을 기준으로 한다.
+        visualRoot.localScale = chargeDirection == EWallChargeDirection.Right
+            ? new Vector3(-baseVisualScale.x, baseVisualScale.y, baseVisualScale.z)
+            : baseVisualScale;
+
+        float rotationOffset = chargeDirection switch
+        {
+            EWallChargeDirection.Up => -90f,
+            EWallChargeDirection.Down => 90f,
+            _ => 0f
+        };
+
+        visualRoot.localRotation = baseVisualRotation * Quaternion.Euler(0f, 0f, rotationOffset);
+    }
+
     void Reset()
     {
         animator = GetComponent<Animator>();
         spriteRenderer = GetComponentInChildren<SpriteRenderer>();
         monsterCollider = GetComponent<Collider2D>();
+        visualRoot = animator != null ? animator.transform : spriteRenderer?.transform;
     }
 
     void OnValidate()

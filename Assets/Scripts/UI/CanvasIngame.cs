@@ -11,20 +11,23 @@ public class CanvasIngame : MonoBehaviour
 
     [Header("References")]
     [SerializeField] Slider sliderTensionBar;
+    [SerializeField] GameObject sliderTensionWarningText;
     [SerializeField] TMP_Text textTimer;
     [SerializeField] TMP_Text textScore;
     [SerializeField] TMP_Text textWrapCount;
     [SerializeField] TMP_Text textDeathMessage;
     [SerializeField] Transform panelWinConditionMet;
+    [SerializeField] GameObject panelPause;
     [SerializeField] GameObject panelLoading;
     [SerializeField] Transform imageRocketLoading;
+    [SerializeField] AudioSource clickSFX;
     [SerializeField] RopeSystem rope;
 
     [Header("Level Settings")]
     [SerializeField] float timer = 100;
     [SerializeField] int trashLeft = 0;
     float startTension = 0f;
-    float tensionBarStep = 0.01f;
+    float tensionBarStep = 0.02f;
 
     bool gameStart = false;
     bool isDead = false;
@@ -36,17 +39,21 @@ public class CanvasIngame : MonoBehaviour
         instance = this;
 
         sliderTensionBar.value = startTension;
-        textTimer.text = $"Timer: {(int)timer}";
+        textTimer.text = $"{(int)timer}";
         textDeathMessage.gameObject.SetActive(false);
         panelWinConditionMet.gameObject.SetActive(false);
-        panelLoading.SetActive(true);
+        if (panelLoading) panelLoading.SetActive(true);
+        panelPause.SetActive(false);
         loading = true;
     }
 
     void Start()
     {
-        trashLeft = TrashManager.Instance.RemainTrashCount();
-        textScore.text = $"Trash Left: {trashLeft}";
+        if (textScore != null)
+        {
+            trashLeft = TrashManager.Instance.RemainTrashCount();
+            textScore.text = $"x {trashLeft}";
+        }
     }
 
     void Update()
@@ -55,14 +62,14 @@ public class CanvasIngame : MonoBehaviour
             return;
         
         timer -= Time.deltaTime;
-        textTimer.text = $"Timer: {(int)timer}";
+        textTimer.text = $"{(int)timer}";
         if (timer <= 0f)
             Death("아이고 빨리 좀 하시지..");
 
         if (rope != null && !rope.IsCleared)
         {
             float turns = Mathf.Abs(rope.WrapAngle) / (Mathf.PI * 2f);
-            textWrapCount.text = $"Wrap Count: {turns:0.00}";
+            // textWrapCount.text = $"Wrap Count: {turns:0.00}";
             if (!metWinCondition && turns < 0.5f && trashLeft <= 0)
             {
                 metWinCondition = true;
@@ -80,6 +87,8 @@ public class CanvasIngame : MonoBehaviour
         {
             if (keyboard.rKey.wasPressedThisFrame)
                 Death("끈기가 부족하시네요.");
+            if (keyboard.escapeKey.wasPressedThisFrame)
+                TogglePause();
         }
     }
 
@@ -93,30 +102,62 @@ public class CanvasIngame : MonoBehaviour
                 sliderTensionBar.value += tensionBarStep;
             else if (sliderTensionBar.value > 0f)
                 sliderTensionBar.value -= tensionBarStep;
+            
+            
+            sliderTensionWarningText.SetActive(rope.Tension > 0.1f);
         }
 
-        if (loading)
+        if (panelLoading && loading)
         {
             imageRocketLoading.Rotate(0, 0, 90 * Time.fixedDeltaTime);
         }
     }
 
+    public void TogglePause()
+    {
+        clickSFX.Play();
+        panelPause.SetActive(!panelPause.activeSelf);
+        if (panelPause.activeSelf)
+        {
+            Time.timeScale = 0f;
+        }
+        else
+        {
+            Time.timeScale = 1f;
+        }
+    }
+
+    public void OnButtonRestart()
+    {
+        TogglePause();
+        Death("끈기가 부족하시네요.");
+    }
+
+    public void OnButtonExit()
+    {
+        clickSFX.Play();
+        Time.timeScale = 1f;
+        SceneManager.LoadScene("Main");
+    }
+
     public void GameReady()
     {
         gameStart = true;
-        panelLoading.SetActive(false);
+        panelLoading?.SetActive(false);
         loading = false;
     }
 
     public void CollectTrash(int trashLeft)
     {
         this.trashLeft = trashLeft;
-        textScore.text = $"Trash Left: {trashLeft}";
+        textScore.text = $"x {trashLeft}";
     }
     
     async public void Win()
     {
         gameStart = false;
+        panelWinConditionMet.gameObject.SetActive(false);
+        UserDataManager.Instance?.ClearStage(SceneManager.GetActiveScene().buildIndex - 1);
         await Awaitable.WaitForSecondsAsync(2f);
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex + 1);
     }

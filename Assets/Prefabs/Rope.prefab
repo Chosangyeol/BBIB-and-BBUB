@@ -376,6 +376,13 @@ MonoBehaviour:
   tensionDamping: 8
   ropeColor: {r: 1, g: 1, b: 1, a: 1}
   tautColor: {r: 1, g: 0, b: 0, a: 1}
+  tensionWarningClips:
+  - {fileID: 8300000, guid: 934dfebd90c54b74ca5573a4e3909f67, type: 3}
+  - {fileID: 8300000, guid: f5acf0a5b8deff545bf278ac4d5040b3, type: 3}
+  ropeBreakClips:
+  - {fileID: 8300000, guid: 467e8af23c709984e9694b13f7d33640, type: 3}
+  - {fileID: 8300000, guid: 906cd0414f8184649a0fbd6554f04f15, type: 3}
+  sfxVolume: 1
   clearWindingRadians: 0.45
   clearContactPadding: 0.08
   straightDeviation: 0.4

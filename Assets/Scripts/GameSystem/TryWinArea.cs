@@ -20,23 +20,18 @@ public class TryWinArea : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        Keyboard keyboard = Keyboard.current;
-        if (keyboard != null)
-        {
-            if (keyboard.spaceKey.wasPressedThisFrame)
-            {
-                if (AreBothPlayersInside() && CanvasIngame.Instance.metWinCondition)
-                {
-                    canvasIngame.Win();
-                    rocketLaunched = true;
-                    rocketSFX.Play();
-                    HidePlayersAfterDelay();
-                }
-            }
-        }
-
         if (rocketLaunched)
             rocket.position += Vector3.up * Time.deltaTime * 15f;
+        else
+        {
+            if (AreBothPlayersInside() && CanvasIngame.Instance.metWinCondition)
+            {
+                canvasIngame.Win();
+                rocketLaunched = true;
+                rocketSFX.Play();
+                HidePlayersAfterDelay();
+            }
+        }
     }
 
     bool AreBothPlayersInside()

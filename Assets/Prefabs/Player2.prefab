@@ -32,7 +32,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 4.2, y: -0.2, z: 0}
-  m_LocalScale: {x: 0.55, y: 0.55, z: 0.55}
+  m_LocalScale: {x: 0.7, y: 0.7, z: 0.7}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1317806187961399349}
@@ -120,6 +120,8 @@ MonoBehaviour:
   animator: {fileID: 1687718160123023061}
   playerSprite: {fileID: 1317806187961399349}
   bumpSFX: {fileID: 3889964003384363748}
+  ropeSystem: {fileID: 0}
+  targetObjectToPull: {fileID: 0}
 --- !u!114 &2154802780811660200
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -154,7 +156,7 @@ AudioSource:
   m_GameObject: {fileID: 2156319195587274737}
   m_Enabled: 1
   serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: 0}
+  OutputAudioMixerGroup: {fileID: 6484864992912758533, guid: f345e66eedd30934b9893011c9f04efd, type: 2}
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 8300000, guid: 71313752223f3fa419933d5aaa16bc7a, type: 3}
   m_PlayOnAwake: 0
@@ -365,6 +367,30 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 5411475371757600264}
     m_Modifications:
+    - target: {fileID: 3784945154772278793, guid: c51cf96acd8238d4e9adf3d6787532cf, type: 3}
+      propertyPath: playOnAwake
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3784945154915871365, guid: c51cf96acd8238d4e9adf3d6787532cf, type: 3}
+      propertyPath: playOnAwake
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3784945154984226708, guid: c51cf96acd8238d4e9adf3d6787532cf, type: 3}
+      propertyPath: playOnAwake
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3784945155026637982, guid: c51cf96acd8238d4e9adf3d6787532cf, type: 3}
+      propertyPath: playOnAwake
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3784945155300918057, guid: c51cf96acd8238d4e9adf3d6787532cf, type: 3}
+      propertyPath: playOnAwake
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3784945155552879766, guid: c51cf96acd8238d4e9adf3d6787532cf, type: 3}
+      propertyPath: playOnAwake
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 3784945155588612436, guid: c51cf96acd8238d4e9adf3d6787532cf, type: 3}
       propertyPath: m_Name
       value: PlayerExplosion
@@ -407,6 +433,14 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3784945155588612437, guid: c51cf96acd8238d4e9adf3d6787532cf, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3784945155588612439, guid: c51cf96acd8238d4e9adf3d6787532cf, type: 3}
+      propertyPath: playOnAwake
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3784945156165895527, guid: c51cf96acd8238d4e9adf3d6787532cf, type: 3}
+      propertyPath: playOnAwake
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
