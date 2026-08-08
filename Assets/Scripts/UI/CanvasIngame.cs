@@ -97,6 +97,7 @@ public class CanvasIngame : MonoBehaviour
 
     public void CollectTrash(int trashLeft)
     {
+        this.trashLeft = trashLeft;
         textScore.text = $"Trash Left: {trashLeft}";
     }
     
