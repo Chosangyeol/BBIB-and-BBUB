@@ -146,6 +146,7 @@ MonoBehaviour:
   - {fileID: 8690025942452593656, guid: 17e8fec5cadb92f45a62dbbd88c4f423, type: 3}
   - {fileID: -7902207745024395219, guid: 17e8fec5cadb92f45a62dbbd88c4f423, type: 3}
   - {fileID: -1562124934462824672, guid: 17e8fec5cadb92f45a62dbbd88c4f423, type: 3}
+  clickClip: {fileID: 8300000, guid: 47f36503133d05a49995397f7c5b8027, type: 3}
 --- !u!58 &8402202460336077176
 CircleCollider2D:
   m_ObjectHideFlags: 0

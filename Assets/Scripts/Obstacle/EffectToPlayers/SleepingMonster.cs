@@ -37,6 +37,9 @@ public class SleepingMonster : MonoBehaviour
     [SerializeField, Min(0f)] float inhaleDuration = 3f;
     [SerializeField] bool useDistanceFalloff = true;
 
+    [Header("Sound")]
+    [SerializeField] AudioClip inhaleClip;
+
     [Header("Bite")]
     [SerializeField, Min(0.1f)] float biteRadius = 1.2f;
     [SerializeField, Range(1f, 360f)] float biteAngle = 120f;
@@ -61,6 +64,7 @@ public class SleepingMonster : MonoBehaviour
     ESleepingMonsterState state = ESleepingMonsterState.Sleeping;
     float stateElapsed;
     bool playerWasBitten;
+    AudioSource inhaleSfx;
 
     public ESleepingMonsterState State => state;
 
@@ -76,6 +80,14 @@ public class SleepingMonster : MonoBehaviour
     {
         if (spriteRenderer == null)
             spriteRenderer = GetComponentInChildren<SpriteRenderer>();
+
+        inhaleSfx = GetComponent<AudioSource>();
+        if (inhaleSfx == null)
+            inhaleSfx = gameObject.AddComponent<AudioSource>();
+
+        inhaleSfx.playOnAwake = false;
+        inhaleSfx.loop = true;
+        inhaleSfx.spatialBlend = 0f;
 
         playerFilter = new ContactFilter2D();
         playerFilter.SetLayerMask(playerLayer);
@@ -212,10 +224,12 @@ public class SleepingMonster : MonoBehaviour
         ApplyDebugStateColor();
         SetAnimatorTrigger(wakeTriggerName);
         SetAnimatorTrigger(inhaleTriggerName);
+        PlayInhaleSound();
     }
 
     void BeginBite()
     {
+        StopInhaleSound();
         state = ESleepingMonsterState.Biting;
         stateElapsed = 0f;
         ApplyDebugStateColor();
@@ -236,6 +250,26 @@ public class SleepingMonster : MonoBehaviour
         playerWasBitten = false;
         ApplyDebugStateColor();
         SetAnimatorTrigger(sleepTriggerName);
+    }
+
+    void PlayInhaleSound()
+    {
+        if (inhaleSfx == null || inhaleClip == null)
+            return;
+
+        inhaleSfx.clip = inhaleClip;
+        inhaleSfx.Play();
+    }
+
+    void StopInhaleSound()
+    {
+        if (inhaleSfx != null && inhaleSfx.isPlaying)
+            inhaleSfx.Stop();
+    }
+
+    void OnDisable()
+    {
+        StopInhaleSound();
     }
 
     void AdvanceStateTimer(float duration, System.Action onComplete)

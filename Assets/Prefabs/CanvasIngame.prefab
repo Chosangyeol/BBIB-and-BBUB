@@ -779,6 +779,7 @@ MonoBehaviour:
   imageRocketLoading: {fileID: 2715803154696362024}
   clickSFX: {fileID: 1654116360747699270}
   timeWarningClip: {fileID: 8300000, guid: 398a3dae07dfa3e4197dba8a0d1f4cdf, type: 3}
+  allTrashCollectedClip: {fileID: 8300000, guid: a82e9d8c58935a0409e230a61ad4cce9, type: 3}
   rope: {fileID: 0}
   timer: 30
   trashLeft: 0

@@ -126,6 +126,7 @@ MonoBehaviour:
   inhaleForce: 50
   inhaleDuration: 3
   useDistanceFalloff: 0
+  inhaleClip: {fileID: 8300000, guid: 75f0e326866b5ae4bbe06dec72de1678, type: 3}
   biteRadius: 3
   biteAngle: 360
   biteDuration: 0.35

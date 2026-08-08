@@ -22,6 +22,7 @@ public class CanvasIngame : MonoBehaviour
     [SerializeField] Transform imageRocketLoading;
     [SerializeField] AudioSource clickSFX;
     [SerializeField] AudioClip timeWarningClip;
+    [SerializeField] AudioClip allTrashCollectedClip;
     [SerializeField] RopeSystem rope;
 
     [Header("Level Settings")]
@@ -34,6 +35,7 @@ public class CanvasIngame : MonoBehaviour
     bool isDead = false;
     bool loading = true;
     bool timeWarningPlayed;
+    bool allTrashCollectedSoundPlayed;
     public bool metWinCondition = false;
 
     void Awake()
@@ -162,6 +164,16 @@ public class CanvasIngame : MonoBehaviour
     {
         this.trashLeft = trashLeft;
         textScore.text = $"x {trashLeft}";
+
+        if (allTrashCollectedSoundPlayed || trashLeft != 0)
+            return;
+
+        if (clickSFX == null)
+            clickSFX = GetComponent<AudioSource>();
+        if (clickSFX != null && allTrashCollectedClip != null)
+            clickSFX.PlayOneShot(allTrashCollectedClip);
+
+        allTrashCollectedSoundPlayed = true;
     }
     
     async public void Win()

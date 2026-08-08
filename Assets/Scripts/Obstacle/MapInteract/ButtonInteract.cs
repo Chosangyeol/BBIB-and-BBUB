@@ -35,14 +35,23 @@ public class ButtonInteract : MonoBehaviour
     [SerializeField] SpriteRenderer spriteRender;
     [Tooltip("Player1, Player2, Both 순서로 Sprite를 지정합니다.")]
     [SerializeField] Sprite[] interactionSprites = new Sprite[3];
+    [Header("Sound")]
+    [SerializeField] AudioClip clickClip;
 
     readonly Dictionary<PlayerController, int> pressingPlayers = new();
+    AudioSource clickSfx;
 
     private void Awake()
     {
         if (spriteRender == null)
             spriteRender = GetComponentInChildren<SpriteRenderer>();
 
+        clickSfx = GetComponent<AudioSource>();
+        if (clickSfx == null)
+            clickSfx = gameObject.AddComponent<AudioSource>();
+
+        clickSfx.playOnAwake = false;
+        clickSfx.spatialBlend = 0f;
         ApplyInteractionTargetVisual();
     }
 
@@ -92,6 +101,9 @@ public class ButtonInteract : MonoBehaviour
 
         if (targetDoor != null)
             targetDoor.OpenDoor();
+
+        if (clickClip != null)
+            clickSfx.PlayOneShot(clickClip);
 
         if (buttonType == EButtonType.Once)
             canInteract = false;
