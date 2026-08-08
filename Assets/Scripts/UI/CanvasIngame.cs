@@ -122,7 +122,7 @@ public class CanvasIngame : MonoBehaviour
 
     public async void Death(string message = "You Died!")
     {
-        if (isDead)
+        if (isDead || !gameStart)
             return;
         if (rope != null)
             rope.BreakRope();

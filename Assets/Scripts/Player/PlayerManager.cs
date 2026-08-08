@@ -34,5 +34,7 @@ public class PlayerManager : MonoBehaviour
         player2.GetComponentInChildren<ParticleSystem>().Play();
         player1.GetComponentInChildren<Animator>().SetTrigger("doDIe");
         player2.GetComponentInChildren<Animator>().SetTrigger("doDIe");
+        player1.SetInputEnabled(false);
+        player2.SetInputEnabled(false);
     }
 }
