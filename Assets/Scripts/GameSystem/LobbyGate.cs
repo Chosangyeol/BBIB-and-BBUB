@@ -9,6 +9,8 @@ public class LobbyGate : MonoBehaviour
 {
     [Header("Stage Unlock")]
     [SerializeField, Min(1)] int stageId = 1;
+    [Tooltip("1스테이지 진입 전에 재생할 컷씬 씬입니다. 비워두면 바로 스테이지로 이동합니다.")]
+    [SerializeField] string entryCutsceneSceneName;
 
     [Header("References")]
     [SerializeField] PlayerManager playerManager;
@@ -219,7 +221,15 @@ public class LobbyGate : MonoBehaviour
         previousMaximumRopeLength = ropeSystem.MaximumLength;
         yield return PullFollowerWithRope(leader, follower, leaderTarget);
 
-        sceneLoader.LoadTargetScene();
+        if (stageId == 1 && !string.IsNullOrWhiteSpace(entryCutsceneSceneName))
+        {
+            SceneLoader.PrepareCutsceneDestination(sceneLoader.TargetSceneName);
+            sceneLoader.LoadScene(entryCutsceneSceneName);
+        }
+        else
+        {
+            sceneLoader.LoadTargetScene();
+        }
 
         // 대상 씬이 Build Settings에 없어서 로딩이 시작되지 않았다면 조작을 복구한다.
         if (!sceneLoader.IsLoading)

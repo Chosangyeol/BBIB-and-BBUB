@@ -28,6 +28,9 @@ public class CanvasIngame : MonoBehaviour
     [Header("Level Settings")]
     [SerializeField] float timer = 100;
     [SerializeField] int trashLeft = 0;
+    [SerializeField, Min(1)] int finalStageId = 5;
+    [SerializeField] string endingCutsceneSceneName = "EndingCutscene";
+    [SerializeField] string endingDestinationSceneName = "Main";
     float startTension = 0f;
     float tensionBarStep = 0.02f;
 
@@ -180,8 +183,19 @@ public class CanvasIngame : MonoBehaviour
     {
         gameStart = false;
         panelWinConditionMet.gameObject.SetActive(false);
-        UserDataManager.Instance?.ClearStage(SceneManager.GetActiveScene().buildIndex - 1);
+        int clearedStageId = SceneManager.GetActiveScene().buildIndex - 1;
+        UserDataManager.Instance?.ClearStage(clearedStageId);
         await Awaitable.WaitForSecondsAsync(2f);
+
+        if (clearedStageId == finalStageId &&
+            !string.IsNullOrWhiteSpace(endingCutsceneSceneName) &&
+            Application.CanStreamedLevelBeLoaded(endingCutsceneSceneName))
+        {
+            SceneLoader.PrepareCutsceneDestination(endingDestinationSceneName);
+            SceneManager.LoadScene(endingCutsceneSceneName);
+            return;
+        }
+
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex + 1);
     }
 

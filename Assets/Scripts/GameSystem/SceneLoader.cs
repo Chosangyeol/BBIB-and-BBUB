@@ -4,6 +4,8 @@ using UnityEngine.SceneManagement;
 
 public class SceneLoader : MonoBehaviour
 {
+    static string preparedCutsceneDestination;
+
     [Header("Common Scenes")]
     [SerializeField] string titleSceneName = "Title";
     [SerializeField] string lobbySceneName = "Lobby";
@@ -15,6 +17,19 @@ public class SceneLoader : MonoBehaviour
     bool isLoading;
 
     public bool IsLoading => isLoading;
+    public string TargetSceneName => targetSceneName;
+
+    public static void PrepareCutsceneDestination(string sceneName)
+    {
+        preparedCutsceneDestination = sceneName;
+    }
+
+    public static string ConsumeCutsceneDestination()
+    {
+        string sceneName = preparedCutsceneDestination;
+        preparedCutsceneDestination = null;
+        return sceneName;
+    }
 
     public void LoadTitle()
     {
