@@ -251,7 +251,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 0}
+  m_Sprite: {fileID: 21300000, guid: cc03d107510714848bd28f5cc8abaf54, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -379,18 +379,23 @@ MonoBehaviour:
   panels:
   - panelImage: {fileID: 1611556104}
     revealType: 0
+    fillDirection: 0
     slideOffset: {x: 0, y: 0}
   - panelImage: {fileID: 765794266}
     revealType: 0
+    fillDirection: 0
     slideOffset: {x: 0, y: 0}
   - panelImage: {fileID: 413762266}
     revealType: 0
+    fillDirection: 0
     slideOffset: {x: 0, y: 0}
   - panelImage: {fileID: 1565261246}
     revealType: 0
+    fillDirection: 0
     slideOffset: {x: 0, y: 0}
   - panelImage: {fileID: 1316918600}
     revealType: 0
+    fillDirection: 0
     slideOffset: {x: 0, y: 0}
   revealDuration: 0.4
   revealCurve:
