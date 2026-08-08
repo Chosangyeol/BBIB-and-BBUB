@@ -100,7 +100,7 @@ public class ButtonInteract : MonoBehaviour
             spriteRender.color = Color.red;
 
         if (targetDoor != null)
-            targetDoor.OpenDoor();
+            targetDoor.PressButton(this);
 
         if (clickClip != null)
             clickSfx.PlayOneShot(clickClip);
@@ -132,6 +132,14 @@ public class ButtonInteract : MonoBehaviour
             spriteRender.color = Color.white;
 
         if (targetDoor != null)
-            targetDoor.CloseDoor();
+            targetDoor.ReleaseButton(this);
+    }
+
+    void OnDisable()
+    {
+        pressingPlayers.Clear();
+
+        if (buttonType == EButtonType.Hold && targetDoor != null)
+            targetDoor.ReleaseButton(this);
     }
 }

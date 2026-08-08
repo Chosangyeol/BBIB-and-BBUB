@@ -38,6 +38,7 @@ public class Door : MonoBehaviour
     readonly List<SpriteRenderer> renderers = new();
     readonly List<Color> originalColors = new();
     readonly List<Collider2D> colliders = new();
+    readonly HashSet<ButtonInteract> activeButtons = new();
 
     Vector3 leftClosedPosition;
     Vector3 rightClosedPosition;
@@ -74,6 +75,25 @@ public class Door : MonoBehaviour
     public void CloseDoor()
     {
         isOpen = false;
+    }
+
+    public void PressButton(ButtonInteract button)
+    {
+        if (button == null)
+            return;
+
+        activeButtons.Add(button);
+        isOpen = true;
+    }
+
+    public void ReleaseButton(ButtonInteract button)
+    {
+        if (button == null)
+            return;
+
+        activeButtons.Remove(button);
+        if (activeButtons.Count == 0)
+            isOpen = false;
     }
 
     public void SetInteractionTargetVisual(EPlayerInteractionTarget interactionTarget)
