@@ -336,7 +336,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LobbyCameraController
   playerManager: {fileID: 1411458911}
-  deadZone: {x: 7.6, y: 20.2}
+  deadZone: {x: 7.6, y: 9}
   smoothTime: 0.3
   maximumSpeed: 20
   cameraBounds: {fileID: 879452246}

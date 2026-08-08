@@ -3,19 +3,6 @@ using UnityEngine;
 
 public class KillEffect : MonoBehaviour, IEffectToPlayer
 {
-    [SerializeField] float speed;
-    [SerializeField] Vector2 offset;
-    
-
-    void MoveMonster(Vector3 targetPosition, float speed)
-    {
-        this.gameObject.transform.localPosition = Vector3.MoveTowards
-            (
-                this.gameObject.transform.localPosition,
-                targetPosition,
-                speed * Time.deltaTime
-            );
-    }
 
     public void OnEnter(PlayerController player)
     {
