@@ -33,12 +33,42 @@ public class ButtonInteract : MonoBehaviour
     [SerializeField] bool canInteract = true;
     [SerializeField] Door targetDoor;
     [SerializeField] SpriteRenderer spriteRender;
+    [Tooltip("Player1, Player2, Both 순서로 Sprite를 지정합니다.")]
+    [SerializeField] Sprite[] interactionSprites = new Sprite[3];
 
     readonly Dictionary<PlayerController, int> pressingPlayers = new();
 
     private void Awake()
     {
-        spriteRender = GetComponent<SpriteRenderer>();
+        if (spriteRender == null)
+            spriteRender = GetComponentInChildren<SpriteRenderer>();
+
+        ApplyInteractionTargetVisual();
+    }
+
+    void ApplyInteractionTargetVisual()
+    {
+        int spriteIndex = (int)interactionTarget;
+
+        if (spriteRender != null &&
+            interactionSprites != null &&
+            spriteIndex >= 0 &&
+            spriteIndex < interactionSprites.Length &&
+            interactionSprites[spriteIndex] != null)
+        {
+            spriteRender.sprite = interactionSprites[spriteIndex];
+        }
+
+        if (targetDoor != null)
+            targetDoor.SetInteractionTargetVisual(interactionTarget);
+    }
+
+    void OnValidate()
+    {
+        if (spriteRender == null)
+            spriteRender = GetComponentInChildren<SpriteRenderer>();
+
+        ApplyInteractionTargetVisual();
     }
 
     private void OnTriggerEnter2D(Collider2D collision)
