@@ -38,18 +38,21 @@ public class CanvasIngame : MonoBehaviour
         instance = this;
 
         sliderTensionBar.value = startTension;
-        textTimer.text = $"Timer: {(int)timer}";
+        textTimer.text = $"{(int)timer}";
         textDeathMessage.gameObject.SetActive(false);
         panelWinConditionMet.gameObject.SetActive(false);
-        panelLoading.SetActive(true);
+        if (panelLoading) panelLoading.SetActive(true);
         panelPause.SetActive(false);
         loading = true;
     }
 
     void Start()
     {
-        trashLeft = TrashManager.Instance.RemainTrashCount();
-        textScore.text = $"x {trashLeft}";
+        if (textScore != null)
+        {
+            trashLeft = TrashManager.Instance.RemainTrashCount();
+            textScore.text = $"x {trashLeft}";
+        }
     }
 
     void Update()
@@ -58,14 +61,14 @@ public class CanvasIngame : MonoBehaviour
             return;
         
         timer -= Time.deltaTime;
-        textTimer.text = $"Timer: {(int)timer}";
+        textTimer.text = $"{(int)timer}";
         if (timer <= 0f)
             Death("아이고 빨리 좀 하시지..");
 
         if (rope != null && !rope.IsCleared)
         {
             float turns = Mathf.Abs(rope.WrapAngle) / (Mathf.PI * 2f);
-            textWrapCount.text = $"Wrap Count: {turns:0.00}";
+            // textWrapCount.text = $"Wrap Count: {turns:0.00}";
             if (!metWinCondition && turns < 0.5f && trashLeft <= 0)
             {
                 metWinCondition = true;
@@ -100,7 +103,7 @@ public class CanvasIngame : MonoBehaviour
                 sliderTensionBar.value -= tensionBarStep;
         }
 
-        if (loading)
+        if (panelLoading && loading)
         {
             imageRocketLoading.Rotate(0, 0, 90 * Time.fixedDeltaTime);
         }
@@ -136,7 +139,7 @@ public class CanvasIngame : MonoBehaviour
     public void GameReady()
     {
         gameStart = true;
-        panelLoading.SetActive(false);
+        panelLoading?.SetActive(false);
         loading = false;
     }
 
@@ -150,6 +153,7 @@ public class CanvasIngame : MonoBehaviour
     {
         gameStart = false;
         panelWinConditionMet.gameObject.SetActive(false);
+        UserDataManager.Instance?.ClearStage(SceneManager.GetActiveScene().buildIndex - 1);
         await Awaitable.WaitForSecondsAsync(2f);
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex + 1);
     }
