@@ -21,6 +21,13 @@ public class PullEffect : MonoBehaviour
     [SerializeField]
     bool useDistanceFallOff = true;
 
+    [Tooltip("Is Trigger가 켜진 콜라이더도 당기기 대상으로 감지합니다.")]
+    [SerializeField]
+    bool includeTriggerColliders = true;
+
+    public SpriteRenderer targetSpritRender;
+    public Sprite[] sprites;
+
     readonly Collider2D[] hitBuffer = new Collider2D[64];
 
     readonly HashSet<Rigidbody2D> processedBodies = new();
@@ -32,7 +39,7 @@ public class PullEffect : MonoBehaviour
     {
         contactFilter = new ContactFilter2D();
         contactFilter.SetLayerMask(pullTargetLayer);
-        contactFilter.useTriggers = false;
+        contactFilter.useTriggers = includeTriggerColliders;
     }
 
     void OnEnable()
@@ -129,13 +136,17 @@ public class PullEffect : MonoBehaviour
             );
         }
 
-        OnPullPulse();
+        StartCoroutine(OnPullPulse());
     }
 
-    void OnPullPulse()
+    IEnumerator OnPullPulse()
     {
         // 추후 자기장 이펙트, 사운드,
         // 화면 흔들림 등을 실행할 위치
+
+        targetSpritRender.sprite = sprites[1];
+        yield return new WaitForSeconds(0.5f);
+        targetSpritRender.sprite = sprites[0];
     }
 
 #if UNITY_EDITOR

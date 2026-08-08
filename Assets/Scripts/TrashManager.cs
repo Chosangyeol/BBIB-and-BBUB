@@ -8,8 +8,8 @@ public class TrashManager : MonoBehaviour
     public static TrashManager Instance => instance;
 
     [SerializeField] Transform TrashParent;
-    [SerializeField] List<ScoreTrashBase> TrashContainer;
-    [SerializeField] List<ScoreTrashBase> CollectedTrash;
+    [SerializeField] List<ScoreTrashBase> TrashContainer = new();
+    [SerializeField] List<ScoreTrashBase> CollectedTrash = new();
 
 
     private void Awake()
@@ -28,7 +28,7 @@ public class TrashManager : MonoBehaviour
     /// </summary>
     public void PushTrashToContainer()
     {
-        if (TrashParent != null)
+        if (TrashParent == null)
         {
             Debug.LogWarning($"{TrashParent.name}가 없습니다.");
             return;
@@ -36,7 +36,10 @@ public class TrashManager : MonoBehaviour
 
         foreach (Transform trash in TrashParent.transform)
         {
-            TrashContainer.Add(trash.GetComponent<ScoreTrashBase>());
+            if (trash.TryGetComponent(out ScoreTrashBase scoreTrash))
+            {
+                TrashContainer.Add(scoreTrash);
+            }
         }
 
         if (TrashContainer.Count <= 0)
@@ -45,6 +48,11 @@ public class TrashManager : MonoBehaviour
             Debug.LogWarning($"{TrashParent.name}의 자식에 쓰레기를 넣어야합니다.");
             return;
         }
+    }
+
+    public void CollectTrash(ScoreTrashBase trash)
+    {
+        CollectedTrash.Add(trash);
     }
 
     /// <summary>
