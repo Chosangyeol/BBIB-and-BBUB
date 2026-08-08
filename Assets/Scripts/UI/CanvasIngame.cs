@@ -16,6 +16,7 @@ public class CanvasIngame : MonoBehaviour
     [SerializeField] TMP_Text textWrapCount;
     [SerializeField] TMP_Text textDeathMessage;
     [SerializeField] Transform panelWinConditionMet;
+    [SerializeField] GameObject panelPause;
     [SerializeField] GameObject panelLoading;
     [SerializeField] Transform imageRocketLoading;
     [SerializeField] RopeSystem rope;
@@ -40,13 +41,14 @@ public class CanvasIngame : MonoBehaviour
         textDeathMessage.gameObject.SetActive(false);
         panelWinConditionMet.gameObject.SetActive(false);
         panelLoading.SetActive(true);
+        panelPause.SetActive(false);
         loading = true;
     }
 
     void Start()
     {
         trashLeft = TrashManager.Instance.RemainTrashCount();
-        textScore.text = $"Trash Left: {trashLeft}";
+        textScore.text = $"x {trashLeft}";
     }
 
     void Update()
@@ -80,6 +82,8 @@ public class CanvasIngame : MonoBehaviour
         {
             if (keyboard.rKey.wasPressedThisFrame)
                 Death("끈기가 부족하시네요.");
+            if (keyboard.escapeKey.wasPressedThisFrame)
+                TogglePause();
         }
     }
 
@@ -101,6 +105,31 @@ public class CanvasIngame : MonoBehaviour
         }
     }
 
+    public void TogglePause()
+    {
+        panelPause.SetActive(!panelPause.activeSelf);
+        if (panelPause.activeSelf)
+        {
+            Time.timeScale = 0f;
+        }
+        else
+        {
+            Time.timeScale = 1f;
+        }
+    }
+
+    public void OnButtonRestart()
+    {
+        TogglePause();
+        Death("끈기가 부족하시네요.");
+    }
+
+    public void OnButtonExit()
+    {
+        Time.timeScale = 1f;
+        SceneManager.LoadScene("Main");
+    }
+
     public void GameReady()
     {
         gameStart = true;
@@ -111,12 +140,13 @@ public class CanvasIngame : MonoBehaviour
     public void CollectTrash(int trashLeft)
     {
         this.trashLeft = trashLeft;
-        textScore.text = $"Trash Left: {trashLeft}";
+        textScore.text = $"x {trashLeft}";
     }
     
     async public void Win()
     {
         gameStart = false;
+        panelWinConditionMet.gameObject.SetActive(false);
         await Awaitable.WaitForSecondsAsync(2f);
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex + 1);
     }
