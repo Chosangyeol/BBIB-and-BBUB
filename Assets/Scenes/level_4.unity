@@ -1211,11 +1211,6 @@ Rigidbody2D:
   m_CorrespondingSourceObject: {fileID: 1671557559637284806, guid: a0ed011d164653c44b83a4f8597faf71, type: 3}
   m_PrefabInstance: {fileID: 1458181144861495041}
   m_PrefabAsset: {fileID: 0}
---- !u!212 &691671317 stripped
-SpriteRenderer:
-  m_CorrespondingSourceObject: {fileID: 8073404694901648963, guid: 901ab09ce3f08184b897a7a99f5097d2, type: 3}
-  m_PrefabInstance: {fileID: 1209303711}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1 &874985034
 GameObject:
   m_ObjectHideFlags: 0
@@ -1720,22 +1715,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: Magneticfield
       objectReference: {fileID: 0}
-    - target: {fileID: 1102708332405210062, guid: 901ab09ce3f08184b897a7a99f5097d2, type: 3}
-      propertyPath: targetSpritRender
-      value: 
-      objectReference: {fileID: 691671317}
-    - target: {fileID: 1102708332405210062, guid: 901ab09ce3f08184b897a7a99f5097d2, type: 3}
-      propertyPath: sprites.Array.size
-      value: 2
-      objectReference: {fileID: 0}
-    - target: {fileID: 1102708332405210062, guid: 901ab09ce3f08184b897a7a99f5097d2, type: 3}
-      propertyPath: 'sprites.Array.data[0]'
-      value: 
-      objectReference: {fileID: 21300000, guid: 4ed39947feefbf24483428fe274c5698, type: 3}
-    - target: {fileID: 1102708332405210062, guid: 901ab09ce3f08184b897a7a99f5097d2, type: 3}
-      propertyPath: 'sprites.Array.data[1]'
-      value: 
-      objectReference: {fileID: 21300000, guid: c71311df6a10bd04ab876c706c835909, type: 3}
     - target: {fileID: 8565469813383837915, guid: 901ab09ce3f08184b897a7a99f5097d2, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
