@@ -2441,6 +2441,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: TrashBundle
       objectReference: {fileID: 0}
+    - target: {fileID: 4964307303552806170, guid: bfdcddb08c107fe4da0adfd33551791b, type: 3}
+      propertyPath: effectAmount
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 6704437910336263737, guid: bfdcddb08c107fe4da0adfd33551791b, type: 3}
       propertyPath: m_LocalPosition.x
       value: -14.0284

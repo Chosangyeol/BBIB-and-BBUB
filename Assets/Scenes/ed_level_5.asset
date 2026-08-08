@@ -28,14 +28,14 @@ MonoBehaviour:
     targetPegName: NormalAsteroid (1)
     pegFallbackPosition: {x: 0.99999994, y: -8}
     isClockwise: 1
-    wrapCount: 1
+    wrapCount: 0.5
     waitDuration: 1
     wrapOrbitPadding: 0.45
   - actionType: 1
     targetPosition: {x: -6, y: -2}
     targetPegName: NormalAsteroid (5)
     pegFallbackPosition: {x: -6, y: -2}
-    isClockwise: 0
+    isClockwise: 1
     wrapCount: 0.5
     waitDuration: 1
     wrapOrbitPadding: 0.45
