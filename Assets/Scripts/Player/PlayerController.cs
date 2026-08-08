@@ -139,13 +139,13 @@ public class PlayerController : MonoBehaviour
     void OnCollisionEnter2D(Collision2D collision)
     {
         bumpSFX.Play();
-        PlayerController otherPlayer =
-            collision.gameObject.GetComponent<PlayerController>();
+        // PlayerController otherPlayer =
+        //     collision.gameObject.GetComponent<PlayerController>();
 
-        if (otherPlayer == null)
-            return;
+        // if (otherPlayer == null)
+        //     return;
 
-        CanvasIngame.Instance.Death("둘이서 부딪히면 안됩니다.");
+        // CanvasIngame.Instance.Death("둘이서 부딪히면 안됩니다.");
     }
 
     Vector2 ReadMoveInput()
