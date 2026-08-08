@@ -56,7 +56,7 @@ public class LoadingUI : MonoBehaviour
     {
         if (!string.IsNullOrEmpty(message))
             statusMessage = message;
-        visible = true;
+        // visible = true;
         if (root != null)
             root.SetActive(true);
     }
@@ -68,26 +68,26 @@ public class LoadingUI : MonoBehaviour
             root.SetActive(false);
     }
 
-    void OnGUI()
-    {
-        if (!visible)
-            return;
+    // void OnGUI()
+    // {
+    //     if (!visible)
+    //         return;
 
-        // 루트 오브젝트가 비활성인 경우를 대비한 폴백 오버레이
-        if (root != null && root.activeInHierarchy && root != gameObject)
-            return;
+    //     // 루트 오브젝트가 비활성인 경우를 대비한 폴백 오버레이
+    //     if (root != null && root.activeInHierarchy && root != gameObject)
+    //         return;
 
-        float w = Screen.width;
-        float h = Screen.height;
-        GUI.Box(new Rect(0, 0, w, h), GUIContent.none);
+    //     float w = Screen.width;
+    //     float h = Screen.height;
+    //     GUI.Box(new Rect(0, 0, w, h), GUIContent.none);
 
-        var style = new GUIStyle(GUI.skin.label)
-        {
-            alignment = TextAnchor.MiddleCenter,
-            fontSize = 28,
-            fontStyle = FontStyle.Bold
-        };
-        style.normal.textColor = Color.white;
-        GUI.Label(new Rect(0, h * 0.5f - 40, w, 80), statusMessage, style);
-    }
+    //     var style = new GUIStyle(GUI.skin.label)
+    //     {
+    //         alignment = TextAnchor.MiddleCenter,
+    //         fontSize = 28,
+    //         fontStyle = FontStyle.Bold
+    //     };
+    //     style.normal.textColor = Color.white;
+    //     GUI.Label(new Rect(0, h * 0.5f - 40, w, 80), statusMessage, style);
+    // }
 }
