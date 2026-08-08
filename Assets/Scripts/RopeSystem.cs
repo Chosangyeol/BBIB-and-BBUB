@@ -88,9 +88,24 @@ public class RopeSystem : MonoBehaviour
     [Header("Sub-step Acceleration")]
     [SerializeField] int currentSubSteps = 1; // 기본 서브스텝 (평소에는 1)
 
-    LineRenderer line;
+    [Header("LineRenderer")]
+    [SerializeField] LineRenderer line;
+    [SerializeField] LineRenderer line2;
+
+    // 정상 상태 배열
     Vector2[] pos;
     Vector2[] prev;
+
+    // 끊어진 상태 배열 (조각 1: Player1 ~ 절단면)
+    Vector2[] pos1;
+    Vector2[] prev1;
+
+    // 끊어진 상태 배열 (조각 2: 절단면 ~ Player2)
+    Vector2[] pos2;
+    Vector2[] prev2;
+
+    int breakIndex = -1;
+
     float restLength;
     float totalRestLength;
     bool cleared;
@@ -210,9 +225,24 @@ public class RopeSystem : MonoBehaviour
     {
         if (broken)
             return;
+
         broken = true;
-        if (line != null)
-            line.enabled = false;
+
+        // 중간 지점을 기본 절단 위치로 지정
+        breakIndex = Mathf.Clamp(pos.Length / 2, 1, pos.Length - 2);
+
+        int len1 = breakIndex + 1;
+        pos1 = new Vector2[len1];
+        prev1 = new Vector2[len1];
+        System.Array.Copy(pos, 0, pos1, 0, len1);
+        System.Array.Copy(prev, 0, prev1, 0, len1);
+
+        int len2 = pos.Length - breakIndex;
+        pos2 = new Vector2[len2];
+        prev2 = new Vector2[len2];
+        System.Array.Copy(pos, breakIndex, pos2, 0, len2);
+        System.Array.Copy(prev, breakIndex, prev2, 0, len2);
+
         RopeBroken?.Invoke();
     }
 
@@ -266,29 +296,31 @@ public class RopeSystem : MonoBehaviour
 
     void FixedUpdate()
     {
-        if (!Application.isPlaying || !initialized || broken)
+        if (!Application.isPlaying || !initialized)
             return;
 
-        if (cleared && !stageSetupMode)
+        if (cleared && !stageSetupMode && !broken)
             return;
 
         Simulate(Time.fixedDeltaTime);
 
-        if (stageSetupMode)
-            ExpandRestLengthIfNeeded();
-        else
+        if (!broken)
         {
-            ApplyTension();
-            CheckClear();
+            if (stageSetupMode)
+                ExpandRestLengthIfNeeded();
+            else
+            {
+                ApplyTension();
+                CheckClear();
+            }
         }
     }
 
     void LateUpdate()
     {
-        if (!Application.isPlaying)
+        if (!Application.isPlaying || !initialized)
             return;
-        if (!initialized || broken)
-            return;
+
         DrawRope();
     }
 
@@ -297,19 +329,32 @@ public class RopeSystem : MonoBehaviour
         if (!Application.isPlaying && previewInSceneView && IsPreviewDirty())
             RefreshScenePreview(force: false);
 
-        if (!showSegmentGizmos || pos == null || pos.Length == 0)
+        if (!showSegmentGizmos)
             return;
 
-        for (int i = 0; i < pos.Length; i++)
+        if (!broken && pos != null && pos.Length > 0)
         {
-            bool endpoint = i == 0 || i == pos.Length - 1;
+            DrawGizmosForArray(pos);
+        }
+        else if (broken)
+        {
+            if (pos1 != null && pos1.Length > 0) DrawGizmosForArray(pos1);
+            if (pos2 != null && pos2.Length > 0) DrawGizmosForArray(pos2);
+        }
+    }
+
+    void DrawGizmosForArray(Vector2[] targetPos)
+    {
+        for (int i = 0; i < targetPos.Length; i++)
+        {
+            bool endpoint = i == 0 || i == targetPos.Length - 1;
             Gizmos.color = endpoint ? segmentEndpointColor : segmentGizmoColor;
-            Gizmos.DrawSphere(pos[i], endpoint ? segmentGizmoRadius * 1.25f : segmentGizmoRadius);
+            Gizmos.DrawSphere(targetPos[i], endpoint ? segmentGizmoRadius * 1.25f : segmentGizmoRadius);
         }
 
         Gizmos.color = segmentGizmoColor;
-        for (int i = 0; i < pos.Length - 1; i++)
-            Gizmos.DrawLine(pos[i], pos[i + 1]);
+        for (int i = 0; i < targetPos.Length - 1; i++)
+            Gizmos.DrawLine(targetPos[i], targetPos[i + 1]);
     }
 
     void EnsureLineRenderer()
@@ -318,7 +363,18 @@ public class RopeSystem : MonoBehaviour
             line = GetComponent<LineRenderer>();
         if (line == null)
             return;
-
+        if (line2 == null)
+        {
+            LineRenderer[] allLines = GetComponentsInChildren<LineRenderer>();
+            foreach (var lr in allLines)
+            {
+                if (lr != line)
+                {
+                    line2 = lr;
+                    break;
+                }
+            }
+        }
         line.useWorldSpace = true;
         line.textureMode = LineTextureMode.Stretch;
         line.numCapVertices = 4;
@@ -480,10 +536,10 @@ public class RopeSystem : MonoBehaviour
     Vector2[] BuildInitialPath(float fallbackExtraTurns)
     {
         var path = new List<Vector2> { player1.position };
-        Vector2 cursor = player1.position;
         path.Add(player2.position);
         return path.ToArray();
     }
+
     void Simulate(float dt)
     {
         int steps = Mathf.Max(1, currentSubSteps);
@@ -491,23 +547,66 @@ public class RopeSystem : MonoBehaviour
 
         for (int s = 0; s < steps; s++)
         {
-            PinEnds();
-
-            for (int i = 1; i < pos.Length - 1; i++)
+            if (!broken)
             {
-                Vector2 velocity = (pos[i] - prev[i]) * damping;
-                prev[i] = pos[i];
-                pos[i] += velocity;
-            }
+                PinEnds();
+                for (int i = 1; i < pos.Length - 1; i++)
+                {
+                    Vector2 velocity = (pos[i] - prev[i]) * damping;
+                    prev[i] = pos[i];
+                    pos[i] += velocity;
+                }
 
-            for (int iter = 0; iter < solverIterations; iter++)
-            {
-                SatisfyDistanceConstraints();
+                for (int iter = 0; iter < solverIterations; iter++)
+                {
+                    SatisfyDistanceConstraints(pos, isBrokenSplit: false, isFirstPiece: true);
+                    PinEnds();
+                }
+
+                CollideWithPegs(pos);
                 PinEnds();
             }
+            else
+            {
+                // --- 조각 1 시뮬레이션 (플레이어 1 ~ 절단면) ---
+                if (player1 != null) pos1[0] = player1.position;
 
-            CollideWithPegs();
-            PinEnds();
+                for (int i = 1; i < pos1.Length; i++)
+                {
+                    Vector2 velocity = (pos1[i] - prev1[i]) * damping;
+                    prev1[i] = pos1[i];
+                    pos1[i] += velocity;
+                }
+
+                for (int iter = 0; iter < solverIterations; iter++)
+                {
+                    SatisfyDistanceConstraints(pos1, isBrokenSplit: true, isFirstPiece: true);
+                    if (player1 != null) pos1[0] = player1.position;
+                }
+
+                CollideWithPegs(pos1);
+                if (player1 != null) pos1[0] = player1.position;
+
+                // --- 조각 2 시뮬레이션 (절단면 ~ 플레이어 2) ---
+                int lastIdx2 = pos2.Length - 1;
+                if (player2 != null) pos2[lastIdx2] = player2.position;
+
+                for (int i = 0; i < lastIdx2; i++)
+                {
+                    Vector2 velocity = (pos2[i] - prev2[i]) * damping;
+                    prev2[i] = pos2[i];
+                    pos2[i] += velocity;
+                }
+
+                for (int iter = 0; iter < solverIterations; iter++)
+                {
+                    SatisfyDistanceConstraints(pos2, isBrokenSplit: true, isFirstPiece: false);
+                    if (player2 != null) pos2[lastIdx2] = player2.position;
+                }
+
+                CollideWithPegs(pos2);
+                if (player2 != null) pos2[lastIdx2] = player2.position;
+            }
         }
     }
 
@@ -515,14 +614,22 @@ public class RopeSystem : MonoBehaviour
     {
         currentSubSteps = Mathf.Max(1, subSteps);
     }
+
     void PinEnds()
     {
-        Vector2 p1 = player1.position;
-        Vector2 p2 = player2.position;
-        pos[0] = p1;
-        prev[0] = p1;
-        pos[pos.Length - 1] = p2;
-        prev[pos.Length - 1] = p2;
+        if (player1 != null)
+        {
+            Vector2 p1 = player1.position;
+            pos[0] = p1;
+            prev[0] = p1;
+        }
+        if (player2 != null)
+        {
+            Vector2 p2 = player2.position;
+            int last = pos.Length - 1;
+            pos[last] = p2;
+            prev[last] = p2;
+        }
     }
 
     void ExpandRestLengthIfNeeded()
@@ -546,30 +653,38 @@ public class RopeSystem : MonoBehaviour
         restLength = totalRestLength / (pos.Length - 1);
     }
 
-    void SatisfyDistanceConstraints()
+    void SatisfyDistanceConstraints(Vector2[] targetPos, bool isBrokenSplit, bool isFirstPiece)
     {
-        for (int i = 0; i < pos.Length - 1; i++)
+        for (int i = 0; i < targetPos.Length - 1; i++)
         {
-            Vector2 delta = pos[i + 1] - pos[i];
+            Vector2 delta = targetPos[i + 1] - targetPos[i];
             float dist = delta.magnitude;
             if (dist < 1e-6f)
                 continue;
 
             float diff = (dist - restLength) / dist;
-            if (i == 0)
-                pos[i + 1] -= delta * diff;
-            else if (i == pos.Length - 2)
-                pos[i] += delta * diff;
+
+            bool isFixedStart = (!isBrokenSplit && i == 0) || (isBrokenSplit && isFirstPiece && i == 0);
+            bool isFixedEnd = (!isBrokenSplit && i == targetPos.Length - 2) || (isBrokenSplit && !isFirstPiece && i == targetPos.Length - 2);
+
+            if (isFixedStart)
+            {
+                targetPos[i + 1] -= delta * diff;
+            }
+            else if (isFixedEnd)
+            {
+                targetPos[i] += delta * diff;
+            }
             else
             {
                 Vector2 correction = delta * 0.5f * diff;
-                pos[i] += correction;
-                pos[i + 1] -= correction;
+                targetPos[i] += correction;
+                targetPos[i + 1] -= correction;
             }
         }
     }
 
-    void CollideWithPegs()
+    void CollideWithPegs(Vector2[] targetPos)
     {
         float skin = particleRadius;
         for (int pegIndex = 0; pegIndex < pegs.Count; pegIndex++)
@@ -583,40 +698,61 @@ public class RopeSystem : MonoBehaviour
             {
                 Vector2 c = pegTransform.position;
                 float minDist = pegRadius + particleRadius;
-                CollideParticlesWithCircle(c, minDist);
-                ResolveSegmentIntersectionsCircle(c, minDist);
+                CollideParticlesWithCircle(targetPos, c, minDist);
+                ResolveSegmentIntersectionsCircle(targetPos, c, minDist);
                 continue;
             }
 
-            CollideParticlesWithCollider(col, skin);
-            ResolveSegmentIntersectionsCollider(col, skin);
+            CollideParticlesWithCollider(targetPos, col, skin);
+            ResolveSegmentIntersectionsCollider(targetPos, col, skin);
         }
     }
 
-    void CollideParticlesWithCollider(Collider2D col, float skin)
+    void CollideParticlesWithCollider(Vector2[] targetPos, Collider2D col, float skin)
     {
-        for (int i = 1; i < pos.Length - 1; i++)
+        bool isP1 = !broken || targetPos == pos1;
+        bool isP2 = !broken || targetPos == pos2;
+        int startIndex = (broken && isP2) ? 0 : 1;
+        int endIndex = (broken && isP1) ? targetPos.Length : targetPos.Length - 1;
+
+        for (int i = startIndex; i < endIndex; i++)
         {
-            Vector2 before = pos[i];
+            Vector2 before = targetPos[i];
             Vector2 after = ResolvePointAgainstCollider(col, before, skin);
             Vector2 delta = after - before;
             if (delta.sqrMagnitude < 1e-12f)
                 continue;
 
-            pos[i] = after;
-            
+            targetPos[i] = after;
             Vector2 outward = delta.normalized;
 
-            // [수정] 장애물 표면을 따라 입자가 양방향으로 미끄러질 수 있도록 접선(Tangential) 속도 성분 보존 완화 및 미끄럼 유도
-            Vector2 vel = pos[i] - prev[i];
-            Vector2 tangent = new Vector2(-outward.y, outward.x);
-            float tangentVel = Vector2.Dot(vel, tangent);
-            float inward = Vector2.Dot(vel, outward);
-
-            if (inward < 0f)
+            // 정해진 배열에 따라 대응하는 prev 선택
+            if (!broken)
             {
-                // 장애물 바깥으로 밀려날 때 접선 방향 움직임(미끄러짐)을 100% 가까이 보존하여 꽉 낌 방지
-                prev[i] = pos[i] - (tangent * tangentVel * 0.95f);
+                Vector2 vel = targetPos[i] - prev[i];
+                Vector2 tangent = new Vector2(-outward.y, outward.x);
+                float tangentVel = Vector2.Dot(vel, tangent);
+                float inward = Vector2.Dot(vel, outward);
+                if (inward < 0f)
+                    prev[i] = targetPos[i] - (tangent * tangentVel * 0.95f);
+            }
+            else if (targetPos == pos1)
+            {
+                Vector2 vel = targetPos[i] - prev1[i];
+                Vector2 tangent = new Vector2(-outward.y, outward.x);
+                float tangentVel = Vector2.Dot(vel, tangent);
+                float inward = Vector2.Dot(vel, outward);
+                if (inward < 0f)
+                    prev1[i] = targetPos[i] - (tangent * tangentVel * 0.95f);
+            }
+            else
+            {
+                Vector2 vel = targetPos[i] - prev2[i];
+                Vector2 tangent = new Vector2(-outward.y, outward.x);
+                float tangentVel = Vector2.Dot(vel, tangent);
+                float inward = Vector2.Dot(vel, outward);
+                if (inward < 0f)
+                    prev2[i] = targetPos[i] - (tangent * tangentVel * 0.95f);
             }
         }
     }
@@ -660,12 +796,12 @@ public class RopeSystem : MonoBehaviour
         return p;
     }
 
-    void ResolveSegmentIntersectionsCollider(Collider2D col, float skin)
+    void ResolveSegmentIntersectionsCollider(Vector2[] targetPos, Collider2D col, float skin)
     {
-        for (int i = 0; i < pos.Length - 1; i++)
+        for (int i = 0; i < targetPos.Length - 1; i++)
         {
-            Vector2 a = pos[i];
-            Vector2 b = pos[i + 1];
+            Vector2 a = targetPos[i];
+            Vector2 b = targetPos[i + 1];
 
             if (TryLinecastCollider(a, b, col, out RaycastHit2D hit) ||
                 TryLinecastCollider(b, a, col, out hit))
@@ -674,7 +810,7 @@ public class RopeSystem : MonoBehaviour
                 if (n.sqrMagnitude < 1e-8f)
                     n = ((a + b) * 0.5f - (Vector2)col.bounds.center).normalized;
                 Vector2 correction = n * (skin * segmentCollisionStrength);
-                ApplySegmentCorrection(i, correction);
+                ApplySegmentCorrection(targetPos, i, correction);
                 continue;
             }
 
@@ -683,61 +819,88 @@ public class RopeSystem : MonoBehaviour
             {
                 Vector2 resolved = ResolvePointAgainstCollider(col, mid, skin);
                 Vector2 correction = (resolved - mid) * segmentCollisionStrength;
-                ApplySegmentCorrection(i, correction);
+                ApplySegmentCorrection(targetPos, i, correction);
             }
         }
     }
 
-    void ApplySegmentCorrection(int segmentIndex, Vector2 correction)
+    void ApplySegmentCorrection(Vector2[] targetPos, int segmentIndex, Vector2 correction)
     {
-        bool pinA = segmentIndex == 0;
-        bool pinB = segmentIndex + 1 == pos.Length - 1;
+        bool isP1 = !broken || targetPos == pos1;
+        bool isP2 = !broken || targetPos == pos2;
+
+        bool pinA = (!broken && segmentIndex == 0) || (broken && isP1 && segmentIndex == 0);
+        bool pinB = (!broken && segmentIndex + 1 == targetPos.Length - 1) || (broken && isP2 && segmentIndex + 1 == targetPos.Length - 1);
+
         if (!pinA && !pinB)
         {
-            ApplyCollisionCorrection(segmentIndex, correction);
-            ApplyCollisionCorrection(segmentIndex + 1, correction);
+            ApplyCollisionCorrection(targetPos, segmentIndex, correction);
+            ApplyCollisionCorrection(targetPos, segmentIndex + 1, correction);
         }
         else if (!pinA)
-            ApplyCollisionCorrection(segmentIndex, correction);
+            ApplyCollisionCorrection(targetPos, segmentIndex, correction);
         else if (!pinB)
-            ApplyCollisionCorrection(segmentIndex + 1, correction);
+            ApplyCollisionCorrection(targetPos, segmentIndex + 1, correction);
     }
 
-    void CollideParticlesWithCircle(Vector2 c, float minDist)
+    void CollideParticlesWithCircle(Vector2[] targetPos, Vector2 c, float minDist)
     {
-        for (int i = 1; i < pos.Length - 1; i++)
+        bool isP1 = !broken || targetPos == pos1;
+        bool isP2 = !broken || targetPos == pos2;
+        int startIndex = (broken && isP2) ? 0 : 1;
+        int endIndex = (broken && isP1) ? targetPos.Length : targetPos.Length - 1;
+
+        for (int i = startIndex; i < endIndex; i++)
         {
-            Vector2 to = pos[i] - c;
+            Vector2 to = targetPos[i] - c;
             float d = to.magnitude;
             if (d < minDist && d > 1e-6f)
             {
-                pos[i] = c + to / d * minDist;
-                
+                targetPos[i] = c + to / d * minDist;
                 Vector2 outward = to / d;
 
-                // [수정] 원형 폴백에서도 접선 미끄러짐 보존
-                Vector2 vel = pos[i] - prev[i];
-                Vector2 tangent = new Vector2(-outward.y, outward.x);
-                float tangentVel = Vector2.Dot(vel, tangent);
-                float inward = Vector2.Dot(vel, outward);
-                if (inward < 0f)
-                    prev[i] = pos[i] - (tangent * tangentVel * 0.95f);
+                if (!broken)
+                {
+                    Vector2 vel = targetPos[i] - prev[i];
+                    Vector2 tangent = new Vector2(-outward.y, outward.x);
+                    float tangentVel = Vector2.Dot(vel, tangent);
+                    float inward = Vector2.Dot(vel, outward);
+                    if (inward < 0f)
+                        prev[i] = targetPos[i] - (tangent * tangentVel * 0.95f);
+                }
+                else if (targetPos == pos1)
+                {
+                    Vector2 vel = targetPos[i] - prev1[i];
+                    Vector2 tangent = new Vector2(-outward.y, outward.x);
+                    float tangentVel = Vector2.Dot(vel, tangent);
+                    float inward = Vector2.Dot(vel, outward);
+                    if (inward < 0f)
+                        prev1[i] = targetPos[i] - (tangent * tangentVel * 0.95f);
+                }
+                else
+                {
+                    Vector2 vel = targetPos[i] - prev2[i];
+                    Vector2 tangent = new Vector2(-outward.y, outward.x);
+                    float tangentVel = Vector2.Dot(vel, tangent);
+                    float inward = Vector2.Dot(vel, outward);
+                    if (inward < 0f)
+                        prev2[i] = targetPos[i] - (tangent * tangentVel * 0.95f);
+                }
             }
             else if (d <= 1e-6f)
             {
-                pos[i] = c + Vector2.right * minDist;
-                
+                targetPos[i] = c + Vector2.right * minDist;
             }
         }
     }
 
-    void ResolveSegmentIntersectionsCircle(Vector2 center, float radius)
+    void ResolveSegmentIntersectionsCircle(Vector2[] targetPos, Vector2 center, float radius)
     {
         float radiusSq = radius * radius;
-        for (int i = 0; i < pos.Length - 1; i++)
+        for (int i = 0; i < targetPos.Length - 1; i++)
         {
-            Vector2 a = pos[i];
-            Vector2 b = pos[i + 1];
+            Vector2 a = targetPos[i];
+            Vector2 b = targetPos[i + 1];
             Vector2 ab = b - a;
             float abLengthSq = ab.sqrMagnitude;
             if (abLengthSq < 1e-8f)
@@ -753,19 +916,30 @@ public class RopeSystem : MonoBehaviour
             float distance = Mathf.Sqrt(distanceSq);
             Vector2 pushDirection = distance > 1e-5f ? fromCenter / distance : Vector2.right;
             Vector2 correction = pushDirection * ((radius - distance) * segmentCollisionStrength);
-            ApplySegmentCorrection(i, correction);
+            ApplySegmentCorrection(targetPos, i, correction);
         }
     }
 
-    void ApplyCollisionCorrection(int particleIndex, Vector2 correction)
+    void ApplyCollisionCorrection(Vector2[] targetPos, int particleIndex, Vector2 correction)
     {
-        pos[particleIndex] += correction;
-        prev[particleIndex] += correction;
+        targetPos[particleIndex] += correction;
+        if (!broken)
+        {
+            prev[particleIndex] += correction;
+        }
+        else if (targetPos == pos1)
+        {
+            prev1[particleIndex] += correction;
+        }
+        else
+        {
+            prev2[particleIndex] += correction;
+        }
     }
 
     void CheckClear()
     {
-        if (cleared)
+        if (cleared || broken)
             return;
 
         Vector2 p1 = pos[0];
@@ -897,22 +1071,63 @@ public class RopeSystem : MonoBehaviour
 
     void DrawRope()
     {
-        if (pos == null)
-            return;
-
         EnsureLineRenderer();
         if (line == null)
             return;
 
-        line.enabled = !broken;
-        line.positionCount = pos.Length;
-        for (int i = 0; i < pos.Length; i++)
-            line.SetPosition(i, pos[i]);
-
         float t = Tension > 0f ? Mathf.InverseLerp(0f, 0.5f, Tension) : 0f;
         Color color = Color.Lerp(ropeColor, tautColor, Mathf.Clamp01(t));
-        line.startColor = color;
-        line.endColor = color;
+
+        if (!broken)
+        {
+            if (pos == null || pos.Length < 2) return;
+            line.enabled = true;
+            if (line2 != null) line2.enabled = false;
+
+            line.positionCount = pos.Length;
+            for (int i = 0; i < pos.Length; i++)
+            {
+                line.SetPosition(i, pos[i]);
+            }
+
+            line.startColor = color;
+            line.endColor = color;
+        }
+        else
+        {
+            // 끊어진 상태: line과 line2를 각각 pos1, pos2에 할당하여 렌더링
+            if (pos1 != null && pos1.Length >= 2)
+            {
+                line.enabled = true;
+                line.positionCount = pos1.Length;
+                for (int i = 0; i < pos1.Length; i++)
+                {
+                    line.SetPosition(i, pos1[i]);
+                }
+                line.startColor = color;
+                line.endColor = color;
+            }
+            else
+            {
+                line.enabled = false;
+            }
+
+            if (line2 != null && pos2 != null && pos2.Length >= 2)
+            {
+                line2.enabled = true;
+                line2.positionCount = pos2.Length;
+                for (int i = 0; i < pos2.Length; i++)
+                {
+                    line2.SetPosition(i, pos2[i]);
+                }
+                line2.startColor = color;
+                line2.endColor = color;
+            }
+            else if (line2 != null)
+            {
+                line2.enabled = false;
+            }
+        }
     }
 
     void ApplyTension()
@@ -943,7 +1158,6 @@ public class RopeSystem : MonoBehaviour
             towardRope = (tipIndex == 0) ? Vector2.left : Vector2.right;
 
         Vector2 spring = towardRope * (tensionStrength * overreach);
-
         float alongVelocity = Vector2.Dot(rb.linearVelocity, towardRope);
         Vector2 dampingForce = towardRope * (-tensionDamping * alongVelocity);
 
@@ -952,8 +1166,9 @@ public class RopeSystem : MonoBehaviour
 
     public Vector2 ClampPlayerMove(PlayerController mover, Vector2 from, Vector2 to)
     {
-        if (stageSetupMode)
+        if (stageSetupMode || broken)
             return to;
+
         for (int i = 0; i < pegs.Count; i++)
         {
             if (pegs[i] == null)
@@ -998,8 +1213,19 @@ public class RopeSystem : MonoBehaviour
 
     float MeasurePathLength()
     {
+        if (broken)
+        {
+            float len = 0f;
+            if (pos1 != null)
+                for (int i = 0; i < pos1.Length - 1; i++) len += Vector2.Distance(pos1[i], pos1[i + 1]);
+            if (pos2 != null)
+                for (int i = 0; i < pos2.Length - 1; i++) len += Vector2.Distance(pos2[i], pos2[i + 1]);
+            return len;
+        }
+
         if (pos == null || pos.Length < 2)
             return 0f;
+
         float length = 0f;
         for (int i = 0; i < pos.Length - 1; i++)
             length += Vector2.Distance(pos[i], pos[i + 1]);

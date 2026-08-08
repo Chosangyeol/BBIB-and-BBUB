@@ -106,7 +106,9 @@ public class CanvasIngame : MonoBehaviour
     {
         if (isDead)
             return;
-        
+        if (rope != null)
+            rope.BreakRope();
+
         isDead = true;
         textDeathMessage.gameObject.SetActive(true);
         textDeathMessage.text = message;
