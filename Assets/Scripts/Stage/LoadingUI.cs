@@ -11,7 +11,7 @@ public class LoadingUI : MonoBehaviour
 
     [Header("Rope Acceleration")]
     [SerializeField] RopeSystem ropeSystem; // 인스펙터 창에서 RopeSystem 연결
-    [SerializeField] int fastSubSteps = 10;   // 로딩 중 가속 배수 (10배)
+    [SerializeField] int fastSubSteps = 5;   // 로딩 중 가속 배수 (10배)
     [SerializeField] int normalSubSteps = 1;    // 평소 기본 배수
 
     bool visible;

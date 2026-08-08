@@ -13,6 +13,11 @@ public class Door : MonoBehaviour
     [SerializeField] bool isOpen;
     [SerializeField] EDoorOpenType openType = EDoorOpenType.Fade;
 
+    [Header("Interaction Target Visual")]
+    [SerializeField] SpriteRenderer interactionSpriteRenderer;
+    [Tooltip("Player1, Player2, Both 순서로 Sprite를 지정합니다.")]
+    [SerializeField] Sprite[] interactionSprites = new Sprite[3];
+
     [Header("Slide")]
     [SerializeField] Transform leftDoor;
     [SerializeField] Transform rightDoor;
@@ -69,6 +74,24 @@ public class Door : MonoBehaviour
     public void CloseDoor()
     {
         isOpen = false;
+    }
+
+    public void SetInteractionTargetVisual(EPlayerInteractionTarget interactionTarget)
+    {
+        if (interactionSpriteRenderer == null)
+            interactionSpriteRenderer = GetComponentInChildren<SpriteRenderer>();
+
+        int spriteIndex = (int)interactionTarget;
+        if (interactionSpriteRenderer == null ||
+            interactionSprites == null ||
+            spriteIndex < 0 ||
+            spriteIndex >= interactionSprites.Length ||
+            interactionSprites[spriteIndex] == null)
+        {
+            return;
+        }
+
+        interactionSpriteRenderer.sprite = interactionSprites[spriteIndex];
     }
 
     void UpdateSlideDoor()
