@@ -86,6 +86,7 @@ public class LobbyGate : MonoBehaviour
 
     public bool IsActivating => isActivating;
     public bool IsUnlocked => isUnlocked;
+    public bool IsHolding => !isActivating && isUnlocked && playerColliderCounts.Count > 0;
     public int StageId => stageId;
 
     void Awake()

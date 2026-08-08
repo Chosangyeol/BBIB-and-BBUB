@@ -367,7 +367,7 @@ public class RopeSystem : MonoBehaviour
             if (!stageSetupMode)
             {
                 ApplyTension();
-                CheckClear();
+                //CheckClear();
             }
         }
     }

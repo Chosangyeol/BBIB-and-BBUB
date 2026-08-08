@@ -14,10 +14,7 @@ public class UserDataManager : MonoBehaviour
     void Awake()
     {
         if (Instance != null && Instance != this)
-        {
-            Destroy(gameObject);
-            return;
-        }
+            Destroy(Instance.gameObject);
 
         Instance = this;
         DontDestroyOnLoad(gameObject);
@@ -80,5 +77,6 @@ public class UserDataManager : MonoBehaviour
         Data = new UserData();
         PlayerPrefs.DeleteKey(HighestClearedStageKey);
         PlayerPrefs.Save();
+        Debug.Log("UserDataManager: 유저 진행 데이터를 초기화했습니다.", this);
     }
 }
