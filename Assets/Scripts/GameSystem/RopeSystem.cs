@@ -71,6 +71,11 @@ public class RopeSystem : MonoBehaviour
     [SerializeField] Color ropeColor = Color.white;
     [SerializeField] Color tautColor = Color.red;
 
+    [Header("Audio")]
+    [SerializeField] AudioClip[] tensionWarningClips;
+    [SerializeField] AudioClip[] ropeBreakClips;
+    [SerializeField, Range(0f, 1f)] float sfxVolume = 1f;
+
     [Header("Clear")]
     [SerializeField] float clearWindingRadians = 0.45f;
     [SerializeField] float clearContactPadding = 0.08f;
@@ -118,6 +123,9 @@ public class RopeSystem : MonoBehaviour
     bool initialized;
     bool broken;
     bool stageSetupMode;
+    bool tensionWarningActive;
+
+    AudioSource sfxSource;
 
     readonly RaycastHit2D[] hitBuffer = new RaycastHit2D[16];
     readonly List<Vector2> wrapRingBuffer = new List<Vector2>(64);
@@ -235,6 +243,7 @@ public class RopeSystem : MonoBehaviour
         stageSetupMode = true;
         cleared = false;
         broken = false;
+        tensionWarningActive = false;
         if (line != null)
             line.enabled = true;
     }
@@ -290,6 +299,7 @@ public class RopeSystem : MonoBehaviour
         System.Array.Copy(pos, breakIndex, pos2, 0, len2);
         System.Array.Copy(prev, breakIndex, prev2, 0, len2);
 
+        PlayRopeBreakSounds();
         RopeBroken?.Invoke();
     }
 
@@ -328,6 +338,8 @@ public class RopeSystem : MonoBehaviour
             pegs.Insert(0, legacyPeg);
 
         EnsureLineRenderer();
+        if (Application.isPlaying)
+            EnsureSfxSource();
     }
 
     void Start()
@@ -1120,8 +1132,10 @@ public class RopeSystem : MonoBehaviour
         if (line == null)
             return;
 
-        float t = Tension > 0f ? Mathf.InverseLerp(0f, 0.2f, Tension) : 0f;
+        float tension = Tension;
+        float t = tension > 0f ? Mathf.InverseLerp(0f, 0.2f, tension) : 0f;
         Color color = Color.Lerp(ropeColor, tautColor, Mathf.Clamp01(t));
+        UpdateTensionWarningSound(tension);
 
         if (!broken)
         {
@@ -1172,6 +1186,73 @@ public class RopeSystem : MonoBehaviour
                 line2.enabled = false;
             }
         }
+    }
+
+    void UpdateTensionWarningSound(float tension)
+    {
+        if (broken || stageSetupMode)
+        {
+            tensionWarningActive = false;
+            return;
+        }
+
+        if (!tensionWarningActive && tension >= 0.1f)
+        {
+            AudioClip clip = GetRandomClip(tensionWarningClips);
+            if (clip != null)
+            {
+                EnsureSfxSource();
+                sfxSource.PlayOneShot(clip, sfxVolume);
+            }
+            tensionWarningActive = true;
+        }
+        else if (tensionWarningActive && tension <= 0.02f)
+        {
+            tensionWarningActive = false;
+        }
+    }
+
+    void PlayRopeBreakSounds()
+    {
+        if (ropeBreakClips == null || ropeBreakClips.Length == 0)
+            return;
+
+        EnsureSfxSource();
+        for (int i = 0; i < ropeBreakClips.Length; i++)
+        {
+            if (ropeBreakClips[i] != null)
+                sfxSource.PlayOneShot(ropeBreakClips[i], sfxVolume);
+        }
+    }
+
+    void EnsureSfxSource()
+    {
+        if (sfxSource != null)
+            return;
+
+        sfxSource = GetComponent<AudioSource>();
+        if (sfxSource == null)
+            sfxSource = gameObject.AddComponent<AudioSource>();
+
+        sfxSource.playOnAwake = false;
+        sfxSource.loop = false;
+        sfxSource.spatialBlend = 0f;
+    }
+
+    static AudioClip GetRandomClip(AudioClip[] clips)
+    {
+        if (clips == null || clips.Length == 0)
+            return null;
+
+        int startIndex = Random.Range(0, clips.Length);
+        for (int offset = 0; offset < clips.Length; offset++)
+        {
+            AudioClip clip = clips[(startIndex + offset) % clips.Length];
+            if (clip != null)
+                return clip;
+        }
+
+        return null;
     }
 
     // [수정] 오직 장력(Pull) 연산만 물리적으로 가하도록 보정된 ApplyTension
