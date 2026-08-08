@@ -16,11 +16,17 @@ public class LobbyGate : MonoBehaviour
     [SerializeField] SceneLoader sceneLoader;
     [SerializeField] Animator gateAnimator;
     [SerializeField] Transform suctionPoint;
+    [SerializeField] Collider2D enterCollider;
 
     [Header("Unlock Debug Color")]
     [SerializeField] SpriteRenderer gateSpriteRenderer;
     [SerializeField] Color unlockedColor = Color.white;
     [SerializeField] Color lockedColor = Color.gray;
+
+    [Header("Enter Floor Visual")]
+    [SerializeField] SpriteRenderer enterFloorSpriteRenderer;
+    [Tooltip("0: Locked, 1: Unlocked 순서로 Sprite를 지정합니다.")]
+    [SerializeField] Sprite[] enterFloorSprites = new Sprite[2];
 
     [Header("Hold")]
     [SerializeField, Min(0f)] float holdDuration = 5f;
@@ -28,6 +34,9 @@ public class LobbyGate : MonoBehaviour
     [Header("Gate Animation")]
     [SerializeField] string openTriggerName = "Open";
     [SerializeField, Min(0f)] float openAnimationDelay = 1f;
+    [SerializeField] Transform leftDoorObject;
+    [SerializeField] Transform rightDoorObject;
+    [SerializeField, Min(0f)] float doorScaleOpenDuration = 1f;
 
     [Header("Suction")]
     [SerializeField, Min(0f)] float suctionDuration = 1.5f;
@@ -54,6 +63,7 @@ public class LobbyGate : MonoBehaviour
     [SerializeField] UnityEvent lockedGateTouched;
 
     readonly Dictionary<PlayerController, int> playerColliderCounts = new();
+    readonly HashSet<Collider2D> enterContacts = new();
 
     float currentHoldTime;
     float previousMaximumRopeLength;
@@ -61,6 +71,8 @@ public class LobbyGate : MonoBehaviour
     bool isUnlocked;
     bool unlockStateInitialized;
     int openTriggerHash;
+    Vector3 leftDoorClosedScale;
+    Vector3 rightDoorClosedScale;
 
     LineRenderer ropeLine;
     List<Vector2> activeVisualPath;
@@ -78,8 +90,16 @@ public class LobbyGate : MonoBehaviour
 
     void Awake()
     {
+        SetupEnterCollider();
+
         if (gateSpriteRenderer == null)
             gateSpriteRenderer = GetComponentInChildren<SpriteRenderer>();
+
+        if (leftDoorObject != null)
+            leftDoorClosedScale = leftDoorObject.localScale;
+
+        if (rightDoorObject != null)
+            rightDoorClosedScale = rightDoorObject.localScale;
 
         openTriggerHash = Animator.StringToHash(openTriggerName);
     }
@@ -103,16 +123,33 @@ public class LobbyGate : MonoBehaviour
 
     void OnTriggerEnter2D(Collider2D collision)
     {
-        if (isActivating)
+        if (enterCollider != null && !enterCollider.IsTouching(collision))
+            return;
+
+        HandleEnterCollider(collision);
+    }
+
+    void OnTriggerExit2D(Collider2D collision)
+    {
+        HandleExitCollider(collision);
+    }
+
+    public void HandleEnterCollider(Collider2D collision)
+    {
+        if (isActivating || collision == null || !enterContacts.Add(collision))
             return;
 
         PlayerController player = collision.GetComponentInParent<PlayerController>();
         if (player == null)
+        {
+            enterContacts.Remove(collision);
             return;
+        }
 
         RefreshUnlockState();
         if (!isUnlocked)
         {
+            enterContacts.Remove(collision);
             lockedGateTouched?.Invoke();
             return;
         }
@@ -121,9 +158,9 @@ public class LobbyGate : MonoBehaviour
         playerColliderCounts[player] = colliderCount + 1;
     }
 
-    void OnTriggerExit2D(Collider2D collision)
+    public void HandleExitCollider(Collider2D collision)
     {
-        if (isActivating)
+        if (isActivating || collision == null || !enterContacts.Remove(collision))
             return;
 
         PlayerController player = collision.GetComponentInParent<PlayerController>();
@@ -173,18 +210,7 @@ public class LobbyGate : MonoBehaviour
         player1.SetInputEnabled(false);
         player2.SetInputEnabled(false);
 
-        bool hasGateAnimation =
-            gateAnimator != null &&
-            gateAnimator.runtimeAnimatorController != null &&
-            !string.IsNullOrWhiteSpace(openTriggerName);
-
-        if (hasGateAnimation)
-        {
-            gateAnimator.SetTrigger(openTriggerHash);
-
-            if (openAnimationDelay > 0f)
-                yield return new WaitForSeconds(openAnimationDelay);
-        }
+        yield return PlayGateOpenAnimation();
 
         Vector2 leaderTarget = GetSuctionTarget(leader, player1);
         yield return MovePlayerStraight(leader, leaderTarget, suctionDuration);
@@ -523,6 +549,25 @@ public class LobbyGate : MonoBehaviour
     {
         if (gateSpriteRenderer != null)
             gateSpriteRenderer.color = isUnlocked ? unlockedColor : lockedColor;
+
+        ApplyEnterFloorSprite();
+    }
+
+    void ApplyEnterFloorSprite()
+    {
+        if (enterFloorSpriteRenderer == null && enterCollider != null)
+            enterFloorSpriteRenderer = enterCollider.GetComponentInChildren<SpriteRenderer>(true);
+
+        int spriteIndex = isUnlocked ? 1 : 0;
+        if (enterFloorSpriteRenderer == null ||
+            enterFloorSprites == null ||
+            spriteIndex >= enterFloorSprites.Length ||
+            enterFloorSprites[spriteIndex] == null)
+        {
+            return;
+        }
+
+        enterFloorSpriteRenderer.sprite = enterFloorSprites[spriteIndex];
     }
 
     void ResetHoldProgress()
@@ -530,6 +575,80 @@ public class LobbyGate : MonoBehaviour
         currentHoldTime = 0f;
         holdProgressChanged?.Invoke(0f);
         holdCanceled?.Invoke();
+    }
+
+    void SetupEnterCollider()
+    {
+        if (enterCollider == null)
+            enterCollider = GetComponent<Collider2D>();
+
+        if (enterCollider == null)
+            return;
+
+        enterCollider.isTrigger = true;
+
+        if (enterCollider.gameObject == gameObject)
+            return;
+
+        LobbyGateEnterColliderRelay relay =
+            enterCollider.GetComponent<LobbyGateEnterColliderRelay>();
+
+        if (relay == null)
+            relay = enterCollider.gameObject.AddComponent<LobbyGateEnterColliderRelay>();
+
+        relay.Bind(this);
+    }
+
+    IEnumerator PlayGateOpenAnimation()
+    {
+        bool hasAnimatorAnimation =
+            gateAnimator != null &&
+            gateAnimator.runtimeAnimatorController != null &&
+            !string.IsNullOrWhiteSpace(openTriggerName);
+
+        if (hasAnimatorAnimation)
+            gateAnimator.SetTrigger(openTriggerHash);
+
+        bool hasScaleAnimation = leftDoorObject != null || rightDoorObject != null;
+        float elapsed = 0f;
+
+        if (hasScaleAnimation)
+        {
+            if (doorScaleOpenDuration <= 0f)
+            {
+                ApplyDoorOpenScale(1f);
+            }
+            else
+            {
+                while (elapsed < doorScaleOpenDuration)
+                {
+                    elapsed += Time.deltaTime;
+                    ApplyDoorOpenScale(Mathf.Clamp01(elapsed / doorScaleOpenDuration));
+                    yield return null;
+                }
+            }
+        }
+
+        float remainingDelay = openAnimationDelay - elapsed;
+        if ((hasAnimatorAnimation || hasScaleAnimation) && remainingDelay > 0f)
+            yield return new WaitForSeconds(remainingDelay);
+    }
+
+    void ApplyDoorOpenScale(float progress)
+    {
+        if (leftDoorObject != null)
+        {
+            Vector3 scale = leftDoorClosedScale;
+            scale.x = Mathf.Lerp(leftDoorClosedScale.x, 0f, progress);
+            leftDoorObject.localScale = scale;
+        }
+
+        if (rightDoorObject != null)
+        {
+            Vector3 scale = rightDoorClosedScale;
+            scale.x = Mathf.Lerp(rightDoorClosedScale.x, 0f, progress);
+            rightDoorObject.localScale = scale;
+        }
     }
 
     void Reset()
@@ -546,6 +665,7 @@ public class LobbyGate : MonoBehaviour
         stageId = Mathf.Max(1, stageId);
         holdDuration = Mathf.Max(0f, holdDuration);
         openAnimationDelay = Mathf.Max(0f, openAnimationDelay);
+        doorScaleOpenDuration = Mathf.Max(0f, doorScaleOpenDuration);
         suctionDuration = Mathf.Max(0f, suctionDuration);
         followerSuctionDuration = Mathf.Max(0f, followerSuctionDuration);
         followerPullTimeout = Mathf.Max(0.1f, followerPullTimeout);
@@ -554,5 +674,30 @@ public class LobbyGate : MonoBehaviour
         scriptedPullTensionThreshold = Mathf.Max(0f, scriptedPullTensionThreshold);
         ropePathPointSpacing = Mathf.Max(0.01f, ropePathPointSpacing);
         openTriggerHash = Animator.StringToHash(openTriggerName);
+    }
+}
+
+/// <summary>
+/// 자식 Enter Collider의 Trigger 이벤트를 부모 LobbyGate로 전달합니다.
+/// </summary>
+public class LobbyGateEnterColliderRelay : MonoBehaviour
+{
+    LobbyGate targetGate;
+
+    public void Bind(LobbyGate gate)
+    {
+        targetGate = gate;
+    }
+
+    void OnTriggerEnter2D(Collider2D collision)
+    {
+        if (targetGate != null)
+            targetGate.HandleEnterCollider(collision);
+    }
+
+    void OnTriggerExit2D(Collider2D collision)
+    {
+        if (targetGate != null)
+            targetGate.HandleExitCollider(collision);
     }
 }
