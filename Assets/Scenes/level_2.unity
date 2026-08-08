@@ -412,7 +412,7 @@ AudioSource:
   m_GameObject: {fileID: 267771971}
   m_Enabled: 1
   serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: 0}
+  OutputAudioMixerGroup: {fileID: 8939551336804051770, guid: f345e66eedd30934b9893011c9f04efd, type: 2}
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 8300000, guid: 5e5c48388f8223d42864614a1f145bc0, type: 3}
   m_PlayOnAwake: 1
@@ -1193,10 +1193,6 @@ PrefabInstance:
     - target: {fileID: 789358761717489847, guid: a72427adeb1bf884f9b331a9194ace2a, type: 3}
       propertyPath: m_Name
       value: Rope
-      objectReference: {fileID: 0}
-    - target: {fileID: 1903685335411896931, guid: a72427adeb1bf884f9b331a9194ace2a, type: 3}
-      propertyPath: maximumLength
-      value: 75
       objectReference: {fileID: 0}
     - target: {fileID: 3148536771643337301, guid: a72427adeb1bf884f9b331a9194ace2a, type: 3}
       propertyPath: m_LocalPosition.x

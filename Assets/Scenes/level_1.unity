@@ -403,7 +403,7 @@ AudioSource:
   m_GameObject: {fileID: 267771971}
   m_Enabled: 1
   serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: 0}
+  OutputAudioMixerGroup: {fileID: 8939551336804051770, guid: f345e66eedd30934b9893011c9f04efd, type: 2}
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 8300000, guid: d42345c52a09f394eb125fcde95ced65, type: 3}
   m_PlayOnAwake: 1
@@ -1618,6 +1618,10 @@ PrefabInstance:
       propertyPath: m_RenderMode
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8478253939309992547, guid: 4c3044f15196e1946bb5eeee846900aa, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -2566,7 +2570,7 @@ PrefabInstance:
       objectReference: {fileID: 665536240}
     - target: {fileID: 1903685335411896931, guid: a72427adeb1bf884f9b331a9194ace2a, type: 3}
       propertyPath: maximumLength
-      value: 75
+      value: 60
       objectReference: {fileID: 0}
     - target: {fileID: 3148536771643337301, guid: a72427adeb1bf884f9b331a9194ace2a, type: 3}
       propertyPath: m_LocalPosition.x
@@ -2607,6 +2611,22 @@ PrefabInstance:
     - target: {fileID: 3148536771643337301, guid: a72427adeb1bf884f9b331a9194ace2a, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3800700489255060493, guid: a72427adeb1bf884f9b331a9194ace2a, type: 3}
+      propertyPath: m_Parameters.colorGradient.key0.b
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3800700489255060493, guid: a72427adeb1bf884f9b331a9194ace2a, type: 3}
+      propertyPath: m_Parameters.colorGradient.key0.g
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3800700489255060493, guid: a72427adeb1bf884f9b331a9194ace2a, type: 3}
+      propertyPath: m_Parameters.colorGradient.key1.b
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3800700489255060493, guid: a72427adeb1bf884f9b331a9194ace2a, type: 3}
+      propertyPath: m_Parameters.colorGradient.key1.g
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
