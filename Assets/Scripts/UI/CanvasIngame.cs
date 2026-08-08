@@ -38,9 +38,10 @@ public class CanvasIngame : MonoBehaviour
         panelWinConditionMet.gameObject.SetActive(false);
     }
 
-    private void Start()
+    void Start()
     {
-        textScore.text = $"Trash Left: {TrashManager.Instance.RemainTrashCount()}";
+        trashLeft = TrashManager.Instance.RemainTrashCount();
+        textScore.text = $"Trash Left: {trashLeft}";
     }
 
     void Update()
@@ -51,7 +52,7 @@ public class CanvasIngame : MonoBehaviour
         timer -= Time.deltaTime;
         textTimer.text = $"Timer: {(int)timer}";
         if (timer <= 0f)
-            Death("You ran out of time!!");
+            Death("아이고 빨리 좀 하시지..");
 
         if (rope != null && !rope.IsCleared)
         {
@@ -73,7 +74,7 @@ public class CanvasIngame : MonoBehaviour
         if (keyboard != null)
         {
             if (keyboard.rKey.wasPressedThisFrame)
-                Death("You gave up!!");
+                Death("끈기가 부족하시네요.");
         }
     }
 
@@ -82,7 +83,7 @@ public class CanvasIngame : MonoBehaviour
         if (rope != null && gameStart)
         {
             if (sliderTensionBar.value >= 1f)
-                Death("Your rope snapped in half!!");
+                Death("서로 양보 좀 하시지 그랬어요...");
             else if (rope.Tension > 0.1f)
                 sliderTensionBar.value += tensionBarStep;
             else if (sliderTensionBar.value > 0f)
