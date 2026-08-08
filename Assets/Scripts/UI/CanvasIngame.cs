@@ -11,6 +11,7 @@ public class CanvasIngame : MonoBehaviour
 
     [Header("References")]
     [SerializeField] Slider sliderTensionBar;
+    [SerializeField] GameObject sliderTensionWarningText;
     [SerializeField] TMP_Text textTimer;
     [SerializeField] TMP_Text textScore;
     [SerializeField] TMP_Text textWrapCount;
@@ -101,6 +102,9 @@ public class CanvasIngame : MonoBehaviour
                 sliderTensionBar.value += tensionBarStep;
             else if (sliderTensionBar.value > 0f)
                 sliderTensionBar.value -= tensionBarStep;
+            
+            
+            sliderTensionWarningText.SetActive(rope.Tension > 0.1f);
         }
 
         if (panelLoading && loading)
