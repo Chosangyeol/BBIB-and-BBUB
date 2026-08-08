@@ -117,7 +117,6 @@ public class WallChargeMonster : MonoBehaviour
         playerFilter.useTriggers = true;
 
         ApplyDebugStateColor();
-        SetAnimatorTrigger(idleTriggerName);
     }
 
     void FixedUpdate()

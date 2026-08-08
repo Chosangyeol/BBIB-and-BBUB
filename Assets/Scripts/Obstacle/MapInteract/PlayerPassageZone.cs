@@ -9,19 +9,14 @@ public enum EPlayerPassageTarget
 
 /// <summary>
 /// 지정된 플레이어만 통과할 수 있는 충돌 구역입니다.
-/// Barrier Colliders는 Is Trigger가 꺼진 Collider를 지정해야 합니다.
+/// 허용되지 않은 플레이어는 일반 Collider에 막힙니다.
 /// </summary>
 public class PlayerPassageZone : MonoBehaviour
 {
     [SerializeField] EPlayerPassageTarget allowedPlayer = EPlayerPassageTarget.Player1;
     [SerializeField] Collider2D[] barrierColliders;
 
-    [Header("Disallowed Player")]
-    [SerializeField] bool killDisallowedPlayer = true;
-    [SerializeField] string deathMessage = "이 구역은 해당 플레이어가 지나갈 수 없습니다.";
-
     readonly List<CollisionPair> ignoredCollisionPairs = new();
-    bool deathRequested;
 
     struct CollisionPair
     {
@@ -46,9 +41,6 @@ public class PlayerPassageZone : MonoBehaviour
         RefreshPlayerCollisions();
     }
 
-    /// <summary>
-    /// 플레이어가 런타임에 생성되거나 허용 대상을 변경했을 때 다시 호출합니다.
-    /// </summary>
     public void RefreshPlayerCollisions()
     {
         RestoreIgnoredCollisions();
@@ -84,35 +76,6 @@ public class PlayerPassageZone : MonoBehaviour
         }
     }
 
-    void OnCollisionEnter2D(Collision2D collision)
-    {
-        TryKillDisallowedPlayer(collision.collider);
-    }
-
-    void OnTriggerEnter2D(Collider2D collision)
-    {
-        TryKillDisallowedPlayer(collision);
-    }
-
-    void TryKillDisallowedPlayer(Collider2D collision)
-    {
-        if (!killDisallowedPlayer || deathRequested || collision == null)
-            return;
-
-        PlayerController player = collision.GetComponentInParent<PlayerController>();
-        if (player == null || IsAllowedPlayer(player))
-            return;
-
-        if (CanvasIngame.Instance == null)
-        {
-            Debug.LogWarning("CanvasIngame가 없어 사망 처리를 실행할 수 없습니다.", this);
-            return;
-        }
-
-        deathRequested = true;
-        CanvasIngame.Instance.Death(deathMessage);
-    }
-
     bool IsAllowedPlayer(PlayerController player)
     {
         return allowedPlayer == EPlayerPassageTarget.Player1
@@ -134,7 +97,6 @@ public class PlayerPassageZone : MonoBehaviour
     void OnDisable()
     {
         RestoreIgnoredCollisions();
-        deathRequested = false;
     }
 
     void OnValidate()
