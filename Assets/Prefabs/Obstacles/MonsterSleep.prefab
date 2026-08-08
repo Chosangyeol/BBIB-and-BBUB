@@ -9,6 +9,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 32743024577974888}
+  - component: {fileID: 439423593956067337}
   - component: {fileID: 3232262529809716536}
   - component: {fileID: 7230387275166905563}
   m_Layer: 0
@@ -34,6 +35,22 @@ Transform:
   - {fileID: 5283211778572479038}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 90}
+--- !u!114 &439423593956067337
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2773887911318739303}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2728c7cd0b8f11f4692ce9edc3f0939c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ObstacleInfo
+  obstacleId: "\uC7A0\uC790\uB294 \uAD34\uBB3C"
+  obstacleType: 5
+  effectToPlayer: 4
+  effectToRope: 0
 --- !u!61 &3232262529809716536
 BoxCollider2D:
   m_ObjectHideFlags: 0

@@ -38,4 +38,9 @@ public class ObstacleInfo : MonoBehaviour
     public EEffectToPlayer PlayerEffect => effectToPlayer;
     public EEffectToRope RopeEffect => effectToRope;
 
+    public void SwitchEnable(bool enable)
+    {
+        gameObject.SetActive(enable);
+    }
+
 }
