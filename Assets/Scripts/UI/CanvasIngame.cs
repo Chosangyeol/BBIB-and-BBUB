@@ -19,6 +19,7 @@ public class CanvasIngame : MonoBehaviour
     [SerializeField] GameObject panelPause;
     [SerializeField] GameObject panelLoading;
     [SerializeField] Transform imageRocketLoading;
+    [SerializeField] AudioSource clickSFX;
     [SerializeField] RopeSystem rope;
 
     [Header("Level Settings")]
@@ -107,6 +108,7 @@ public class CanvasIngame : MonoBehaviour
 
     public void TogglePause()
     {
+        clickSFX.Play();
         panelPause.SetActive(!panelPause.activeSelf);
         if (panelPause.activeSelf)
         {
@@ -126,6 +128,7 @@ public class CanvasIngame : MonoBehaviour
 
     public void OnButtonExit()
     {
+        clickSFX.Play();
         Time.timeScale = 1f;
         SceneManager.LoadScene("Main");
     }
