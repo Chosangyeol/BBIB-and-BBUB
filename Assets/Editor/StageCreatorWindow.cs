@@ -10,6 +10,13 @@ using UnityEngine.SceneManagement;
 /// </summary>
 public class StageCreatorWindow : EditorWindow
 {
+    const float CompactButtonWidth = 24f;
+    const float FieldLabelWidth = 46f;
+
+    static readonly GUIContent MoveUpContent = new GUIContent("▲", "한 단계 위로 이동");
+    static readonly GUIContent MoveDownContent = new GUIContent("▼", "한 단계 아래로 이동");
+    static readonly GUIContent DeleteContent = new GUIContent("X", "이 단계 삭제");
+
     StageData stageData;
     Vector2 listScroll;
     bool clockwiseDefault = true;
@@ -71,10 +78,18 @@ public class StageCreatorWindow : EditorWindow
 
         EditorGUILayout.Space(8);
         EditorGUILayout.LabelField("Action Defaults", EditorStyles.boldLabel);
-        clockwiseDefault = EditorGUILayout.Toggle(new GUIContent("Clockwise (default)", "No=CCW, Yes=CW"), clockwiseDefault);
-        wrapCountDefault = Mathf.Max(0.01f, EditorGUILayout.FloatField("Wrap Count (default)", wrapCountDefault));
-        orbitPreviewRadius = EditorGUILayout.FloatField("Scene Orbit Preview Radius", orbitPreviewRadius);
-        wrapOrbitPadding = EditorGUILayout.FloatField("Wrap Orbit Padding", wrapOrbitPadding);
+        using (new EditorGUILayout.HorizontalScope())
+        {
+            EditorGUILayout.LabelField("기본 방향", GUILayout.Width(64));
+            DrawDirectionButtons(ref clockwiseDefault);
+            EditorGUILayout.LabelField("회전 수", GUILayout.Width(48));
+            wrapCountDefault = Mathf.Max(0.01f, EditorGUILayout.FloatField(wrapCountDefault, GUILayout.MinWidth(44)));
+        }
+        using (new EditorGUILayout.HorizontalScope())
+        {
+            orbitPreviewRadius = EditorGUILayout.FloatField("미리보기 반경", orbitPreviewRadius);
+            wrapOrbitPadding = EditorGUILayout.FloatField("회전 여유", wrapOrbitPadding);
+        }
 
 
         EditorGUILayout.Space(8);
@@ -95,19 +110,18 @@ public class StageCreatorWindow : EditorWindow
 
         using (new EditorGUILayout.HorizontalScope())
         {
-            if (GUILayout.Button("Add WrapAroundPeg (selection)"))
+            if (GUILayout.Button(new GUIContent("감기 추가", "선택한 Peg에 감기 단계 추가"), EditorStyles.miniButtonLeft))
                 AddWrapActionsFromSelection(RopePathActionType.WrapAroundPeg);
-            if (GUILayout.Button("Add LoopPeg (selection)"))
+            if (GUILayout.Button(new GUIContent("루프 추가", "선택한 Peg에 루프 단계 추가"), EditorStyles.miniButtonMid))
                 AddWrapActionsFromSelection(RopePathActionType.LoopPeg);
-        }
-
-        if (GUILayout.Button("Add MoveToPoint at Scene Camera Focus"))
-        {
-            Vector3 pivot = SceneView.lastActiveSceneView != null
-                ? SceneView.lastActiveSceneView.pivot
-                : Vector3.zero;
-            stageData.pathActions.Add(RopePathAction.MoveTo(new Vector2(pivot.x, pivot.y)));
-            MarkDirty();
+            if (GUILayout.Button(new GUIContent("카메라 위치", "Scene 카메라 중심에 이동 단계 추가"), EditorStyles.miniButtonRight))
+            {
+                Vector3 pivot = SceneView.lastActiveSceneView != null
+                    ? SceneView.lastActiveSceneView.pivot
+                    : Vector3.zero;
+                stageData.pathActions.Add(RopePathAction.MoveTo(new Vector2(pivot.x, pivot.y)));
+                MarkDirty();
+            }
         }
     }
 
@@ -118,51 +132,36 @@ public class StageCreatorWindow : EditorWindow
 
         using (new EditorGUI.DisabledScope(selectedPegs.Length == 0))
         {
-            if (GUILayout.Button("Preset: Peg 1바퀴 감기"))
+            using (new EditorGUILayout.HorizontalScope())
             {
-                foreach (Peg peg in selectedPegs)
-                    stageData.pathActions.Add(RopePathAction.WrapPeg(peg, clockwiseDefault, 1f));
-                MarkDirty();
+                if (GUILayout.Button("1/4바퀴", EditorStyles.miniButtonLeft))
+                    AddWrapPreset(selectedPegs, 0.25f);
+                if (GUILayout.Button("1/2바퀴", EditorStyles.miniButtonMid))
+                    AddWrapPreset(selectedPegs, 0.5f);
+                if (GUILayout.Button("1바퀴", EditorStyles.miniButtonMid))
+                    AddWrapPreset(selectedPegs, 1f);
+                if (GUILayout.Button("2바퀴", EditorStyles.miniButtonRight))
+                    AddWrapPreset(selectedPegs, 2f);
             }
 
-            if (GUILayout.Button("Preset: Peg 반바퀴 감기"))
+            using (new EditorGUILayout.HorizontalScope())
             {
-                foreach (Peg peg in selectedPegs)
-                    stageData.pathActions.Add(RopePathAction.WrapPeg(peg, clockwiseDefault, 0.5f));
-                MarkDirty();
-            }
-
-            if (GUILayout.Button("Preset: Peg 1/4바퀴 감기"))
-            {
-                foreach (Peg peg in selectedPegs)
-                    stageData.pathActions.Add(RopePathAction.WrapPeg(peg, clockwiseDefault, 0.25f));
-                MarkDirty();
-            }
-
-            if (GUILayout.Button("Preset: Peg 2바퀴 감기"))
-            {
-                foreach (Peg peg in selectedPegs)
-                    stageData.pathActions.Add(RopePathAction.WrapPeg(peg, clockwiseDefault, 2f));
-                MarkDirty();
-            }
-
-            if (GUILayout.Button("Preset: S자 통과 (선택 Peg 순서)"))
-            {
-                AddSPathPreset(selectedPegs);
-                MarkDirty();
-            }
-
-            if (GUILayout.Button("Preset: 8자 감기 (첫 Peg)"))
-            {
-                Peg peg = selectedPegs[0];
-                stageData.pathActions.Add(RopePathAction.LoopPeg(peg, clockwiseDefault, 1f));
-                MarkDirty();
-            }
-
-            if (GUILayout.Button("Preset: 2초 정지 (마무리용)"))
-            {
-                stageData.pathActions.Add(RopePathAction.Wait(2f));
-                MarkDirty();
+                if (GUILayout.Button(new GUIContent("S자", "선택한 Peg 순서대로 S자 경로 추가"), EditorStyles.miniButtonLeft))
+                {
+                    AddSPathPreset(selectedPegs);
+                    MarkDirty();
+                }
+                if (GUILayout.Button(new GUIContent("8자", "첫 번째 Peg에 8자 루프 추가"), EditorStyles.miniButtonMid))
+                {
+                    Peg peg = selectedPegs[0];
+                    stageData.pathActions.Add(RopePathAction.LoopPeg(peg, clockwiseDefault, 1f));
+                    MarkDirty();
+                }
+                if (GUILayout.Button(new GUIContent("2초 정지", "마무리용 대기 단계 추가"), EditorStyles.miniButtonRight))
+                {
+                    stageData.pathActions.Add(RopePathAction.Wait(2f));
+                    MarkDirty();
+                }
             }
         }
 
@@ -176,12 +175,12 @@ public class StageCreatorWindow : EditorWindow
 
         using (new EditorGUILayout.HorizontalScope())
         {
-            if (GUILayout.Button("Clear All"))
+            if (GUILayout.Button(new GUIContent("전체 삭제", "모든 경로 단계 삭제"), EditorStyles.miniButtonLeft))
             {
                 stageData.pathActions.Clear();
                 MarkDirty();
             }
-            if (GUILayout.Button("Capture Spawns From Scene Players"))
+            if (GUILayout.Button(new GUIContent("시작 위치 가져오기", "Scene의 Player1/2 위치 적용"), EditorStyles.miniButtonRight))
                 CaptureSpawnsFromScene();
         }
 
@@ -192,52 +191,126 @@ public class StageCreatorWindow : EditorWindow
             if (action == null)
                 continue;
 
-            EditorGUILayout.BeginVertical("box");
-            EditorGUILayout.BeginHorizontal();
-            EditorGUILayout.LabelField($"#{i}", GUILayout.Width(28));
-            action.actionType = (RopePathActionType)EditorGUILayout.EnumPopup(action.actionType);
-            if (GUILayout.Button("▲", GUILayout.Width(24)) && i > 0)
+            using (new EditorGUILayout.VerticalScope("box"))
             {
-                (stageData.pathActions[i - 1], stageData.pathActions[i]) =
-                    (stageData.pathActions[i], stageData.pathActions[i - 1]);
-                MarkDirty();
-            }
-            if (GUILayout.Button("▼", GUILayout.Width(24)) && i < stageData.pathActions.Count - 1)
-            {
-                (stageData.pathActions[i + 1], stageData.pathActions[i]) =
-                    (stageData.pathActions[i], stageData.pathActions[i + 1]);
-                MarkDirty();
-            }
-            if (GUILayout.Button("X", GUILayout.Width(24)))
-            {
-                stageData.pathActions.RemoveAt(i);
-                MarkDirty();
-                EditorGUILayout.EndHorizontal();
-                EditorGUILayout.EndVertical();
-                break;
-            }
-            EditorGUILayout.EndHorizontal();
+                if (DrawActionHeader(action, i))
+                    break;
 
-            if (action.actionType == RopePathActionType.MoveToPoint)
-            {
-                action.targetPosition = EditorGUILayout.Vector2Field("Target", action.targetPosition);
+                DrawActionDetails(action);
             }
-            else if (action.actionType == RopePathActionType.Wait)
-            {
-                // [추가] Wait 타입일 때 대기 시간 입력 필드 노출
-                action.waitDuration = Mathf.Max(0.01f, EditorGUILayout.FloatField("Wait Duration (Sec)", action.waitDuration));
-            }
-            else
-            {
-                action.targetPegName = EditorGUILayout.TextField("Peg Name", action.targetPegName);
-                action.pegFallbackPosition = EditorGUILayout.Vector2Field("Peg Fallback Pos", action.pegFallbackPosition);
-                action.isClockwise = EditorGUILayout.Toggle("Clockwise", action.isClockwise);
-                action.wrapCount = Mathf.Max(0.01f, EditorGUILayout.FloatField("Wrap Count", action.wrapCount));
-            }
-
-            EditorGUILayout.EndVertical();
         }
         EditorGUILayout.EndScrollView();
+    }
+
+    bool DrawActionHeader(RopePathAction action, int index)
+    {
+        using (new EditorGUILayout.HorizontalScope())
+        {
+            EditorGUILayout.LabelField($"#{index + 1}", EditorStyles.miniBoldLabel, GUILayout.Width(30));
+            action.actionType = (RopePathActionType)EditorGUILayout.EnumPopup(action.actionType, GUILayout.MinWidth(110));
+
+            using (new EditorGUI.DisabledScope(index == 0))
+            {
+                if (GUILayout.Button(MoveUpContent, EditorStyles.miniButtonLeft, GUILayout.Width(CompactButtonWidth)))
+                {
+                    (stageData.pathActions[index - 1], stageData.pathActions[index]) =
+                        (stageData.pathActions[index], stageData.pathActions[index - 1]);
+                    MarkDirty();
+                }
+            }
+
+            using (new EditorGUI.DisabledScope(index == stageData.pathActions.Count - 1))
+            {
+                if (GUILayout.Button(MoveDownContent, EditorStyles.miniButtonMid, GUILayout.Width(CompactButtonWidth)))
+                {
+                    (stageData.pathActions[index + 1], stageData.pathActions[index]) =
+                        (stageData.pathActions[index], stageData.pathActions[index + 1]);
+                    MarkDirty();
+                }
+            }
+
+            if (GUILayout.Button(DeleteContent, EditorStyles.miniButtonRight, GUILayout.Width(CompactButtonWidth)))
+            {
+                stageData.pathActions.RemoveAt(index);
+                MarkDirty();
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    void DrawActionDetails(RopePathAction action)
+    {
+        if (action.actionType == RopePathActionType.MoveToPoint)
+        {
+            DrawVector2Row("목표", ref action.targetPosition);
+            return;
+        }
+
+        if (action.actionType == RopePathActionType.Wait)
+        {
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                EditorGUILayout.LabelField("대기", GUILayout.Width(FieldLabelWidth));
+                action.waitDuration = Mathf.Max(0.01f, EditorGUILayout.FloatField(action.waitDuration));
+                EditorGUILayout.LabelField("초", GUILayout.Width(18));
+            }
+            return;
+        }
+
+        using (new EditorGUILayout.HorizontalScope())
+        {
+            EditorGUILayout.LabelField("Peg", GUILayout.Width(FieldLabelWidth));
+            action.targetPegName = EditorGUILayout.TextField(action.targetPegName);
+        }
+
+        DrawVector2Row("위치", ref action.pegFallbackPosition);
+
+        using (new EditorGUILayout.HorizontalScope())
+        {
+            EditorGUILayout.LabelField("방향", GUILayout.Width(FieldLabelWidth));
+            DrawDirectionButtons(ref action.isClockwise);
+            EditorGUILayout.LabelField("회전 수", GUILayout.Width(48));
+            action.wrapCount = Mathf.Max(0.01f, EditorGUILayout.FloatField(action.wrapCount, GUILayout.MinWidth(44)));
+        }
+
+        using (new EditorGUILayout.HorizontalScope())
+        {
+            GUILayout.Space(FieldLabelWidth);
+            if (GUILayout.Button("1/4", EditorStyles.miniButtonLeft))
+                action.wrapCount = 0.25f;
+            if (GUILayout.Button("1/2", EditorStyles.miniButtonMid))
+                action.wrapCount = 0.5f;
+            if (GUILayout.Button("1", EditorStyles.miniButtonMid))
+                action.wrapCount = 1f;
+            if (GUILayout.Button("2", EditorStyles.miniButtonRight))
+                action.wrapCount = 2f;
+        }
+    }
+
+    static void DrawVector2Row(string label, ref Vector2 value)
+    {
+        using (new EditorGUILayout.HorizontalScope())
+        {
+            EditorGUILayout.LabelField(label, GUILayout.Width(FieldLabelWidth));
+            value = EditorGUILayout.Vector2Field(GUIContent.none, value);
+        }
+    }
+
+    static void DrawDirectionButtons(ref bool isClockwise)
+    {
+        if (GUILayout.Toggle(!isClockwise, new GUIContent("반시계", "반시계 방향"), EditorStyles.miniButtonLeft, GUILayout.Width(48)))
+            isClockwise = false;
+        if (GUILayout.Toggle(isClockwise, new GUIContent("시계", "시계 방향"), EditorStyles.miniButtonRight, GUILayout.Width(48)))
+            isClockwise = true;
+    }
+
+    void AddWrapPreset(Peg[] pegs, float wrapCount)
+    {
+        foreach (Peg peg in pegs)
+            stageData.pathActions.Add(RopePathAction.WrapPeg(peg, clockwiseDefault, wrapCount));
+        MarkDirty();
     }
 
     void AddWrapActionsFromSelection(RopePathActionType type)

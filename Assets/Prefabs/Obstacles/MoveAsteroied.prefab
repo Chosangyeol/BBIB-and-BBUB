@@ -15,7 +15,7 @@ GameObject:
   - component: {fileID: 8942483601710260678}
   - component: {fileID: 5872506268606389701}
   - component: {fileID: 5590327463321297232}
-  m_Layer: 0
+  m_Layer: 11
   m_Name: MoveAsteroied
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -31,7 +31,7 @@ Transform:
   m_GameObject: {fileID: 6489398117307745302}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -10.17, y: -7.33, z: 0}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 0.25, y: 0.25, z: 0.25}
   m_ConstrainProportionsScale: 1
   m_Children: []

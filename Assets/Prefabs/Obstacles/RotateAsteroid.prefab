@@ -15,7 +15,7 @@ GameObject:
   - component: {fileID: 8134675843297701763}
   - component: {fileID: 1971838945423536616}
   - component: {fileID: 689375067317275070}
-  m_Layer: 0
+  m_Layer: 11
   m_Name: RotateAsteroid
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -31,7 +31,7 @@ Transform:
   m_GameObject: {fileID: 7674299647085248575}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 11.81, y: -2.73, z: 0}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 0.25, y: 0.25, z: 0.25}
   m_ConstrainProportionsScale: 1
   m_Children: []

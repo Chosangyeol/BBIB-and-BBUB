@@ -13,7 +13,7 @@ GameObject:
   - component: {fileID: 3782077310749937040}
   - component: {fileID: 8150575690433706682}
   - component: {fileID: 8821504457071348621}
-  m_Layer: 0
+  m_Layer: 9
   m_Name: Player1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -136,6 +136,22 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 5264529036337943653}
     m_Modifications:
+    - target: {fileID: 1238684909964311940, guid: 5409fbf0db38fc1489d5da205949e9e9, type: 3}
+      propertyPath: m_Layer
+      value: 9
+      objectReference: {fileID: 0}
+    - target: {fileID: 1657104678992549703, guid: 5409fbf0db38fc1489d5da205949e9e9, type: 3}
+      propertyPath: m_Layer
+      value: 9
+      objectReference: {fileID: 0}
+    - target: {fileID: 2316037364286910000, guid: 5409fbf0db38fc1489d5da205949e9e9, type: 3}
+      propertyPath: m_Layer
+      value: 9
+      objectReference: {fileID: 0}
+    - target: {fileID: 4766826267162277539, guid: 5409fbf0db38fc1489d5da205949e9e9, type: 3}
+      propertyPath: m_Layer
+      value: 9
+      objectReference: {fileID: 0}
     - target: {fileID: 5101731821922973554, guid: 5409fbf0db38fc1489d5da205949e9e9, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
@@ -176,9 +192,57 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 5382992124124317699, guid: 5409fbf0db38fc1489d5da205949e9e9, type: 3}
+      propertyPath: m_Layer
+      value: 9
+      objectReference: {fileID: 0}
+    - target: {fileID: 6103356001521520429, guid: 5409fbf0db38fc1489d5da205949e9e9, type: 3}
+      propertyPath: m_Layer
+      value: 9
+      objectReference: {fileID: 0}
+    - target: {fileID: 6106037196717019082, guid: 5409fbf0db38fc1489d5da205949e9e9, type: 3}
+      propertyPath: m_Layer
+      value: 9
+      objectReference: {fileID: 0}
     - target: {fileID: 6198333915179855633, guid: 5409fbf0db38fc1489d5da205949e9e9, type: 3}
       propertyPath: m_Name
       value: Player_1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6198333915179855633, guid: 5409fbf0db38fc1489d5da205949e9e9, type: 3}
+      propertyPath: m_Layer
+      value: 9
+      objectReference: {fileID: 0}
+    - target: {fileID: 6953095334957631087, guid: 5409fbf0db38fc1489d5da205949e9e9, type: 3}
+      propertyPath: m_Layer
+      value: 9
+      objectReference: {fileID: 0}
+    - target: {fileID: 7516626560822555865, guid: 5409fbf0db38fc1489d5da205949e9e9, type: 3}
+      propertyPath: m_Layer
+      value: 9
+      objectReference: {fileID: 0}
+    - target: {fileID: 7842994767220419990, guid: 5409fbf0db38fc1489d5da205949e9e9, type: 3}
+      propertyPath: m_Layer
+      value: 9
+      objectReference: {fileID: 0}
+    - target: {fileID: 8511021067973878043, guid: 5409fbf0db38fc1489d5da205949e9e9, type: 3}
+      propertyPath: m_Layer
+      value: 9
+      objectReference: {fileID: 0}
+    - target: {fileID: 8540205389035616088, guid: 5409fbf0db38fc1489d5da205949e9e9, type: 3}
+      propertyPath: m_Layer
+      value: 9
+      objectReference: {fileID: 0}
+    - target: {fileID: 8578764192595189979, guid: 5409fbf0db38fc1489d5da205949e9e9, type: 3}
+      propertyPath: m_Layer
+      value: 9
+      objectReference: {fileID: 0}
+    - target: {fileID: 8706047849076852263, guid: 5409fbf0db38fc1489d5da205949e9e9, type: 3}
+      propertyPath: m_Layer
+      value: 9
+      objectReference: {fileID: 0}
+    - target: {fileID: 8944640805669238667, guid: 5409fbf0db38fc1489d5da205949e9e9, type: 3}
+      propertyPath: m_Layer
+      value: 9
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
