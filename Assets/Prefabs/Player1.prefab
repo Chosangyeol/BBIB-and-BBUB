@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 3782077310749937040}
   - component: {fileID: 8150575690433706682}
   - component: {fileID: 8821504457071348621}
+  - component: {fileID: 2159961384110598298}
   m_Layer: 9
   m_Name: Player1
   m_TagString: Untagged
@@ -128,6 +129,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 21f16bce9526ef7489f717406df7f01f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Effector
+--- !u!114 &2159961384110598298
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6347429964489075005}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 57698c45c3b0c7346829572976828a7c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PullableObject
+  pullMultiplier: 1
 --- !u!1001 &6694605252607340500
 PrefabInstance:
   m_ObjectHideFlags: 0
