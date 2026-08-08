@@ -12,31 +12,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a11b22c33d44e55f6677889900aa11bb, type: 3}
   m_Name: ed_level_3
   m_EditorClassIdentifier: Assembly-CSharp::StageData
-  playerA_StartPos: {x: 25, y: 15}
-  playerB_StartPos: {x: 20, y: 12}
+  playerA_StartPos: {x: 76, y: 12}
+  playerB_StartPos: {x: 72, y: 12}
   pathActions:
-  - actionType: 1
-    targetPosition: {x: 18.2, y: -6.6}
-    targetPegName: NormalAsteroid (2)
-    pegFallbackPosition: {x: 18.2, y: -6.6}
+  - actionType: 0
+    targetPosition: {x: 78, y: 0}
+    targetPegName: NormalAsteroid (1)
+    pegFallbackPosition: {x: 76, y: 0}
     isClockwise: 1
     wrapCount: 0.5
     waitDuration: 1
     wrapOrbitPadding: 0.45
-  - actionType: 1
-    targetPosition: {x: 7.484159, y: 6.23}
-    targetPegName: NormalAsteroid (1)
-    pegFallbackPosition: {x: -8, y: 6}
+  - actionType: 0
+    targetPosition: {x: 72, y: -12}
+    targetPegName: NormalAsteroid (2)
+    pegFallbackPosition: {x: 73, y: -16}
     isClockwise: 1
     wrapCount: 0.5
     waitDuration: 1
-    wrapOrbitPadding: 3
-  - actionType: 1
-    targetPosition: {x: -4.72, y: 6.66}
-    targetPegName: NormalAsteroid
-    pegFallbackPosition: {x: 8, y: 6}
-    isClockwise: 1
-    wrapCount: 0.5
-    waitDuration: 1
-    wrapOrbitPadding: 3
+    wrapOrbitPadding: 0.45
   setupMoveSpeed: 20

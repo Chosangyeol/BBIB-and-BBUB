@@ -115,8 +115,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ScoreTrashBase
   hasCollected: 0
+  interactionTarget: 1
   spriteRenderer: {fileID: 7003358253069947141}
-  sprites:
+  trashSprite: {fileID: 0}
+  legacySprites:
   - {fileID: 21300000, guid: 6577b4e0063104d4ba095b6ba57b0036, type: 3}
 --- !u!114 &809565505823492010
 MonoBehaviour:
