@@ -21,6 +21,7 @@ public class CanvasIngame : MonoBehaviour
     [SerializeField] GameObject panelLoading;
     [SerializeField] Transform imageRocketLoading;
     [SerializeField] AudioSource clickSFX;
+    [SerializeField] AudioClip timeWarningClip;
     [SerializeField] RopeSystem rope;
 
     [Header("Level Settings")]
@@ -32,6 +33,7 @@ public class CanvasIngame : MonoBehaviour
     bool gameStart = false;
     bool isDead = false;
     bool loading = true;
+    bool timeWarningPlayed;
     public bool metWinCondition = false;
 
     void Awake()
@@ -62,7 +64,16 @@ public class CanvasIngame : MonoBehaviour
             return;
         
         timer -= Time.deltaTime;
-        textTimer.text = $"{(int)timer}";
+        int remainingSeconds = Mathf.Max(0, (int)timer);
+        textTimer.text = $"{remainingSeconds}";
+        if (!timeWarningPlayed && remainingSeconds <= 4)
+        {
+            if (clickSFX == null)
+                clickSFX = GetComponent<AudioSource>();
+            if (clickSFX != null && timeWarningClip != null)
+                clickSFX.PlayOneShot(timeWarningClip);
+            timeWarningPlayed = true;
+        }
         if (timer <= 0f)
             Death("아이고 빨리 좀 하시지..");
 
