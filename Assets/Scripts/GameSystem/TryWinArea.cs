@@ -19,15 +19,11 @@ public class TryWinArea : MonoBehaviour
         {
             if (keyboard.spaceKey.wasPressedThisFrame)
             {
-                if (AreBothPlayersInside())
+                if (AreBothPlayersInside() && CanvasIngame.Instance.metWinCondition)
                 {
-                    canvasIngame.TryWin();
+                    canvasIngame.Win();
                     rocketLaunched = true;
                     HidePlayersAfterDelay();
-                }
-                else
-                {
-                    Debug.Log("Not both players are inside the win area.");
                 }
             }
         }

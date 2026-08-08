@@ -26,7 +26,7 @@ public class CanvasIngame : MonoBehaviour
 
     bool gameStart = false;
     bool isDead = false;
-    bool metWinCondition = false;
+    public bool metWinCondition = false;
 
     void Awake()
     {
@@ -102,14 +102,10 @@ public class CanvasIngame : MonoBehaviour
         textScore.text = $"Trash Left: {trashLeft}";
     }
     
-    async public void TryWin()
+    async public void Win()
     {
-        if (metWinCondition)
-        {
-            Debug.Log("You win!");
-            await Awaitable.WaitForSecondsAsync(2f);
-            SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex + 1);
-        }
+        await Awaitable.WaitForSecondsAsync(2f);
+        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex + 1);
     }
 
     public async void Death(string message = "You Died!")
