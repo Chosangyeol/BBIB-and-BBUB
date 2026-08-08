@@ -6,6 +6,9 @@ using UnityEngine.InputSystem;
 
 public class CanvasIngame : MonoBehaviour
 {
+    private static CanvasIngame instance;
+    public static CanvasIngame Instance => instance;
+
     [Header("References")]
     [SerializeField] Slider sliderTensionBar;
     [SerializeField] TMP_Text textTimer;
@@ -27,11 +30,17 @@ public class CanvasIngame : MonoBehaviour
 
     void Awake()
     {
+        instance = this;
+
         sliderTensionBar.value = startTension;
         textTimer.text = $"Timer: {(int)timer}";
-        textScore.text = $"Trash Left: {trashLeft}";
         textDeathMessage.gameObject.SetActive(false);
         panelWinConditionMet.gameObject.SetActive(false);
+    }
+
+    private void Start()
+    {
+        textScore.text = $"Trash Left: {TrashManager.Instance.RemainTrashCount()}";
     }
 
     void Update()
@@ -86,9 +95,8 @@ public class CanvasIngame : MonoBehaviour
         gameStart = true;
     }
 
-    public void CollectTrash()
+    public void CollectTrash(int trashLeft)
     {
-        trashLeft--;
         textScore.text = $"Trash Left: {trashLeft}";
     }
     

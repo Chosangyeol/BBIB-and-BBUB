@@ -8,7 +8,7 @@ using UnityEngine;
 /// </summary>
 public class PegManager : MonoBehaviour
 {
-    [Tooltip("씬에 직접 만든 기둥 Transform을 등록합니다. Peg의 Wrap Turns On Start로 시작 감김 횟수를 정합니다.")]
+    [Tooltip("씬 시작 시 PegManager의 바로 아래 자식으로 자동 갱신됩니다.")]
     [SerializeField] List<Transform> pegs = new List<Transform>();
     [Tooltip("Polygon/Circle 콜라이더가 없을 때 RopeSystem이 쓰는 폴백 반지름")]
     [SerializeField, Min(0.01f)] float pegRadius = 1.25f;
@@ -17,10 +17,22 @@ public class PegManager : MonoBehaviour
     public IReadOnlyList<Transform> Pegs => pegs;
     public float PegRadius => pegRadius;
 
-    void Awake()
+    void Start()
     {
-        // OnValidate에서는 AddComponent 불가 → 런타임에만 보장
+        CollectPegsFromChildren();
+    }
+
+    /// <summary>
+    /// 스테이지 시작 시 바로 아래 자식을 모두 Pegs에 등록한다.
+    /// </summary>
+    void CollectPegsFromChildren()
+    {
+        pegs.Clear();
+        for (int i = 0; i < transform.childCount; i++)
+            pegs.Add(transform.GetChild(i));
+
         EnsureAllPegComponents();
+        PegsChanged?.Invoke();
     }
 
     public bool RegisterPeg(Transform peg)
