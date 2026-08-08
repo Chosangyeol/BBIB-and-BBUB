@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a11b22c33d44e55f6677889900aa11bb, type: 3}
+  m_Name: ed_level_2
+  m_EditorClassIdentifier: Assembly-CSharp::StageData
+  playerA_StartPos: {x: -5, y: 12}
+  playerB_StartPos: {x: 5, y: 12}
+  pathActions:
+  - actionType: 1
+    targetPosition: {x: -4.72, y: 6.66}
+    targetPegName: NormalAsteroid
+    pegFallbackPosition: {x: 8, y: 6}
+    isClockwise: 0
+    wrapCount: 1
+    waitDuration: 1
+    wrapOrbitPadding: 3
+  - actionType: 1
+    targetPosition: {x: 7.484159, y: 6.23}
+    targetPegName: NormalAsteroid (1)
+    pegFallbackPosition: {x: -8, y: 6}
+    isClockwise: 0
+    wrapCount: 1
+    waitDuration: 1
+    wrapOrbitPadding: 3
+  - actionType: 1
+    targetPosition: {x: 18.2, y: -6.6}
+    targetPegName: NormalAsteroid
+    pegFallbackPosition: {x: 18.2, y: -6.6}
+    isClockwise: 1
+    wrapCount: 1
+    waitDuration: 1
+    wrapOrbitPadding: 0.45
+  setupMoveSpeed: 80
