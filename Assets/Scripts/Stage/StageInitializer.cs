@@ -113,8 +113,8 @@ public class StageInitializer : MonoBehaviour
         if (loadingUI != null)
             loadingUI.Hide();
 
-        if (canvasIngame != null)
-            canvasIngame.GameReady();
+        
+        CanvasIngame.Instance.GameReady();
 
         playerA.SetInputEnabled(true);
         playerB.SetInputEnabled(true);
