@@ -1,7 +1,8 @@
-using UnityEngine;
+using Mono.Cecil;
 using System.Collections.Generic;
-using UnityEngine.Serialization;
 using System.Collections.ObjectModel;
+using UnityEngine;
+using UnityEngine.Serialization;
 
 public enum RopeLimitResponse
 {
@@ -88,6 +89,9 @@ public class RopeSystem : MonoBehaviour
     [Header("Sub-step Acceleration")]
     [SerializeField] int currentSubSteps = 1; // 기본 서브스텝 (평소에는 1)
 
+    [Header("Whip / Snap Pull Effect")]
+    [SerializeField] float whipImpulseMultiplier = 15f;
+
     [Header("LineRenderer")]
     [SerializeField] LineRenderer line;
     [SerializeField] LineRenderer line2;
@@ -159,6 +163,35 @@ public class RopeSystem : MonoBehaviour
         legacyPeg = pegs.Count > 0 ? pegs[0] : null;
         initialExtraTurns = extraTurns;
         BuildRope();
+    }
+
+    /// <summary>
+    /// 채찍처럼 당겨둔 힘을 반대쪽 끝단 오브젝트에 순간적으로 폭발시키며 끌어오는 함수
+    /// </summary>
+    public void TriggerWhipSnapPull(Rigidbody2D targetRb)
+    {
+        if (pos == null || pos.Length < 2 || targetRb == null)
+            return;
+
+        // 밧줄의 마지막 세그먼트 위치와 그 직전 세그먼트의 위치를 이용해 당겨지는 방향 벡터 계산
+        int lastIdx = pos.Length - 1;
+        Vector2 tipPos = pos[lastIdx];
+        Vector2 innerPos = pos[lastIdx - 1];
+
+        // 안쪽으로 향하는 당김 방향
+        Vector2 pullDirection = (innerPos - tipPos).normalized;
+        if (pullDirection.sqrMagnitude < 1e-6f)
+            pullDirection = (pos[0] - tipPos).normalized;
+
+        // 베를렛 파티클들의 누적된 운동량(속도) 계산
+        Vector2 particleVelocity = (pos[lastIdx] - prev[lastIdx]);
+
+        // 채찍 끝이 튀는 듯한 강력한 순간 충격량(Impulse) 계산
+        // 입자의 속도와 밧줄이 당기는 방향을 조합하여 순간적인 힘을 만듭니다.
+        Vector2 snapForce = (pullDirection * 10f + particleVelocity * 5f) * whipImpulseMultiplier;
+
+        // 대상 리지드바디에 순간적인 물리 충격(Impulse) 가하기
+        targetRb.AddForce(snapForce, ForceMode2D.Impulse);
     }
 
     public void SetPegs(IEnumerable<Transform> pegTransforms)
@@ -293,6 +326,7 @@ public class RopeSystem : MonoBehaviour
         if (!initialized && player1 != null && player2 != null && pegs.Count > 0)
             BuildRope();
     }
+    
 
     void FixedUpdate()
     {
@@ -306,13 +340,11 @@ public class RopeSystem : MonoBehaviour
 
         if (!broken)
         {
-            if (stageSetupMode)
-                ExpandRestLengthIfNeeded();
-            else
+            if (!stageSetupMode)
             {
                 ApplyTension();
                 CheckClear();
-            }
+            }    
         }
     }
 
@@ -542,7 +574,7 @@ public class RopeSystem : MonoBehaviour
 
     void Simulate(float dt)
     {
-        int steps = Mathf.Max(1, currentSubSteps);
+        int steps = Mathf.Max(1, currentSubSteps); 
         float subDt = dt / steps;
 
         for (int s = 0; s < steps; s++)
@@ -565,6 +597,11 @@ public class RopeSystem : MonoBehaviour
 
                 CollideWithPegs(pos);
                 PinEnds();
+
+                if (stageSetupMode)
+                {
+                    ExpandRestLengthIfNeeded();
+                }
             }
             else
             {
