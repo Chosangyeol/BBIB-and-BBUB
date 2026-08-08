@@ -1,4 +1,3 @@
-using NUnit.Framework;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -16,11 +15,11 @@ public class TrashManager : MonoBehaviour
     {
         instance = this;
         TrashParent = this.gameObject.transform;
+        PushTrashToContainer();
     }
 
     private void Start()
     {
-        PushTrashToContainer();
     }
 
     /// <summary>
@@ -52,7 +51,13 @@ public class TrashManager : MonoBehaviour
 
     public void CollectTrash(ScoreTrashBase trash)
     {
+        if (trash == null || CollectedTrash.Contains(trash))
+            return;
+
         CollectedTrash.Add(trash);
+
+        if (CanvasIngame.Instance != null)
+            CanvasIngame.Instance.CollectTrash(RemainTrashCount());
     }
 
     /// <summary>
