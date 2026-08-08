@@ -322,8 +322,8 @@ ScriptedImporter:
     spritePosition: {x: 715, y: 659}
   - name: Main_Right Door
     originalName: 
-    pivot: {x: 0.5, y: 0.5}
-    alignment: 0
+    pivot: {x: 0, y: 0}
+    alignment: 6
     border: {x: 0, y: 0, z: 0, w: 0}
     customData: 
     rect:
@@ -344,8 +344,8 @@ ScriptedImporter:
     spritePosition: {x: 615, y: 364}
   - name: Main_Left Door
     originalName: 
-    pivot: {x: 0.5, y: 0.5}
-    alignment: 0
+    pivot: {x: 1, y: 0}
+    alignment: 8
     border: {x: 0, y: 0, z: 0, w: 0}
     customData: 
     rect:

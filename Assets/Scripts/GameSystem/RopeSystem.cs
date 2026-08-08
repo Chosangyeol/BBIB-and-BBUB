@@ -141,24 +141,16 @@ public class RopeSystem : MonoBehaviour
     public float MaximumLength => maximumLength > 0f ? maximumLength : totalRestLength;
     public float CurrentPathLength => MeasurePathLength();
 
-    // [수정] 직선거리 보정을 적용한 Tension 프로퍼티
+// 접힌/겹친 밧줄을 무시하고, 실제로 당겨야 하는 최소 길이(직선 + Peg 감김 호) 기준 장력을 계산한다.
     public float Tension
     {
         get
         {
             if (broken || pos == null || pos.Length < 2) return 0f;
 
-            float pathLength = CurrentPathLength;
-            float directDistance = Vector2.Distance(pos[0], pos[pos.Length - 1]);
+            float span = MeasureTautSpanLength();
 
-            // 일직선에 가까우면 파티클 떨림 오차 감쇄를 위해 directDistance 기준 적용
-            float effectiveLength = pathLength;
-            if (pathLength > 0.001f && (directDistance / pathLength) >= tautRatio)
-            {
-                effectiveLength = directDistance;
-            }
-
-            return Mathf.Max(0f, effectiveLength - MaximumLength - tensionDeadzone);
+            return Mathf.Max(0f, span - MaximumLength - tensionDeadzone);
         }
     }
 
@@ -1188,14 +1180,10 @@ public class RopeSystem : MonoBehaviour
         if (!initialized || broken)
             return;
 
-        float path = MeasurePathLength();
-        float directDistance = Vector2.Distance(pos[0], pos[pos.Length - 1]);
-
-        // 직선에 가까울 경우 directDistance를, 아닐 경우 경로 측정 길이를 반영
-        float effectivePath = (path > 0.001f && (directDistance / path) >= tautRatio) ? directDistance : path;
+        float span = MeasureTautSpanLength();
 
         float slack = MaximumLength;
-        float over = effectivePath - slack;
+        float over = span - slack;
         if (over <= 1e-3f)
             return;
 
@@ -1298,6 +1286,68 @@ public class RopeSystem : MonoBehaviour
         for (int i = 0; i < pos.Length - 1; i++)
             length += Vector2.Distance(pos[i], pos[i + 1]);
         return length;
+    }
+
+    // 접힌(주름진) 구간은 직선으로 압축하고, Peg에 실제로 감긴 구간만 남겨
+    // "끈을 끝까지 당겼을 때" 필요한 최소(taut) 길이를 계산한다.
+    float MeasureTautSpanLength()
+    {
+        if (pos == null || pos.Length < 2)
+            return 0f;
+
+        var kept = new List<Vector2>(pos.Length);
+        kept.Add(pos[0]);
+
+        int scanned = 1;
+        while (scanned < pos.Length)
+        {
+            Vector2 basePt = kept[kept.Count - 1];
+            int best = scanned;
+
+            for (int j = scanned; j < pos.Length; j++)
+            {
+                if (SegmentHitsAnyPeg(basePt, pos[j]))
+                    break;
+                best = j;
+            }
+
+            if (best > scanned)
+            {
+                kept.Add(pos[best]);
+                scanned = best + 1;
+            }
+            else
+            {
+                kept.Add(pos[scanned]);
+                scanned++;
+            }
+        }
+
+        float length = 0f;
+        for (int i = 0; i < kept.Count - 1; i++)
+            length += Vector2.Distance(kept[i], kept[i + 1]);
+        return length;
+    }
+
+    bool SegmentHitsAnyPeg(Vector2 a, Vector2 b)
+    {
+        for (int i = 0; i < pegs.Count; i++)
+        {
+            if (pegs[i] == null)
+                continue;
+
+            Collider2D col = GetPegCollider(pegs[i]);
+            if (col != null)
+            {
+                if (SegmentHitsCollider(a, b, col))
+                    return true;
+            }
+            else if (SegmentIntersectsCircle(a, b, pegs[i].position, pegRadius + clearContactPadding))
+            {
+                return true;
+            }
+        }
+        return false;
     }
 
     float MeasurePathLengthWithEndpoint(PlayerController mover, Vector2 endpoint)
