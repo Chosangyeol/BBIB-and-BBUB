@@ -70,7 +70,7 @@ public class ComicCutsceneController : MonoBehaviour
             return;
 
         bool pressedSpace = Keyboard.current != null &&
-                            Keyboard.current.spaceKey.wasPressedThisFrame;
+                            Keyboard.current.anyKey.wasPressedThisFrame;
         bool clicked = Mouse.current != null &&
                        Mouse.current.leftButton.wasPressedThisFrame;
 
