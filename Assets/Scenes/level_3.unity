@@ -4649,7 +4649,7 @@ PrefabInstance:
       objectReference: {fileID: 264711673}
     - target: {fileID: 1378875935759953261, guid: 4c3044f15196e1946bb5eeee846900aa, type: 3}
       propertyPath: timer
-      value: 60
+      value: 200
       objectReference: {fileID: 0}
     - target: {fileID: 1378875935759953261, guid: 4c3044f15196e1946bb5eeee846900aa, type: 3}
       propertyPath: panelWinConditionMet

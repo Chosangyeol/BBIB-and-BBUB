@@ -67,7 +67,7 @@ public class PlayerController : MonoBehaviour
         rb.gravityScale = 0f;
         rb.freezeRotation = true;
         rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
-        rb.linearDamping = 0.5f;
+        rb.linearDamping = 1.8f;
 
         if (ropeSystem == null)
             ropeSystem = FindObjectOfType<RopeSystem>();

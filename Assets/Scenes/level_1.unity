@@ -706,7 +706,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -933.7, y: -532.2}
+  m_AnchoredPosition: {x: -958.4, y: -536.5}
   m_SizeDelta: {x: 20, y: 5}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &509694526
@@ -1553,7 +1553,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -964.3, y: -536}
+  m_AnchoredPosition: {x: -960.5, y: -551.2}
   m_SizeDelta: {x: 20, y: 5}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1180832126
@@ -1981,7 +1981,7 @@ PrefabInstance:
       objectReference: {fileID: 76516620}
     - target: {fileID: 1378875935759953261, guid: 4c3044f15196e1946bb5eeee846900aa, type: 3}
       propertyPath: timer
-      value: 30
+      value: 90
       objectReference: {fileID: 0}
     - target: {fileID: 1654116360747699270, guid: 4c3044f15196e1946bb5eeee846900aa, type: 3}
       propertyPath: OutputAudioMixerGroup
