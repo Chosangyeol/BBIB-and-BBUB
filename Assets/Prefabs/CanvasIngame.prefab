@@ -582,7 +582,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &2276919729083026007
 RectTransform:
   m_ObjectHideFlags: 0
@@ -783,6 +783,9 @@ MonoBehaviour:
   rope: {fileID: 0}
   timer: 30
   trashLeft: 0
+  finalStageId: 5
+  endingCutsceneSceneName: EndingCutscene
+  endingDestinationSceneName: Main
   metWinCondition: 0
 --- !u!82 &1654116360747699270
 AudioSource:
