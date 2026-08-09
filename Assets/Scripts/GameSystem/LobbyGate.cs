@@ -29,6 +29,7 @@ public class LobbyGate : MonoBehaviour
     [SerializeField] SpriteRenderer enterFloorSpriteRenderer;
     [Tooltip("0: Locked, 1: Unlocked 순서로 Sprite를 지정합니다.")]
     [SerializeField] Sprite[] enterFloorSprites = new Sprite[2];
+    [SerializeField] GameObject unlockedArrowObject;
 
     [Header("Hold")]
     [SerializeField, Min(0f)] float holdDuration = 5f;
@@ -560,6 +561,9 @@ public class LobbyGate : MonoBehaviour
     {
         if (gateSpriteRenderer != null)
             gateSpriteRenderer.color = isUnlocked ? unlockedColor : lockedColor;
+
+        if (unlockedArrowObject != null)
+            unlockedArrowObject.SetActive(isUnlocked);
 
         ApplyEnterFloorSprite();
     }
