@@ -120,6 +120,8 @@ MonoBehaviour:
   animator: {fileID: 1971451247114492482}
   playerSprite: {fileID: 1883905482722744486}
   bumpSFX: {fileID: 3073868783737505833}
+  ropeSystem: {fileID: 0}
+  targetObjectToPull: {fileID: 0}
 --- !u!114 &8821504457071348621
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -154,7 +156,7 @@ AudioSource:
   m_GameObject: {fileID: 6347429964489075005}
   m_Enabled: 1
   serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: 0}
+  OutputAudioMixerGroup: {fileID: 6484864992912758533, guid: f345e66eedd30934b9893011c9f04efd, type: 2}
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 8300000, guid: 71313752223f3fa419933d5aaa16bc7a, type: 3}
   m_PlayOnAwake: 0
