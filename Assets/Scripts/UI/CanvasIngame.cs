@@ -26,6 +26,7 @@ public class CanvasIngame : MonoBehaviour
     [SerializeField] RopeSystem rope;
 
     [Header("Level Settings")]
+    [SerializeField, Min(1)] int stageIndex = 1;
     [SerializeField] float timer = 100;
     [SerializeField] int trashLeft = 0;
     [SerializeField, Min(1)] int finalStageId = 5;
@@ -183,7 +184,7 @@ public class CanvasIngame : MonoBehaviour
     {
         gameStart = false;
         panelWinConditionMet.gameObject.SetActive(false);
-        int clearedStageId = SceneManager.GetActiveScene().buildIndex - 1;
+        int clearedStageId = stageIndex;
         UserDataManager.Instance?.ClearStage(clearedStageId);
         await Awaitable.WaitForSecondsAsync(2f);
 
