@@ -19,6 +19,7 @@ public class AudioSettings : MonoBehaviour
 
         musicSlider.onValueChanged.AddListener(SetMusicVolume);
         sfxSlider.onValueChanged.AddListener(SetSFXVolume);
+
     }
 
     public void SetMusicVolume(float value)
