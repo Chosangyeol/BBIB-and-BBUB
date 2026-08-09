@@ -936,7 +936,7 @@ MonoBehaviour:
   m_FallbackScreenDPI: 96
   m_DefaultSpriteDPI: 96
   m_DynamicPixelsPerUnit: 1
-  m_PresetInfoIsWorld: 0
+  m_PresetInfoIsWorld: 1
 --- !u!223 &615426013
 Canvas:
   m_ObjectHideFlags: 0
@@ -1963,6 +1963,10 @@ PrefabInstance:
       propertyPath: timer
       value: 30
       objectReference: {fileID: 0}
+    - target: {fileID: 1654116360747699270, guid: 4c3044f15196e1946bb5eeee846900aa, type: 3}
+      propertyPath: OutputAudioMixerGroup
+      value: 
+      objectReference: {fileID: 6484864992912758533, guid: f345e66eedd30934b9893011c9f04efd, type: 2}
     - target: {fileID: 1821491627714195862, guid: 4c3044f15196e1946bb5eeee846900aa, type: 3}
       propertyPath: m_Name
       value: CanvasIngame
@@ -2633,6 +2637,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 3073868783737505833, guid: e82600d694de6f4418ad6d539eab3260, type: 3}
+      propertyPath: OutputAudioMixerGroup
+      value: 
+      objectReference: {fileID: 6484864992912758533, guid: f345e66eedd30934b9893011c9f04efd, type: 2}
     - target: {fileID: 5264529036337943653, guid: e82600d694de6f4418ad6d539eab3260, type: 3}
       propertyPath: m_LocalPosition.x
       value: -41.23
