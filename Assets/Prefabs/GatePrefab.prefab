@@ -279,15 +279,15 @@ MonoBehaviour:
   - {fileID: 6967724462386569174, guid: 1a0db21db59a5704db90c2e03de9af04, type: 3}
   - {fileID: -8818044863422430403, guid: 1a0db21db59a5704db90c2e03de9af04, type: 3}
   unlockedArrowObject: {fileID: 4096899366525438417}
-  holdDuration: 2
+  holdDuration: 0.5
   openTriggerName: Open
   openAnimationDelay: 1
   leftDoorObject: {fileID: 8014363617088195528}
   rightDoorObject: {fileID: 9212053370726705929}
   doorScaleOpenDuration: 1
-  suctionDuration: 1.5
-  followerSuctionDuration: 2
-  followerPullTimeout: 2
+  suctionDuration: 1
+  followerSuctionDuration: 1
+  followerPullTimeout: 1
   gateRopeLength: 0.75
   maximumRopeOverreach: 0.5
   scriptedPullTensionThreshold: 0.4
