@@ -48,8 +48,6 @@ MonoBehaviour:
   allowedPlayer: 0
   barrierColliders:
   - {fileID: 1804243518871672932}
-  killDisallowedPlayer: 1
-  deathMessage: "\uBB54\uAC00 \uC774\uC0C1\uD558\uC9C0 \uC54A\uC544\uC694?"
 --- !u!1001 &8618496412430979532
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -116,7 +114,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -6092579361610169219, guid: 9e2b7185c24c27440ad3505e4c07c277, type: 3}
       propertyPath: m_Color.a
-      value: 0.39215687
+      value: 0.78431374
       objectReference: {fileID: 0}
     - target: {fileID: -6092579361610169219, guid: 9e2b7185c24c27440ad3505e4c07c277, type: 3}
       propertyPath: m_Color.b
