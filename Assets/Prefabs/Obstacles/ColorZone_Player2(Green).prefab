@@ -48,8 +48,6 @@ MonoBehaviour:
   allowedPlayer: 1
   barrierColliders:
   - {fileID: 6012741338863791018}
-  killDisallowedPlayer: 1
-  deathMessage: "\uBB54\uAC00 \uC774\uC0C1\uD558\uC9C0 \uC54A\uC544\uC694?"
 --- !u!1 &3232947514936331034
 GameObject:
   m_ObjectHideFlags: 0
