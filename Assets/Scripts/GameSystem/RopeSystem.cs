@@ -610,11 +610,6 @@ public class RopeSystem : MonoBehaviour
         }
     }
 
-    public void SetSubStepMultiplier(int subSteps)
-    {
-        currentSubSteps = Mathf.Max(1, subSteps);
-    }
-
     void PinEnds()
     {
         if (player1 != null)

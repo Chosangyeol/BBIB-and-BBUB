@@ -1,8 +1,7 @@
 using UnityEngine;
 
 /// <summary>
-/// 에디터에서 캡처해 둔 밧줄 레이아웃을 복원하고,
-/// 로딩 UI / 입력 잠금을 제어한다.
+/// 에디터에서 캡처해 둔 밧줄 레이아웃을 복원하고, 입력 잠금을 제어한다.
 /// </summary>
 [DefaultExecutionOrder(50)]
 public class StageInitializer : MonoBehaviour
@@ -14,7 +13,6 @@ public class StageInitializer : MonoBehaviour
     [SerializeField] PlayerManager playerManager;
     [SerializeField] RopeSystem rope;
     [SerializeField] PegManager pegManager;
-    [SerializeField] LoadingUI loadingUI;
 
     [Header("Options")]
     [SerializeField] bool autoStartOnPlay = true;
@@ -69,8 +67,6 @@ public class StageInitializer : MonoBehaviour
 
         playerA.SetInputEnabled(false);
         playerB.SetInputEnabled(false);
-        if (loadingUI != null)
-            loadingUI.Show("Setting rope...");
 
         if (clearPegWrapOnStartFlags)
             ClearPegInitialWrapFlags();
@@ -103,9 +99,6 @@ public class StageInitializer : MonoBehaviour
         }
 
         rope.EndStageSetup();
-
-        if (loadingUI != null)
-            loadingUI.Hide();
 
         CanvasIngame.Instance.GameReady();
 
