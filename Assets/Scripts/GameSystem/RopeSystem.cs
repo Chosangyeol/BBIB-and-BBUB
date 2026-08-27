@@ -3,11 +3,6 @@ using System.Collections.ObjectModel;
 using UnityEngine;
 using UnityEngine.Serialization;
 
-public enum RopeLimitResponse
-{
-    RestrictMovingPlayer,
-    NotifyOnly
-}
 
 public readonly struct RopeLimitContext
 {
@@ -62,7 +57,6 @@ public class RopeSystem : MonoBehaviour
 
     [Header("Length Limit")]
     [SerializeField, Min(0f)] float maximumLength = 12f;
-    [SerializeField] RopeLimitResponse limitResponse = RopeLimitResponse.RestrictMovingPlayer;
     [SerializeField] float tensionStrength = 120f;
     [SerializeField] float tensionDamping = 8f;
 
@@ -78,7 +72,6 @@ public class RopeSystem : MonoBehaviour
     [Header("Clear")]
     [SerializeField] float clearWindingRadians = 0.45f;
     [SerializeField] float clearContactPadding = 0.08f;
-    [SerializeField] float straightDeviation = 0.4f;
     [SerializeField] float tautRatio = 0.85f;
 
     [Header("Scene Preview")]
@@ -118,7 +111,6 @@ public class RopeSystem : MonoBehaviour
 
     float restLength;
     float totalRestLength;
-    bool cleared;
     bool initialized;
     bool broken;
     bool stageSetupMode;
@@ -137,7 +129,6 @@ public class RopeSystem : MonoBehaviour
     public event System.Action<RopeLimitContext> LengthLimitReached;
     public event System.Action RopeBroken;
 
-    public bool IsCleared => cleared;
     public bool IsBroken => broken;
     public bool IsStageSetupMode => stageSetupMode;
     public bool IsWrapped => Mathf.Abs(WrapAngle) > clearWindingRadians || HasPegContact();
@@ -240,7 +231,6 @@ public class RopeSystem : MonoBehaviour
     public void BeginStageSetup()
     {
         stageSetupMode = true;
-        cleared = false;
         broken = false;
         tensionWarningActive = false;
         if (line != null)
@@ -357,9 +347,6 @@ public class RopeSystem : MonoBehaviour
         if (!Application.isPlaying || !initialized)
             return;
 
-        if (cleared && !stageSetupMode && !broken)
-            return;
-
         Simulate(Time.fixedDeltaTime);
 
         if (!broken)
@@ -367,7 +354,6 @@ public class RopeSystem : MonoBehaviour
             if (!stageSetupMode)
             {
                 ApplyTension();
-                //CheckClear();
             }
         }
     }
@@ -455,7 +441,6 @@ public class RopeSystem : MonoBehaviour
 
         initialized = false;
         broken = false;
-        cleared = false;
         BuildRope();
         DrawRope();
         CachePreviewSignature();
@@ -583,7 +568,6 @@ public class RopeSystem : MonoBehaviour
         for (int i = 0; i < n; i++)
             prev[i] = pos[i];
 
-        cleared = false;
         initialized = true;
     }
 
@@ -993,47 +977,6 @@ public class RopeSystem : MonoBehaviour
         }
     }
 
-    void CheckClear()
-    {
-        if (cleared || broken)
-            return;
-
-        Vector2 p1 = pos[0];
-        Vector2 p2 = pos[pos.Length - 1];
-
-        float chord = Vector2.Distance(p1, p2);
-        if (chord < totalRestLength * tautRatio)
-            return;
-
-        for (int i = 0; i < pegs.Count; i++)
-        {
-            if (pegs[i] == null)
-                continue;
-
-            Collider2D col = GetPegCollider(pegs[i]);
-            if (col != null)
-            {
-                if (SegmentHitsCollider(p1, p2, col))
-                    return;
-            }
-            else if (SegmentIntersectsCircle(p1, p2, pegs[i].position, pegRadius + clearContactPadding))
-            {
-                return;
-            }
-
-            if (Mathf.Abs(MeasureWinding(pegs[i].position)) > clearWindingRadians)
-                return;
-        }
-
-        if (HasPegContact())
-            return;
-
-        if (MaxDeviationFromStraight() > straightDeviation)
-            return;
-
-        cleared = true;
-    }
-
     bool HasPegContact()
     {
         float pad = particleRadius + clearContactPadding;
@@ -1103,26 +1046,6 @@ public class RopeSystem : MonoBehaviour
             prevDir = dir;
         }
         return winding;
-    }
-
-    float MaxDeviationFromStraight()
-    {
-        Vector2 a = pos[0];
-        Vector2 b = pos[pos.Length - 1];
-        Vector2 ab = b - a;
-        float abLenSq = ab.sqrMagnitude;
-        if (abLenSq < 1e-6f)
-            return 0f;
-
-        float maxDev = 0f;
-        for (int i = 1; i < pos.Length - 1; i++)
-        {
-            float t = Mathf.Clamp01(Vector2.Dot(pos[i] - a, ab) / abLenSq);
-            float dev = Vector2.Distance(pos[i], a + ab * t);
-            if (dev > maxDev)
-                maxDev = dev;
-        }
-        return maxDev;
     }
 
     void DrawRope()
@@ -1480,29 +1403,6 @@ public class RopeSystem : MonoBehaviour
         if (col.OverlapPoint(a) || col.OverlapPoint(b))
             return true;
         return TryLinecastCollider(a, b, col, out _);
-    }
-
-    static void GetTangentAngles(Vector2 p, Vector2 c, float r, out float plus, out float minus)
-    {
-        Vector2 d = p - c;
-        float dist = d.magnitude;
-        if (dist <= r + 0.0001f)
-        {
-            float a = Mathf.Atan2(d.y, d.x);
-            plus = a;
-            minus = a;
-            return;
-        }
-
-        float baseAngle = Mathf.Atan2(d.y, d.x);
-        float alpha = Mathf.Acos(Mathf.Clamp(r / dist, -1f, 1f));
-        plus = baseAngle + alpha;
-        minus = baseAngle - alpha;
-    }
-
-    static Vector2 PointOnCircle(Vector2 c, float r, float angle)
-    {
-        return c + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * r;
     }
 
     static bool SegmentIntersectsCircle(Vector2 a, Vector2 b, Vector2 c, float r)
