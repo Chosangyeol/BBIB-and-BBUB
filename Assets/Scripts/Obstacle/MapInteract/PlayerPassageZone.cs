@@ -51,6 +51,8 @@ public class PlayerPassageZone : MonoBehaviour
 
         foreach (PlayerController player in players)
             ApplyPlayerCollision(player);
+
+        IgnoreTrashCollisions();
     }
 
     public void ApplyPlayerCollision(PlayerController player)
@@ -92,6 +94,38 @@ public class PlayerPassageZone : MonoBehaviour
         }
 
         ignoredCollisionPairs.Clear();
+    }
+
+    void IgnoreTrashCollisions()
+    {
+        if (barrierColliders == null || barrierColliders.Length == 0)
+            return;
+
+        ScoreTrashBase[] trashList = FindObjectsByType<ScoreTrashBase>(
+            FindObjectsInactive.Include,
+            FindObjectsSortMode.None);
+
+        foreach (ScoreTrashBase trash in trashList)
+        {
+            if (trash == null)
+                continue;
+
+            Collider2D[] trashColliders = trash.GetComponentsInChildren<Collider2D>(true);
+            foreach (Collider2D barrier in barrierColliders)
+            {
+                if (barrier == null || barrier.isTrigger)
+                    continue;
+
+                foreach (Collider2D trashCollider in trashColliders)
+                {
+                    if (trashCollider == null || trashCollider.isTrigger)
+                        continue;
+
+                    Physics2D.IgnoreCollision(barrier, trashCollider, true);
+                    ignoredCollisionPairs.Add(new CollisionPair(barrier, trashCollider));
+                }
+            }
+        }
     }
 
     void OnDisable()
