@@ -31,16 +31,15 @@ public class TrashManager : MonoBehaviour
     {
         if (TrashParent == null)
         {
-            Debug.LogWarning($"{TrashParent.name}가 없습니다.");
+            Debug.LogWarning("TrashParent가 없습니다.");
             return;
         }
 
-        foreach (Transform trash in TrashParent.transform)
+        TrashContainer.Clear();
+        ScoreTrashBase[] trashList = TrashParent.GetComponentsInChildren<ScoreTrashBase>(true);
+        foreach (ScoreTrashBase scoreTrash in trashList)
         {
-            if (trash.TryGetComponent(out ScoreTrashBase scoreTrash))
-            {
-                TrashContainer.Add(scoreTrash);
-            }
+            TrashContainer.Add(scoreTrash);
         }
 
         if (TrashContainer.Count <= 0)
@@ -57,7 +56,8 @@ public class TrashManager : MonoBehaviour
             return;
 
         CollectedTrash.Add(trash);
-        collectSFX.Play();
+        if (collectSFX != null)
+            collectSFX.Play();
 
         if (CanvasIngame.Instance != null)
             CanvasIngame.Instance.CollectTrash(RemainTrashCount());

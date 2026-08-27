@@ -23,6 +23,8 @@ public class StageInitializer : MonoBehaviour
     [Tooltip("true면 pathActions를 Player B(Player2)가 수행 (권장). false면 Player A.")]
     [SerializeField] bool ropeCarrierIsPlayerB = true;
     [SerializeField] bool autoStartOnPlay = true;
+    [Tooltip("이전 방식의 로프 감기 시작 연출을 실행할지 여부")]
+    [SerializeField] bool playRopeSetupPath = false;
     [SerializeField] bool clearPegWrapOnStartFlags = true;
 
     public bool IsSetupComplete { get; private set; }
@@ -70,7 +72,7 @@ public class StageInitializer : MonoBehaviour
 
         playerA.SetInputEnabled(false);
         playerB.SetInputEnabled(false);
-        if (loadingUI != null)
+        if (loadingUI != null && playRopeSetupPath)
             loadingUI.Show("Setting rope...");
 
         if (clearPegWrapOnStartFlags)
@@ -91,20 +93,23 @@ public class StageInitializer : MonoBehaviour
 
         yield return null;
 
-        float speed = Mathf.Max(0.5f, stageData.setupMoveSpeed);
-        IReadOnlyList<RopePathAction> actions = stageData.pathActions;
-        if (actions != null)
+        if (playRopeSetupPath)
         {
-            for (int i = 0; i < actions.Count; i++)
+            float speed = Mathf.Max(0.5f, stageData.setupMoveSpeed);
+            IReadOnlyList<RopePathAction> actions = stageData.pathActions;
+            if (actions != null)
             {
-                RopePathAction action = actions[i];
-                if (action == null)
-                    continue;
+                for (int i = 0; i < actions.Count; i++)
+                {
+                    RopePathAction action = actions[i];
+                    if (action == null)
+                        continue;
 
-                if (loadingUI != null)
-                    loadingUI.Show($"Setting rope... ({i + 1}/{actions.Count})");
+                    if (loadingUI != null)
+                        loadingUI.Show($"Setting rope... ({i + 1}/{actions.Count})");
 
-                yield return ExecuteAction(action, carrier, anchor, speed);
+                    yield return ExecuteAction(action, carrier, anchor, speed);
+                }
             }
         }
 

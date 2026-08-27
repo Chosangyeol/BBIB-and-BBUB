@@ -40,24 +40,32 @@ public class CanvasIngame : MonoBehaviour
     bool loading = true;
     bool timeWarningPlayed;
     bool allTrashCollectedSoundPlayed;
+    bool missingScoreWarningShown;
     public bool metWinCondition = false;
 
     void Awake()
     {
         instance = this;
+        ResolveMissingReferences();
 
-        sliderTensionBar.value = startTension;
-        textTimer.text = $"{(int)timer}";
-        textDeathMessage.gameObject.SetActive(false);
-        panelWinConditionMet.gameObject.SetActive(false);
+        if (sliderTensionBar != null)
+            sliderTensionBar.value = startTension;
+        if (textTimer != null)
+            textTimer.text = $"{(int)timer}";
+        if (textDeathMessage != null)
+            textDeathMessage.gameObject.SetActive(false);
+        if (panelWinConditionMet != null)
+            panelWinConditionMet.gameObject.SetActive(false);
         if (panelLoading) panelLoading.SetActive(true);
-        panelPause.SetActive(false);
+        if (panelPause != null)
+            panelPause.SetActive(false);
         loading = true;
     }
 
     void Start()
     {
-        if (textScore != null)
+        ResolveMissingReferences();
+        if (textScore != null && TrashManager.Instance != null)
         {
             trashLeft = TrashManager.Instance.RemainTrashCount();
             textScore.text = $"x {trashLeft}";
@@ -71,7 +79,8 @@ public class CanvasIngame : MonoBehaviour
         
         timer -= Time.deltaTime;
         int remainingSeconds = Mathf.Max(0, (int)timer);
-        textTimer.text = $"{remainingSeconds}";
+        if (textTimer != null)
+            textTimer.text = $"{remainingSeconds}";
         if (!timeWarningPlayed && remainingSeconds <= 4)
         {
             if (clickSFX == null)
@@ -90,12 +99,14 @@ public class CanvasIngame : MonoBehaviour
             if (!metWinCondition && turns < 0.5f && trashLeft <= 0)
             {
                 metWinCondition = true;
-                panelWinConditionMet.gameObject.SetActive(true);
+                if (panelWinConditionMet != null)
+                    panelWinConditionMet.gameObject.SetActive(true);
             }
             if (metWinCondition && turns >= 0.5f)
             {
                 metWinCondition = false;
-                panelWinConditionMet.gameObject.SetActive(false);
+                if (panelWinConditionMet != null)
+                    panelWinConditionMet.gameObject.SetActive(false);
             }
         }
 
@@ -113,18 +124,21 @@ public class CanvasIngame : MonoBehaviour
     {
         if (rope != null && gameStart)
         {
-            if (sliderTensionBar.value >= 1f)
-                Death("서로 양보 좀 하시지 그랬어요...");
-            else if (rope.Tension > 0.1f)
-                sliderTensionBar.value += tensionBarStep;
-            else if (sliderTensionBar.value > 0f)
-                sliderTensionBar.value -= tensionBarStep;
-            
-            
-            sliderTensionWarningText.SetActive(rope.Tension > 0.1f);
+            if (sliderTensionBar != null)
+            {
+                if (sliderTensionBar.value >= 1f)
+                    Death("서로 양보 좀 하시지 그랬어요...");
+                else if (rope.Tension > 0.1f)
+                    sliderTensionBar.value += tensionBarStep;
+                else if (sliderTensionBar.value > 0f)
+                    sliderTensionBar.value -= tensionBarStep;
+            }
+
+            if (sliderTensionWarningText != null)
+                sliderTensionWarningText.SetActive(rope.Tension > 0.1f);
         }
 
-        if (panelLoading && loading)
+        if (panelLoading && loading && imageRocketLoading != null)
         {
             imageRocketLoading.Rotate(0, 0, 90 * Time.fixedDeltaTime);
         }
@@ -132,7 +146,13 @@ public class CanvasIngame : MonoBehaviour
 
     public void TogglePause()
     {
-        clickSFX.Play();
+        if (clickSFX == null)
+            clickSFX = GetComponent<AudioSource>();
+        if (clickSFX != null)
+            clickSFX.Play();
+        if (panelPause == null)
+            return;
+
         panelPause.SetActive(!panelPause.activeSelf);
         if (panelPause.activeSelf)
         {
@@ -152,7 +172,10 @@ public class CanvasIngame : MonoBehaviour
 
     public void OnButtonExit()
     {
-        clickSFX.Play();
+        if (clickSFX == null)
+            clickSFX = GetComponent<AudioSource>();
+        if (clickSFX != null)
+            clickSFX.Play();
         Time.timeScale = 1f;
         SceneManager.LoadScene("Main");
     }
@@ -167,7 +190,16 @@ public class CanvasIngame : MonoBehaviour
     public void CollectTrash(int trashLeft)
     {
         this.trashLeft = trashLeft;
-        textScore.text = $"x {trashLeft}";
+        ResolveMissingReferences();
+        if (textScore != null)
+        {
+            textScore.text = $"x {trashLeft}";
+        }
+        else if (!missingScoreWarningShown)
+        {
+            Debug.LogWarning("CanvasIngame에서 TextScore를 찾지 못해 쓰레기 수 UI를 갱신하지 못했습니다.");
+            missingScoreWarningShown = true;
+        }
 
         if (allTrashCollectedSoundPlayed || trashLeft != 0)
             return;
@@ -183,19 +215,17 @@ public class CanvasIngame : MonoBehaviour
     async public void Win()
     {
         gameStart = false;
-        panelWinConditionMet.gameObject.SetActive(false);
-        int clearedStageId = stageIndex;
+        if (panelWinConditionMet != null)
+            panelWinConditionMet.gameObject.SetActive(false);
+        int clearedStageId = ResolveStageIndex();
         UserDataManager.Instance?.ClearStage(clearedStageId);
         await Awaitable.WaitForSecondsAsync(2f);
 
-        if (clearedStageId == finalStageId &&
-            !string.IsNullOrWhiteSpace(endingCutsceneSceneName) &&
-            Application.CanStreamedLevelBeLoaded(endingCutsceneSceneName))
-        {
-            SceneLoader.PrepareCutsceneDestination(endingDestinationSceneName);
-            SceneManager.LoadScene(endingCutsceneSceneName);
+        if (TryLoadNextLevelScene())
             return;
-        }
+
+        if (TryLoadEndingCutscene())
+            return;
 
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex + 1);
     }
@@ -208,10 +238,120 @@ public class CanvasIngame : MonoBehaviour
             rope.BreakRope();
 
         isDead = true;
-        textDeathMessage.gameObject.SetActive(true);
-        textDeathMessage.text = message;
-        PlayerManager.Instance.KillPlayers();
+        if (textDeathMessage != null)
+        {
+            textDeathMessage.gameObject.SetActive(true);
+            textDeathMessage.text = message;
+        }
+        if (PlayerManager.Instance != null)
+            PlayerManager.Instance.KillPlayers();
         await Awaitable.WaitForSecondsAsync(2f);
         SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+    }
+
+    void ResolveMissingReferences()
+    {
+        if (textScore == null)
+            textScore = FindTextByName("TextScore");
+        if (textTimer == null)
+            textTimer = FindTextByName("TextTimer");
+        if (textDeathMessage == null)
+            textDeathMessage = FindTextByName("TextDeathMessage");
+        if (textWrapCount == null)
+            textWrapCount = FindTextByName("TextWrapCount");
+        if (panelWinConditionMet == null)
+            panelWinConditionMet = FindTransformByName("PanelWinConditionMet");
+        if (panelPause == null)
+            panelPause = FindGameObjectByName("PanelPause");
+        if (panelLoading == null)
+            panelLoading = FindGameObjectByName("PanelLoading");
+        if (imageRocketLoading == null)
+            imageRocketLoading = FindTransformByName("ImageRocketLoading");
+        if (sliderTensionBar == null)
+            sliderTensionBar = GetComponentInChildren<Slider>(true);
+        if (clickSFX == null)
+            clickSFX = GetComponent<AudioSource>();
+    }
+
+    TMP_Text FindTextByName(string objectName)
+    {
+        TMP_Text[] texts = GetComponentsInChildren<TMP_Text>(true);
+        foreach (TMP_Text text in texts)
+        {
+            if (text.gameObject.name == objectName)
+                return text;
+        }
+
+        return null;
+    }
+
+    Transform FindTransformByName(string objectName)
+    {
+        Transform[] transforms = GetComponentsInChildren<Transform>(true);
+        foreach (Transform child in transforms)
+        {
+            if (child.gameObject.name == objectName)
+                return child;
+        }
+
+        return null;
+    }
+
+    GameObject FindGameObjectByName(string objectName)
+    {
+        Transform target = FindTransformByName(objectName);
+        return target != null ? target.gameObject : null;
+    }
+
+    int ResolveStageIndex()
+    {
+        if (stageIndex > 1)
+            return stageIndex;
+
+        string sceneName = SceneManager.GetActiveScene().name;
+        const string prefix = "level_";
+        if (!sceneName.StartsWith(prefix))
+            return stageIndex;
+
+        string numberText = string.Empty;
+        for (int i = prefix.Length; i < sceneName.Length; i++)
+        {
+            char current = sceneName[i];
+            if (char.IsDigit(current))
+                numberText += current;
+            else if (numberText.Length > 0)
+                break;
+        }
+
+        if (int.TryParse(numberText, out int parsedStageIndex))
+            return Mathf.Max(1, parsedStageIndex);
+
+        return stageIndex;
+    }
+
+    bool TryLoadNextLevelScene()
+    {
+        int nextBuildIndex = SceneManager.GetActiveScene().buildIndex + 1;
+        if (nextBuildIndex < 0 || nextBuildIndex >= SceneManager.sceneCountInBuildSettings)
+            return false;
+
+        string nextScenePath = SceneUtility.GetScenePathByBuildIndex(nextBuildIndex);
+        string nextSceneName = System.IO.Path.GetFileNameWithoutExtension(nextScenePath);
+        if (!nextSceneName.StartsWith("level_"))
+            return false;
+
+        SceneManager.LoadScene(nextBuildIndex);
+        return true;
+    }
+
+    bool TryLoadEndingCutscene()
+    {
+        if (string.IsNullOrWhiteSpace(endingCutsceneSceneName) ||
+            !Application.CanStreamedLevelBeLoaded(endingCutsceneSceneName))
+            return false;
+
+        SceneLoader.PrepareCutsceneDestination(endingDestinationSceneName);
+        SceneManager.LoadScene(endingCutsceneSceneName);
+        return true;
     }
 }
