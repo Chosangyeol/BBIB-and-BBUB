@@ -174,7 +174,6 @@ public static class StageHierarchyOrganizer
 
         if (HasComponent<LevelManager>(root) ||
             HasComponent<StageInitializer>(root) ||
-            HasComponent<LoadingUI>(root) ||
             name == "Main Camera" ||
             name == "Global Light 2D" ||
             name == "EventSystem" ||

@@ -1340,58 +1340,6 @@ Transform:
   - {fileID: 597276028}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-<<<<<<< HEAD
---- !u!1 &660429539
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 660429541}
-  - component: {fileID: 660429540}
-  m_Layer: 0
-  m_Name: LoadingUI
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &660429540
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 660429539}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b22c33d44e55f6677889900aa11bb22c, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::LoadingUI
-  root: {fileID: 0}
-  statusMessage: Setting rope...
-  ropeSystem: {fileID: 0}
-  fastSubSteps: 3
-  normalSubSteps: 1
---- !u!4 &660429541
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 660429539}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 265992507}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-=======
->>>>>>> 7339bccfa5dfd1a568b2717e3ad262be16ca6ef7
 --- !u!1001 &663316307
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -5928,17 +5876,6 @@ Transform:
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
-<<<<<<< HEAD
-  - {fileID: 265992507}
-  - {fileID: 992705748}
-  - {fileID: 1916377097}
-  - {fileID: 807954768}
-  - {fileID: 659935257}
-  - {fileID: 98576667}
-  - {fileID: 270232356}
-  - {fileID: 1838698978}
-  - {fileID: 1217868792}
-=======
   - {fileID: 4124113272422807985}
   - {fileID: 1458181144861495041}
   - {fileID: 149215762}
@@ -5964,4 +5901,3 @@ SceneRoots:
   - {fileID: 846756662}
   - {fileID: 1774954215}
   - {fileID: 264711672}
->>>>>>> 7339bccfa5dfd1a568b2717e3ad262be16ca6ef7

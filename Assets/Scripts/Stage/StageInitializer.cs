@@ -69,11 +69,6 @@ public class StageInitializer : MonoBehaviour
 
         playerA.SetInputEnabled(false);
         playerB.SetInputEnabled(false);
-<<<<<<< HEAD
-        if (loadingUI != null && playRopeSetupPath)
-            loadingUI.Show("Setting rope...");
-=======
->>>>>>> 7339bccfa5dfd1a568b2717e3ad262be16ca6ef7
 
         if (clearPegWrapOnStartFlags)
             ClearPegInitialWrapFlags();
@@ -90,26 +85,6 @@ public class StageInitializer : MonoBehaviour
             && stageData.capturedRopePath != null
             && stageData.capturedRopePath.Length >= 2;
 
-<<<<<<< HEAD
-        if (playRopeSetupPath)
-        {
-            float speed = Mathf.Max(0.5f, stageData.setupMoveSpeed);
-            IReadOnlyList<RopePathAction> actions = stageData.pathActions;
-            if (actions != null)
-            {
-                for (int i = 0; i < actions.Count; i++)
-                {
-                    RopePathAction action = actions[i];
-                    if (action == null)
-                        continue;
-
-                    if (loadingUI != null)
-                        loadingUI.Show($"Setting rope... ({i + 1}/{actions.Count})");
-
-                    yield return ExecuteAction(action, carrier, anchor, speed);
-                }
-            }
-=======
         if (hasCapture)
         {
             playerA.TeleportTo(stageData.playerA_StartPos);
@@ -123,12 +98,12 @@ public class StageInitializer : MonoBehaviour
             playerA.TeleportTo(stageData != null ? stageData.playerA_StartPos : playerA.Body.position);
             playerB.TeleportTo(stageData != null ? stageData.playerB_StartPos : playerB.Body.position);
             rope.ForceRebuildRope();
->>>>>>> 7339bccfa5dfd1a568b2717e3ad262be16ca6ef7
         }
 
         rope.EndStageSetup();
 
-        CanvasIngame.Instance.GameReady();
+        if (CanvasIngame.Instance != null)
+            CanvasIngame.Instance.GameReady();
 
         playerA.SetInputEnabled(true);
         playerB.SetInputEnabled(true);

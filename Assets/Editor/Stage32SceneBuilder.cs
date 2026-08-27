@@ -37,8 +37,7 @@ public static class Stage32SceneBuilder
         StageData stageData = LoadOrCreateStageData();
         stageData.playerA_StartPos = new Vector2(-42f, 14f);
         stageData.playerB_StartPos = new Vector2(-42f, -14f);
-        stageData.pathActions.Clear();
-        stageData.setupMoveSpeed = 20f;
+        stageData.capturedRopePath = new Vector2[0];
         EditorUtility.SetDirty(stageData);
 
         ClearOldGameplayObjects();
