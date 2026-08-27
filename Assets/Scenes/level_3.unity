@@ -956,12 +956,11 @@ MonoBehaviour:
   playerManager: {fileID: 149215763}
   rope: {fileID: 264711673}
   pegManager: {fileID: 1669152013}
-  loadingUI: {fileID: 660429540}
-  canvasIngame: {fileID: 1351784651}
-  ropeCarrierIsPlayerB: 1
   autoStartOnPlay: 1
   playRopeSetupPath: 0
   clearPegWrapOnStartFlags: 1
+  captureKey: 17
+  enableCaptureShortcut: 1
 --- !u!4 &183011191
 Transform:
   m_ObjectHideFlags: 0
@@ -2160,6 +2159,7 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 6640330205068658845, guid: 68f2dd1fc6a748d46afc18c5fd517409, type: 3}
   m_PrefabInstance: {fileID: 625541889}
   m_PrefabAsset: {fileID: 0}
+<<<<<<< HEAD
 --- !u!1 &656096620
 GameObject:
   m_ObjectHideFlags: 0
@@ -2244,6 +2244,8 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1726697282}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+=======
+>>>>>>> 7339bccfa5dfd1a568b2717e3ad262be16ca6ef7
 --- !u!114 &665536236 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 8892673658074219935, guid: a0ed011d164653c44b83a4f8597faf71, type: 3}
@@ -6321,6 +6323,7 @@ Transform:
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
+<<<<<<< HEAD
   - {fileID: 1726697282}
   - {fileID: 408176189}
   - {fileID: 1570244028}
@@ -6330,3 +6333,36 @@ SceneRoots:
   - {fileID: 1448980407}
   - {fileID: 656096621}
   - {fileID: 1664966143}
+=======
+  - {fileID: 4124113272422807985}
+  - {fileID: 1458181144861495041}
+  - {fileID: 149215762}
+  - {fileID: 1070329006}
+  - {fileID: 997774505}
+  - {fileID: 267771975}
+  - {fileID: 1527571749}
+  - {fileID: 5241329707107735061}
+  - {fileID: 142997676}
+  - {fileID: 1669152014}
+  - {fileID: 1135225540}
+  - {fileID: 1207998042}
+  - {fileID: 889385050}
+  - {fileID: 6362089131577043200}
+  - {fileID: 2069888053}
+  - {fileID: 2025035253}
+  - {fileID: 1072434042}
+  - {fileID: 956818645}
+  - {fileID: 140599759}
+  - {fileID: 1407816755}
+  - {fileID: 1535956400}
+  - {fileID: 2082921994}
+  - {fileID: 302159103}
+  - {fileID: 2101635314}
+  - {fileID: 183011191}
+  - {fileID: 1351784650}
+  - {fileID: 264711672}
+  - {fileID: 1380727181}
+  - {fileID: 1531820596}
+  - {fileID: 579207669}
+  - {fileID: 669869533}
+>>>>>>> 7339bccfa5dfd1a568b2717e3ad262be16ca6ef7

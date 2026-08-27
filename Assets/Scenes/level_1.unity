@@ -373,12 +373,11 @@ MonoBehaviour:
   playerManager: {fileID: 53674820}
   rope: {fileID: 76516620}
   pegManager: {fileID: 1669152013}
-  loadingUI: {fileID: 660429540}
-  canvasIngame: {fileID: 1351784651}
-  ropeCarrierIsPlayerB: 1
   autoStartOnPlay: 1
   playRopeSetupPath: 0
   clearPegWrapOnStartFlags: 1
+  captureKey: 17
+  enableCaptureShortcut: 1
 --- !u!4 &183011191
 Transform:
   m_ObjectHideFlags: 0
@@ -1290,6 +1289,7 @@ CanvasGroup:
   m_Interactable: 1
   m_BlocksRaycasts: 1
   m_IgnoreParentGroups: 0
+<<<<<<< HEAD
 --- !u!1 &660429539
 GameObject:
   m_ObjectHideFlags: 0
@@ -1339,6 +1339,8 @@ Transform:
   m_Children: []
   m_Father: {fileID: 671969013}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+=======
+>>>>>>> 7339bccfa5dfd1a568b2717e3ad262be16ca6ef7
 --- !u!114 &665536236 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 8892673658074219935, guid: a0ed011d164653c44b83a4f8597faf71, type: 3}
@@ -4190,10 +4192,6 @@ PrefabInstance:
       propertyPath: player2
       value: 
       objectReference: {fileID: 665536240}
-    - target: {fileID: 1903685335411896931, guid: a72427adeb1bf884f9b331a9194ace2a, type: 3}
-      propertyPath: maximumLength
-      value: 60
-      objectReference: {fileID: 0}
     - target: {fileID: 3148536771643337301, guid: a72427adeb1bf884f9b331a9194ace2a, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
@@ -4264,6 +4262,7 @@ Transform:
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
+<<<<<<< HEAD
   - {fileID: 671969013}
   - {fileID: 35109741}
   - {fileID: 470799399}
@@ -4273,3 +4272,22 @@ SceneRoots:
   - {fileID: 1590132751}
   - {fileID: 1368595512}
   - {fileID: 900243193}
+=======
+  - {fileID: 4124113272422807985}
+  - {fileID: 1458181144861495041}
+  - {fileID: 5355342804641866808}
+  - {fileID: 8293680009281588894}
+  - {fileID: 1070329006}
+  - {fileID: 267771975}
+  - {fileID: 1669152014}
+  - {fileID: 1135225540}
+  - {fileID: 1207998042}
+  - {fileID: 5241329707107735061}
+  - {fileID: 889385050}
+  - {fileID: 183011191}
+  - {fileID: 4379585823229466620}
+  - {fileID: 1351784650}
+  - {fileID: 438891454}
+  - {fileID: 345113163}
+  - {fileID: 615426014}
+>>>>>>> 7339bccfa5dfd1a568b2717e3ad262be16ca6ef7

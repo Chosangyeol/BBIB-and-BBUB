@@ -92,7 +92,7 @@ public class CanvasIngame : MonoBehaviour
         if (timer <= 0f)
             Death("아이고 빨리 좀 하시지..");
 
-        if (rope != null && !rope.IsCleared)
+        if (rope != null)
         {
             float turns = Mathf.Abs(rope.WrapAngle) / (Mathf.PI * 2f);
             // textWrapCount.text = $"Wrap Count: {turns:0.00}";

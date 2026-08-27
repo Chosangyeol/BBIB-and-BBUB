@@ -14,13 +14,3 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::StageData
   playerA_StartPos: {x: 5, y: 50}
   playerB_StartPos: {x: -5, y: 50}
-  pathActions:
-  - actionType: 0
-    targetPosition: {x: -4, y: 51}
-    targetPegName: NormalAsteroid (4)
-    pegFallbackPosition: {x: 13, y: 51}
-    isClockwise: 1
-    wrapCount: 0.5
-    waitDuration: 1
-    wrapOrbitPadding: 0.45
-  setupMoveSpeed: 20

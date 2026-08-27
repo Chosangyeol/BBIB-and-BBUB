@@ -488,12 +488,11 @@ MonoBehaviour:
   playerManager: {fileID: 149215763}
   rope: {fileID: 264711673}
   pegManager: {fileID: 1669152013}
-  loadingUI: {fileID: 660429540}
-  canvasIngame: {fileID: 1351784651}
-  ropeCarrierIsPlayerB: 1
   autoStartOnPlay: 1
   playRopeSetupPath: 0
   clearPegWrapOnStartFlags: 1
+  captureKey: 17
+  enableCaptureShortcut: 1
 --- !u!4 &183011191
 Transform:
   m_ObjectHideFlags: 0
@@ -1341,6 +1340,7 @@ Transform:
   - {fileID: 597276028}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+<<<<<<< HEAD
 --- !u!1 &660429539
 GameObject:
   m_ObjectHideFlags: 0
@@ -1390,6 +1390,8 @@ Transform:
   m_Children: []
   m_Father: {fileID: 265992507}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+=======
+>>>>>>> 7339bccfa5dfd1a568b2717e3ad262be16ca6ef7
 --- !u!1001 &663316307
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -5926,6 +5928,7 @@ Transform:
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
+<<<<<<< HEAD
   - {fileID: 265992507}
   - {fileID: 992705748}
   - {fileID: 1916377097}
@@ -5935,3 +5938,30 @@ SceneRoots:
   - {fileID: 270232356}
   - {fileID: 1838698978}
   - {fileID: 1217868792}
+=======
+  - {fileID: 4124113272422807985}
+  - {fileID: 1458181144861495041}
+  - {fileID: 149215762}
+  - {fileID: 1070329006}
+  - {fileID: 267771975}
+  - {fileID: 1711965464}
+  - {fileID: 5241329707107735061}
+  - {fileID: 997774505}
+  - {fileID: 1669152014}
+  - {fileID: 1135225540}
+  - {fileID: 1207998042}
+  - {fileID: 889385050}
+  - {fileID: 183011191}
+  - {fileID: 1351784650}
+  - {fileID: 947926668}
+  - {fileID: 663316307}
+  - {fileID: 1958853068}
+  - {fileID: 659443316}
+  - {fileID: 1714389000}
+  - {fileID: 1682059753}
+  - {fileID: 177742165}
+  - {fileID: 244433421}
+  - {fileID: 846756662}
+  - {fileID: 1774954215}
+  - {fileID: 264711672}
+>>>>>>> 7339bccfa5dfd1a568b2717e3ad262be16ca6ef7
