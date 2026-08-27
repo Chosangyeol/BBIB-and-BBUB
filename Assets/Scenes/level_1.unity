@@ -237,10 +237,10 @@ MonoBehaviour:
   rope: {fileID: 76516620}
   pegManager: {fileID: 1669152013}
   loadingUI: {fileID: 660429540}
-  canvasIngame: {fileID: 1351784651}
-  ropeCarrierIsPlayerB: 1
   autoStartOnPlay: 1
   clearPegWrapOnStartFlags: 1
+  captureKey: 17
+  enableCaptureShortcut: 1
 --- !u!4 &183011191
 Transform:
   m_ObjectHideFlags: 0
@@ -2998,10 +2998,6 @@ PrefabInstance:
       propertyPath: player2
       value: 
       objectReference: {fileID: 665536240}
-    - target: {fileID: 1903685335411896931, guid: a72427adeb1bf884f9b331a9194ace2a, type: 3}
-      propertyPath: maximumLength
-      value: 60
-      objectReference: {fileID: 0}
     - target: {fileID: 3148536771643337301, guid: a72427adeb1bf884f9b331a9194ace2a, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0

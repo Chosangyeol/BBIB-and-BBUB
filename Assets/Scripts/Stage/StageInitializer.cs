@@ -1,9 +1,7 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// StageData 경로를 따라 Player B를 이동시키며 밧줄을 감고,
+/// 에디터에서 캡처해 둔 밧줄 레이아웃을 복원하고,
 /// 로딩 UI / 입력 잠금을 제어한다.
 /// </summary>
 [DefaultExecutionOrder(50)]
@@ -17,13 +15,16 @@ public class StageInitializer : MonoBehaviour
     [SerializeField] RopeSystem rope;
     [SerializeField] PegManager pegManager;
     [SerializeField] LoadingUI loadingUI;
-    [SerializeField] CanvasIngame canvasIngame;
 
     [Header("Options")]
-    [Tooltip("true면 pathActions를 Player B(Player2)가 수행 (권장). false면 Player A.")]
-    [SerializeField] bool ropeCarrierIsPlayerB = true;
     [SerializeField] bool autoStartOnPlay = true;
     [SerializeField] bool clearPegWrapOnStartFlags = true;
+
+    [Header("Capture")]
+    [Tooltip("에디터에서 밧줄을 배치한 뒤 이 키를 누르면 현재 플레이어/밧줄 상태를 stageData에 저장한다.")]
+    [SerializeField] UnityEngine.InputSystem.Key captureKey = UnityEngine.InputSystem.Key.C;
+    [Tooltip("false면 캡처 단축키 비활성 (플레이 중 실수로 덮어쓰는 것 방지).")]
+    [SerializeField] bool enableCaptureShortcut = true;
 
     public bool IsSetupComplete { get; private set; }
     public bool IsSettingUp { get; private set; }
@@ -42,31 +43,29 @@ public class StageInitializer : MonoBehaviour
     void Start()
     {
         if (autoStartOnPlay)
-            StartCoroutine(RunStageSetup());
+            Setup();
     }
 
     public void StartStageSetup()
     {
         if (IsSettingUp)
             return;
-        StartCoroutine(RunStageSetup());
+        Setup();
     }
 
-    IEnumerator RunStageSetup()
+    void Setup()
     {
         IsSettingUp = true;
         IsSetupComplete = false;
 
-        if (!ValidateRefs())
+        if (!ValidateRefs() || playerManager == null)
         {
             IsSettingUp = false;
-            yield break;
+            return;
         }
 
         PlayerController playerA = playerManager.Player1;
         PlayerController playerB = playerManager.Player2;
-        PlayerController carrier = ropeCarrierIsPlayerB ? playerB : playerA;
-        PlayerController anchor = ropeCarrierIsPlayerB ? playerA : playerB;
 
         playerA.SetInputEnabled(false);
         playerB.SetInputEnabled(false);
@@ -76,11 +75,6 @@ public class StageInitializer : MonoBehaviour
         if (clearPegWrapOnStartFlags)
             ClearPegInitialWrapFlags();
 
-        Vector2 aPos = stageData.playerA_StartPos;
-        Vector2 bPos = stageData.playerB_StartPos;
-        playerA.TeleportTo(aPos);
-        playerB.TeleportTo(bPos);
-
         // Transform에서 Rigidbody2D(Body) 바인딩으로 수정
         rope.SetPlayers(playerA.Body, playerB.Body);
         if (pegManager != null)
@@ -89,23 +83,23 @@ public class StageInitializer : MonoBehaviour
         rope.BeginStageSetup();
         rope.ForceRebuildRope();
 
-        yield return null;
+        bool hasCapture = stageData != null
+            && stageData.capturedRopePath != null
+            && stageData.capturedRopePath.Length >= 2;
 
-        float speed = Mathf.Max(0.5f, stageData.setupMoveSpeed);
-        IReadOnlyList<RopePathAction> actions = stageData.pathActions;
-        if (actions != null)
+        if (hasCapture)
         {
-            for (int i = 0; i < actions.Count; i++)
-            {
-                RopePathAction action = actions[i];
-                if (action == null)
-                    continue;
-
-                if (loadingUI != null)
-                    loadingUI.Show($"Setting rope... ({i + 1}/{actions.Count})");
-
-                yield return ExecuteAction(action, carrier, anchor, speed);
-            }
+            playerA.TeleportTo(stageData.playerA_StartPos);
+            playerB.TeleportTo(stageData.playerB_StartPos);
+            rope.RestoreRopePath(stageData.capturedRopePath);
+        }
+        else
+        {
+            // 캡처된 레이아웃이 없으면 기본 스폰 위치에 직선 밧줄로 배치한다.
+            Debug.LogWarning("StageInitializer: 캡처된 밧줄 레이아웃이 없습니다. 스폰 위치에 직선으로 배치합니다.", this);
+            playerA.TeleportTo(stageData != null ? stageData.playerA_StartPos : playerA.Body.position);
+            playerB.TeleportTo(stageData != null ? stageData.playerB_StartPos : playerB.Body.position);
+            rope.ForceRebuildRope();
         }
 
         rope.EndStageSetup();
@@ -113,7 +107,6 @@ public class StageInitializer : MonoBehaviour
         if (loadingUI != null)
             loadingUI.Hide();
 
-        
         CanvasIngame.Instance.GameReady();
 
         playerA.SetInputEnabled(true);
@@ -123,131 +116,63 @@ public class StageInitializer : MonoBehaviour
         IsSettingUp = false;
     }
 
-    IEnumerator ExecuteAction(RopePathAction action, PlayerController carrier, PlayerController anchor, float speed)
+    void Update()
     {
-        switch (action.actionType)
+#if UNITY_EDITOR
+        if (enableCaptureShortcut)
         {
-            case RopePathActionType.MoveToPoint:
-                yield return MoveCarrierTo(carrier, action.targetPosition, speed);
-                break;
-
-            case RopePathActionType.WrapAroundPeg:
-                yield return OrbitPeg(carrier, action, speed, figureEight: false);
-                break;
-
-            case RopePathActionType.LoopPeg:
-                yield return OrbitPeg(carrier, action, speed, figureEight: true);
-                break;
-            case RopePathActionType.Wait:
-                // [핵심] 지정된 시간만큼 플레이어 이동을 멈추고 물리 연산만 돌아가게 함
-                yield return new WaitForSeconds(action.waitDuration);
-                break;
+            UnityEngine.InputSystem.Keyboard keyboard = UnityEngine.InputSystem.Keyboard.current;
+            if (keyboard != null && keyboard[captureKey].wasPressedThisFrame)
+                CaptureRopeLayout();
         }
+#endif
     }
 
-    IEnumerator MoveCarrierTo(PlayerController carrier, Vector2 target, float speed)
+    /// <summary>
+    /// 현재 플레이어 위치와 밧줄 폴리라인을 stageData에 저장한다.
+    /// 인게임에서 플레이어를 움직여 밧줄을 원하는 모양으로 배치한 뒤 호출한다.
+    /// </summary>
+    public void CaptureRopeLayout()
     {
-        while (true)
-        {
-            Vector2 pos = carrier.Body.position;
-            Vector2 delta = target - pos;
-            float dist = delta.magnitude;
-            if (dist <= 0.02f)
-            {
-                carrier.TeleportTo(target);
-                yield break;
-            }
+        if (stageData == null || rope == null || playerManager == null)
+            return;
+        if (playerManager.Player1 == null || playerManager.Player2 == null)
+            return;
 
-            float step = speed * Time.deltaTime;
-            Vector2 next = dist <= step ? target : pos + delta / dist * step;
-            carrier.TeleportTo(next);
-            yield return null;
+        Vector2[] path = rope.CaptureRopePath();
+
+        // 아직 밧줄 폴리라인이 유효하지 않으면(0개/1개뿐) 캡처하지 않는다.
+        // 캡처를 덮어쓰기 전이라면 기존 저장값을 보존한다.
+        if (path == null || path.Length < 2)
+        {
+            Debug.LogWarning("StageInitializer: 밧줄 폴리라인이 아직 없습니다. 캡처를 건너뜁니다.", this);
+            return;
         }
+
+        stageData.playerA_StartPos = playerManager.Player1.Body.position;
+        stageData.playerB_StartPos = playerManager.Player2.Body.position;
+        stageData.capturedRopePath = path;
+        Debug.Log($"StageInitializer: 밧줄 레이아웃 캡처 완료. (포인트 {path.Length}개)", this);
+
+#if UNITY_EDITOR
+        UnityEditor.EditorUtility.SetDirty(stageData);
+        UnityEditor.AssetDatabase.SaveAssets();
+#endif
     }
 
-    IEnumerator OrbitPeg(PlayerController carrier, RopePathAction action, float speed, bool figureEight)
+    /// <summary>캡처된 레이아웃을 지워 기본 스폰/직선 배치로 되돌린다.</summary>
+    public void ClearCapture()
     {
-        Peg peg = ResolvePeg(action);
-        Vector2 center = peg != null ? peg.Center : action.pegFallbackPosition;
-        if (center.sqrMagnitude < 1e-8f && peg == null)
-        {
-            Debug.LogWarning($"StageInitializer: Peg '{action.targetPegName}' not found.", this);
-            yield break;
-        }
+        if (stageData == null)
+            return;
 
-        float pegRadius = 0.5f;
-        if (peg != null && peg.Collider != null)
-            pegRadius = Mathf.Max(peg.Collider.bounds.extents.x, peg.Collider.bounds.extents.y);
+        stageData.capturedRopePath = new Vector2[0];
+        Debug.Log("StageInitializer: 캡처된 레이아웃을 지웠습니다.", this);
 
-        float orbitRadius = pegRadius + Mathf.Max(0.1f, action.wrapOrbitPadding);
-        float wraps = Mathf.Max(0.01f, action.wrapCount);
-        float sign = action.isClockwise ? -1f : 1f;
-
-        Vector2 start = carrier.Body.position;
-        Vector2 fromCenter = start - center;
-        if (fromCenter.sqrMagnitude < 1e-6f)
-            fromCenter = Vector2.right;
-        float startAngle = Mathf.Atan2(fromCenter.y, fromCenter.x);
-
-        Vector2 approach = center + fromCenter.normalized * orbitRadius;
-        yield return MoveCarrierTo(carrier, approach, speed);
-        startAngle = Mathf.Atan2((approach - center).y, (approach - center).x);
-
-        if (figureEight)
-        {
-            yield return OrbitAngle(carrier, center, orbitRadius, startAngle, sign, wraps, speed);
-            float midAngle = startAngle + sign * wraps * Mathf.PI * 2f;
-            yield return OrbitAngle(carrier, center, orbitRadius, midAngle, -sign, wraps, speed);
-        }
-        else
-        {
-            yield return OrbitAngle(carrier, center, orbitRadius, startAngle, sign, wraps, speed);
-        }
-    }
-
-    IEnumerator OrbitAngle(
-        PlayerController carrier,
-        Vector2 center,
-        float radius,
-        float startAngle,
-        float sign,
-        float wraps,
-        float speed)
-    {
-        float totalAngle = wraps * Mathf.PI * 2f;
-        float traveled = 0f;
-        float angularSpeed = speed / Mathf.Max(0.1f, radius);
-
-        while (traveled < totalAngle)
-        {
-            float step = angularSpeed * Time.deltaTime;
-            if (traveled + step > totalAngle)
-                step = totalAngle - traveled;
-            traveled += step;
-
-            float ang = startAngle + sign * traveled;
-            Vector2 pos = center + new Vector2(Mathf.Cos(ang), Mathf.Sin(ang)) * radius;
-            carrier.TeleportTo(pos);
-            yield return null;
-        }
-    }
-
-    Peg ResolvePeg(RopePathAction action)
-    {
-        if (action == null || string.IsNullOrEmpty(action.targetPegName))
-            return null;
-
-        if (pegManager != null)
-        {
-            foreach (Transform t in pegManager.Pegs)
-            {
-                if (t != null && t.name == action.targetPegName)
-                    return t.GetComponent<Peg>();
-            }
-        }
-
-        GameObject go = GameObject.Find(action.targetPegName);
-        return go != null ? go.GetComponent<Peg>() : null;
+#if UNITY_EDITOR
+        UnityEditor.EditorUtility.SetDirty(stageData);
+        UnityEditor.AssetDatabase.SaveAssets();
+#endif
     }
 
     void ClearPegInitialWrapFlags()

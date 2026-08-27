@@ -1,27 +1,7 @@
 using System.Collections.Generic;
-using System.Collections.ObjectModel;
 using UnityEngine;
 using UnityEngine.Serialization;
 
-
-public readonly struct RopeLimitContext
-{
-    public readonly PlayerController Mover;
-    public readonly Vector2 From;
-    public readonly Vector2 RequestedPosition;
-    public readonly Transform OtherPlayer;
-    public readonly float MaximumLength;
-
-    public RopeLimitContext(PlayerController mover, Vector2 from, Vector2 requestedPosition,
-        Transform otherPlayer, float maximumLength)
-    {
-        Mover = mover;
-        From = from;
-        RequestedPosition = requestedPosition;
-        OtherPlayer = otherPlayer;
-        MaximumLength = maximumLength;
-    }
-}
 
 /// <summary>
 /// P1–P2 베를렛 밧줄.
@@ -41,12 +21,10 @@ public class RopeSystem : MonoBehaviour
     [SerializeField] float pegRadius = 1.2f;
 
     [Header("Verlet")]
-    [SerializeField] int segmentCount = 30; // 권장값 20~30 (오차 감쇄 및 성능 최적화)
-    [SerializeField] int solverIterations = 4;
+    [SerializeField] int segmentCount = 200;
+    [SerializeField] int solverIterations = 20;
     [SerializeField] float damping = 0.98f;
     [SerializeField] float particleRadius = 0.04f;
-    [Tooltip("Peg의 Wrap Turns On Start가 모두 0일 때 첫 Peg에 적용할 기본 감김 횟수")]
-    [SerializeField] float initialExtraTurns = 1f;
     [SerializeField] int wrapRaySamples = 48;
 
     [Header("Peg Collision")]
@@ -56,7 +34,7 @@ public class RopeSystem : MonoBehaviour
     [SerializeField] LayerMask pegLayer = ~0;
 
     [Header("Length Limit")]
-    [SerializeField, Min(0f)] float maximumLength = 12f;
+    [SerializeField, Min(0f)] float maximumLength = 60f;
     [SerializeField] float tensionStrength = 120f;
     [SerializeField] float tensionDamping = 8f;
 
@@ -72,7 +50,6 @@ public class RopeSystem : MonoBehaviour
     [Header("Clear")]
     [SerializeField] float clearWindingRadians = 0.45f;
     [SerializeField] float clearContactPadding = 0.08f;
-    [SerializeField] float tautRatio = 0.85f;
 
     [Header("Scene Preview")]
     [Tooltip("에디터 Scene 뷰에서 시작 경로를 LineRenderer로 미리 그립니다.")]
@@ -119,26 +96,18 @@ public class RopeSystem : MonoBehaviour
     AudioSource sfxSource;
 
     readonly RaycastHit2D[] hitBuffer = new RaycastHit2D[16];
-    readonly List<Vector2> wrapRingBuffer = new List<Vector2>(64);
 
     Vector3 previewP1;
     Vector3 previewP2;
     int previewPegSignature;
     int previewSettingsSignature;
 
-    public event System.Action<RopeLimitContext> LengthLimitReached;
-    public event System.Action RopeBroken;
-
-    public bool IsBroken => broken;
     public bool IsStageSetupMode => stageSetupMode;
     public bool IsWrapped => Mathf.Abs(WrapAngle) > clearWindingRadians || HasPegContact();
     public float WrapAngle => MeasureMaxWinding();
     public float PegRadius => pegRadius;
-    public Vector2 PegCenter => pegs.Count > 0 && pegs[0] != null ? (Vector2)pegs[0].position : Vector2.zero;
-    public float TotalRestLength => totalRestLength;
     public float MaximumLength => maximumLength > 0f ? maximumLength : totalRestLength;
     public float CurrentPathLength => MeasurePathLength();
-
 // 접힌/겹친 밧줄을 무시하고, 실제로 당겨야 하는 최소 길이(직선 + Peg 감김 호) 기준 장력을 계산한다.
     public float Tension
     {
@@ -150,32 +119,6 @@ public class RopeSystem : MonoBehaviour
 
             return Mathf.Max(0f, span - MaximumLength - tensionDeadzone);
         }
-    }
-
-    public ReadOnlyCollection<Transform> Pegs => pegs.AsReadOnly();
-
-    public void Configure(Rigidbody2D p1, Rigidbody2D p2, Transform pegTransform, float radius, float extraTurns = 1f)
-    {
-        Configure(p1, p2, new[] { pegTransform }, radius, extraTurns);
-    }
-
-    public void Configure(Rigidbody2D p1, Rigidbody2D p2, IEnumerable<Transform> pegTransforms, float radius, float extraTurns = 1f)
-    {
-        player1 = p1;
-        player2 = p2;
-        pegs.Clear();
-        if (pegTransforms != null)
-        {
-            foreach (Transform pegTransform in pegTransforms)
-            {
-                if (pegTransform != null && !pegs.Contains(pegTransform))
-                    pegs.Add(pegTransform);
-            }
-        }
-        pegRadius = radius;
-        legacyPeg = pegs.Count > 0 ? pegs[0] : null;
-        initialExtraTurns = extraTurns;
-        BuildRope();
     }
 
     /// <summary>
@@ -289,7 +232,6 @@ public class RopeSystem : MonoBehaviour
         System.Array.Copy(prev, breakIndex, prev2, 0, len2);
 
         PlayRopeBreakSounds();
-        RopeBroken?.Invoke();
     }
 
     void OnEnable()
@@ -501,7 +443,6 @@ public class RopeSystem : MonoBehaviour
         {
             int hash = 17;
             hash = hash * 31 + segmentCount;
-            hash = hash * 31 + initialExtraTurns.GetHashCode();
             hash = hash * 31 + wrapRaySamples;
             hash = hash * 31 + particleRadius.GetHashCode();
             hash = hash * 31 + pegRadius.GetHashCode();
@@ -526,13 +467,20 @@ public class RopeSystem : MonoBehaviour
         if (Application.isPlaying)
             EnsurePegComponents();
 
-        Vector2[] path = BuildInitialPath(initialExtraTurns);
+        SetRopePath(BuildInitialPath());
+    }
+
+    /// <summary>
+    /// 이후 시뮬레이션에 쓸 초기 경로(polyline)를 세그먼트 개수에 맞춰 재샘플링해 배치한다.
+    /// </summary>
+    void SetRopePath(Vector2[] path)
+    {
+        if (path == null || path.Length < 2)
+            return;
+
         float pathLength = 0f;
         for (int i = 1; i < path.Length; i++)
             pathLength += Vector2.Distance(path[i - 1], path[i]);
-
-        if (pathLength < 0.01f)
-            pathLength = Vector2.Distance(player1.position, player2.position);
 
         // 💡 [수정] maximumLength로 pathLength를 자르지 않고 실제 배치 거리를 그대로 유지합니다.
 
@@ -571,11 +519,22 @@ public class RopeSystem : MonoBehaviour
         initialized = true;
     }
 
-    Vector2[] BuildInitialPath(float fallbackExtraTurns)
+    Vector2[] BuildInitialPath()
     {
         var path = new List<Vector2> { player1.position };
         path.Add(player2.position);
         return path.ToArray();
+    }
+
+    /// <summary>현재 밧줄 파티클 위치를 polyline 배열로 반환한다. (세팅 캡처용)</summary>
+    public Vector2[] CaptureRopePath() => pos != null ? (Vector2[])pos.Clone() : new Vector2[0];
+
+    /// <summary>저장된 polyline으로 밧줄을 재구성한다. 플레이어 위치는 별도로 Teleport로 맞춘다.</summary>
+    public void RestoreRopePath(Vector2[] path)
+    {
+        if (path == null || path.Length < 2)
+            return;
+        SetRopePath(path);
     }
 
     void Simulate(float dt)
@@ -1213,63 +1172,6 @@ public class RopeSystem : MonoBehaviour
         rb.AddForce(spring + dampingForce, ForceMode2D.Force);
     }
 
-    // [수정] 이동 제한(FindAllowedEndpoint)을 지우고 장력 중심의 이동 처리를 적용한 ClampPlayerMove
-    public Vector2 ClampPlayerMove(PlayerController mover, Vector2 from, Vector2 to)
-    {
-        if (stageSetupMode || broken)
-            return to;
-
-        // 기둥(Peg) 콜라이더 충돌 처리 유지
-        for (int i = 0; i < pegs.Count; i++)
-        {
-            if (pegs[i] == null)
-                continue;
-
-            Collider2D col = GetPegCollider(pegs[i]);
-            if (col != null)
-            {
-                to = ResolvePointAgainstCollider(col, to, 0.35f);
-            }
-            else
-            {
-                Vector2 c = pegs[i].position;
-                float minDist = pegRadius + 0.35f;
-                Vector2 away = to - c;
-                if (away.sqrMagnitude < minDist * minDist)
-                {
-                    Vector2 direction = away.sqrMagnitude > 1e-8f ? away.normalized : ((Vector2)from - c).normalized;
-                    if (direction.sqrMagnitude < 1e-8f)
-                        direction = Vector2.right;
-                    to = c + direction * minDist;
-                }
-            }
-        }
-
-        if (!initialized || totalRestLength <= 0f)
-            return to;
-
-        float maxReach = MaximumLength;
-        float currentPathLength = MeasurePathLengthWithEndpoint(mover, from);
-        float requestedPathLength = MeasurePathLengthWithEndpoint(mover, to);
-
-        // 한계 길이에 도달했을 때 이벤트를 호출해 상태를 알려주되, 
-        // 좌표를 강제로 자르던 FindAllowedEndpoint 연산은 적용하지 않고 
-        // ApplyTension()에서 가해지는 힘으로 자연스럽게 제어되도록 합니다.
-        if (requestedPathLength > maxReach && requestedPathLength >= currentPathLength)
-        {
-            float directDistance = Vector2.Distance(pos[0], pos[pos.Length - 1]);
-            bool isTaut = (directDistance / currentPathLength) >= tautRatio;
-
-            if (isTaut)
-            {
-                LengthLimitReached?.Invoke(new RopeLimitContext(mover, from, to,
-                    mover.Id == PlayerId.Player1 ? player2.transform : player1.transform, maxReach));
-            }
-        }
-
-        return to;
-    }
-
     float MeasurePathLength()
     {
         if (broken)
@@ -1351,22 +1253,6 @@ public class RopeSystem : MonoBehaviour
             }
         }
         return false;
-    }
-
-    float MeasurePathLengthWithEndpoint(PlayerController mover, Vector2 endpoint)
-    {
-        if (pos == null || pos.Length < 2)
-            return 0f;
-
-        float length = 0f;
-        int last = pos.Length - 1;
-        for (int i = 0; i < last; i++)
-        {
-            Vector2 a = i == 0 && mover.Id == PlayerId.Player1 ? endpoint : pos[i];
-            Vector2 b = i + 1 == last && mover.Id == PlayerId.Player2 ? endpoint : pos[i + 1];
-            length += Vector2.Distance(a, b);
-        }
-        return length;
     }
 
     void RemoveMissingPegs() => pegs.RemoveAll(item => item == null);
