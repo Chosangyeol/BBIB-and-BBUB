@@ -5,16 +5,16 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 
 /// <summary>
-/// 3_2 스테이지를 돌진 몬스터 소개용 구성으로 재배치합니다.
+/// 5 스테이지를 돌진 몬스터 소개용 구성으로 재배치합니다.
 /// </summary>
-public static class Stage32SceneBuilder
+public static class Stage5SceneBuilder
 {
-    const string ScenePath = "Assets/Scenes/level_3 2.unity";
-    const string StageDataPath = "Assets/Scenes/ed_level_3 2.asset";
-    const string AutoRunMarkerPath = "Assets/Editor/Stage32SceneBuilder.autorun";
+    const string ScenePath = "Assets/Scenes/level_5.unity";
+    const string StageDataPath = "Assets/Scenes/ed_level_5.asset";
+    const string AutoRunMarkerPath = "Assets/Editor/Stage5SceneBuilder.autorun";
 
     [InitializeOnLoadMethod]
-    static void BuildStage32IfRequested()
+    static void BuildStage5IfRequested()
     {
         if (!System.IO.File.Exists(AutoRunMarkerPath))
             return;
@@ -25,12 +25,12 @@ public static class Stage32SceneBuilder
                 return;
 
             AssetDatabase.DeleteAsset(AutoRunMarkerPath);
-            BuildStage32();
+            BuildStage5();
         };
     }
 
-    [MenuItem("Tools/Stage/Build Stage 3_2")]
-    public static void BuildStage32()
+    [MenuItem("Tools/Stage/Build Stage 5")]
+    public static void BuildStage5()
     {
         Scene scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
 
@@ -43,8 +43,8 @@ public static class Stage32SceneBuilder
         ClearOldGameplayObjects();
         Transform pegRoot = FindOrCreateRoot("PegManager");
         Transform trashRoot = FindOrCreateRoot("TrashManager");
-        Transform obstacleRoot = FindOrCreateRoot("Stage3_2_Obstacles");
-        Transform markerRoot = FindOrCreateRoot("Stage3_2_MovePoints");
+        Transform obstacleRoot = FindOrCreateRoot("Stage5_Obstacles");
+        Transform markerRoot = FindOrCreateRoot("Stage5_MovePoints");
 
         ClearChildren(pegRoot);
         ClearChildren(trashRoot);
@@ -67,7 +67,7 @@ public static class Stage32SceneBuilder
         AssetDatabase.SaveAssets();
         StageGridSnapper.SnapAllStageScenesToQuarterGrid();
 
-        Debug.Log("Stage32SceneBuilder: level_3 2 스테이지 제작 완료");
+        Debug.Log("Stage5SceneBuilder: level_5 스테이지 제작 완료");
     }
 
     static StageData LoadOrCreateStageData()

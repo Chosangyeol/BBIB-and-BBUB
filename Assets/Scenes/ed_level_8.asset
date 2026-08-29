@@ -10,7 +10,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: a11b22c33d44e55f6677889900aa11bb, type: 3}
-  m_Name: ed_level_3 1
+  m_Name: ed_level_8
   m_EditorClassIdentifier: Assembly-CSharp::StageData
-  playerA_StartPos: {x: -15, y: -4}
-  playerB_StartPos: {x: 15, y: 4}
+  playerA_StartPos: {x: 5, y: 50}
+  playerB_StartPos: {x: -5, y: 50}
