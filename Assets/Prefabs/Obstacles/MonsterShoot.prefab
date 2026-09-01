@@ -1,0 +1,160 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &4852851707954473266
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5445855664831597778}
+  - component: {fileID: 6129384750192837461}
+  m_Layer: 0
+  m_Name: MonsterShoot
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5445855664831597778
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4852851707954473266}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 918611698143277534}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &6129384750192837461
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4852851707954473266}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a7c3e91f4b2d48c6a1e5f8d0c3b7a924, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ThrowingMonster
+  animator: {fileID: 0}
+  visualRoot: {fileID: 918611698143277534}
+  throwPoint: {fileID: 8341506972314059683}
+  projectilePrefab: {fileID: 1928374650011223349, guid: c9e5a13f6d4f50e8c3a7b0f2e5d9c146, type: 3}
+  player1: {fileID: 0}
+  player2: {fileID: 0}
+  targetMarkerPrefab: {fileID: 1968100333203407724, guid: d2d13b0a48930744ba3751d33f1c6fa5, type: 3}
+  markerOffset: {x: 0, y: 1.5, z: 0}
+  aimDuration: 3
+  projectileSpeed: 8
+  throwPoseDuration: 0.2
+  recoverDuration: 1
+  inheritPlatformVelocity: 1
+  aimTriggerName: Aim
+  throwTriggerName: Throw
+  idleTriggerName: Idle
+  deathMessage: "\uD22C\uCC99 \uBB34\uAE30\uC5D0 \uB9DE\uC558\uC2B5\uB2C8\uB2E4!"
+--- !u!1 &7230495861203948572
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8341506972314059683}
+  m_Layer: 0
+  m_Name: ThrowPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8341506972314059683
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7230495861203948572}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0.5, z: 0}
+  m_LocalScale: {x: 0.5, y: 0.5, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 918611698143277534}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &4455370753879100718
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 5445855664831597778}
+    m_Modifications:
+    - target: {fileID: 3561001918119148784, guid: 66f3488b6dc51e9469f15921b254cace, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3561001918119148784, guid: 66f3488b6dc51e9469f15921b254cace, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 3561001918119148784, guid: 66f3488b6dc51e9469f15921b254cace, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3561001918119148784, guid: 66f3488b6dc51e9469f15921b254cace, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3561001918119148784, guid: 66f3488b6dc51e9469f15921b254cace, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3561001918119148784, guid: 66f3488b6dc51e9469f15921b254cace, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3561001918119148784, guid: 66f3488b6dc51e9469f15921b254cace, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3561001918119148784, guid: 66f3488b6dc51e9469f15921b254cace, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3561001918119148784, guid: 66f3488b6dc51e9469f15921b254cace, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3561001918119148784, guid: 66f3488b6dc51e9469f15921b254cace, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5185044346886888857, guid: 66f3488b6dc51e9469f15921b254cace, type: 3}
+      propertyPath: m_Name
+      value: Enemy_3
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects:
+    - targetCorrespondingSourceObject: {fileID: 3561001918119148784, guid: 66f3488b6dc51e9469f15921b254cace, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 8341506972314059683}
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 66f3488b6dc51e9469f15921b254cace, type: 3}
+--- !u!4 &918611698143277534 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 3561001918119148784, guid: 66f3488b6dc51e9469f15921b254cace, type: 3}
+  m_PrefabInstance: {fileID: 4455370753879100718}
+  m_PrefabAsset: {fileID: 0}
