@@ -26,6 +26,11 @@ public class StageInitializer : MonoBehaviour
     [Tooltip("false면 캡처 단축키 비활성 (플레이 중 실수로 덮어쓰는 것 방지).")]
     [SerializeField] bool enableCaptureShortcut = true;
 
+    [Header("Editor Preview")]
+    [Tooltip("Scene 뷰에 StageData의 시작 위치와 저장된 밧줄 경로를 표시합니다.")]
+    [SerializeField] bool showStageDataPreview = true;
+    [SerializeField, Min(0.05f)] float previewMarkerRadius = 0.5f;
+
     public bool IsSetupComplete { get; private set; }
     public bool IsSettingUp { get; private set; }
 
@@ -170,6 +175,54 @@ public class StageInitializer : MonoBehaviour
         UnityEditor.AssetDatabase.SaveAssets();
 #endif
     }
+
+#if UNITY_EDITOR
+    void OnDrawGizmos()
+    {
+        if (!showStageDataPreview || stageData == null)
+            return;
+
+        Vector3 playerAPosition = new Vector3(
+            stageData.playerA_StartPos.x,
+            stageData.playerA_StartPos.y,
+            0f);
+        Vector3 playerBPosition = new Vector3(
+            stageData.playerB_StartPos.x,
+            stageData.playerB_StartPos.y,
+            0f);
+
+        DrawStartPosition(
+            playerAPosition,
+            new Color(0.2f, 0.85f, 1f, 0.95f),
+            $"Player A  ({playerAPosition.x:0.##}, {playerAPosition.y:0.##})");
+        DrawStartPosition(
+            playerBPosition,
+            new Color(1f, 0.45f, 0.25f, 0.95f),
+            $"Player B  ({playerBPosition.x:0.##}, {playerBPosition.y:0.##})");
+
+        Vector2[] ropePath = stageData.capturedRopePath;
+        if (ropePath == null || ropePath.Length < 2)
+            return;
+
+        UnityEditor.Handles.color = new Color(1f, 0.85f, 0.15f, 0.9f);
+        for (int i = 1; i < ropePath.Length; i++)
+        {
+            Vector3 from = new Vector3(ropePath[i - 1].x, ropePath[i - 1].y, 0f);
+            Vector3 to = new Vector3(ropePath[i].x, ropePath[i].y, 0f);
+            UnityEditor.Handles.DrawAAPolyLine(3f, from, to);
+        }
+    }
+
+    void DrawStartPosition(Vector3 position, Color color, string label)
+    {
+        UnityEditor.Handles.color = color;
+        UnityEditor.Handles.DrawSolidDisc(position, Vector3.forward, previewMarkerRadius);
+        UnityEditor.Handles.DrawWireDisc(position, Vector3.forward, previewMarkerRadius * 1.35f);
+        UnityEditor.Handles.Label(
+            position + Vector3.up * (previewMarkerRadius + 0.25f),
+            label);
+    }
+#endif
 
     void ClearPegInitialWrapFlags()
     {

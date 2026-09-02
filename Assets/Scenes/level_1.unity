@@ -788,8 +788,7 @@ Transform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 345113163}
+  m_Children: []
   m_Father: {fileID: 1490391252}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &345113162
@@ -825,7 +824,7 @@ Transform:
   - {fileID: 1990438849}
   - {fileID: 1379610006}
   - {fileID: 2122956488}
-  m_Father: {fileID: 318687808}
+  m_Father: {fileID: 1490391252}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!4 &346272905 stripped
 Transform:
@@ -2853,6 +2852,7 @@ Transform:
   - {fileID: 1717144880}
   - {fileID: 26473138}
   - {fileID: 1009142566}
+  - {fileID: 345113163}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1504597530
@@ -5816,8 +5816,8 @@ SceneRoots:
   - {fileID: 671969013}
   - {fileID: 35109741}
   - {fileID: 470799399}
-  - {fileID: 682306621}
   - {fileID: 1490391252}
+  - {fileID: 682306621}
   - {fileID: 1504597531}
   - {fileID: 1590132751}
   - {fileID: 1368595512}
