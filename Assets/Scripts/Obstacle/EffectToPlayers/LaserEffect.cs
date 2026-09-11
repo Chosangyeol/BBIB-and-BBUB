@@ -134,7 +134,7 @@ public class LaserManager : MonoBehaviour
     public void OnEnter(PlayerController player)
     {
         Debug.Log("사망");
-        CanvasIngame.Instance.Death("레이저");
+        CanvasIngame.Instance.Death("의문의 광선에게 파괴 되었습니다!");
     }
 
     private void OnTriggerEnter2D(Collider2D collision)

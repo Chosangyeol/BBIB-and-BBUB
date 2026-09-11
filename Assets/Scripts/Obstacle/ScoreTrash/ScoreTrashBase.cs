@@ -10,6 +10,8 @@ public class ScoreTrashBase : MonoBehaviour
     [SerializeField] Sprite trashSprite;
     [FormerlySerializedAs("sprites")]
     [SerializeField, HideInInspector] Sprite[] legacySprites;
+    [Tooltip("고정 Sprite가 없을 때 Sprite 목록에서 무작위로 선택합니다.")]
+    [SerializeField] bool randomizeSpriteFromList;
 
     private void Start()
     {
@@ -19,15 +21,27 @@ public class ScoreTrashBase : MonoBehaviour
         if (spriteRenderer == null)
             return;
 
-        if (trashSprite != null)
+        Sprite selectedSprite = trashSprite;
+        if (selectedSprite == null && legacySprites != null && legacySprites.Length > 0)
         {
-            spriteRenderer.sprite = trashSprite;
+            int startIndex = randomizeSpriteFromList
+                ? Random.Range(0, legacySprites.Length)
+                : 0;
+
+            // 목록 중 일부가 비어 있어도 다음 유효한 Sprite를 사용한다.
+            for (int offset = 0; offset < legacySprites.Length; offset++)
+            {
+                int index = (startIndex + offset) % legacySprites.Length;
+                if (legacySprites[index] == null)
+                    continue;
+
+                selectedSprite = legacySprites[index];
+                break;
+            }
         }
-        else if (legacySprites != null && legacySprites.Length > 0)
-        {
-            // 기존 프리팹은 랜덤 선택하지 않고 첫 번째 Sprite를 고정 사용한다.
-            spriteRenderer.sprite = legacySprites[0];
-        }
+
+        if (selectedSprite != null)
+            spriteRenderer.sprite = selectedSprite;
     }
 
     public void SwitchEnable(bool isEnable)

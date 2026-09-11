@@ -128,6 +128,10 @@ PrefabInstance:
       propertyPath: m_Color.r
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: -6092579361610169219, guid: 9e2b7185c24c27440ad3505e4c07c277, type: 3}
+      propertyPath: m_SortingOrder
+      value: 3
+      objectReference: {fileID: 0}
     - target: {fileID: 8808311463865070054, guid: 9e2b7185c24c27440ad3505e4c07c277, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
