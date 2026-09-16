@@ -3212,11 +3212,11 @@ PrefabInstance:
     - target: {fileID: 5872506268606389701, guid: 7e87bda259e1af64cb1233794a51f890, type: 3}
       propertyPath: 'movePoints.Array.data[0]'
       value: 
-      objectReference: {fileID: 1117423452}
+      objectReference: {fileID: 1388668705}
     - target: {fileID: 5872506268606389701, guid: 7e87bda259e1af64cb1233794a51f890, type: 3}
       propertyPath: 'movePoints.Array.data[1]'
       value: 
-      objectReference: {fileID: 377541540}
+      objectReference: {fileID: 308895861}
     - target: {fileID: 6489398117307745302, guid: 7e87bda259e1af64cb1233794a51f890, type: 3}
       propertyPath: m_Name
       value: MoveAsteroid_ExitTiming (1)

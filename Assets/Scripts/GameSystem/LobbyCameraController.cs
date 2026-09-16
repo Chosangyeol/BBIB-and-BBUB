@@ -7,8 +7,6 @@ public class LobbyCameraController : MonoBehaviour
     [SerializeField] PlayerManager playerManager;
 
     [Header("Follow")]
-    [Tooltip("두 플레이어가 모두 이 영역을 넘어가야 카메라가 움직입니다.")]
-    [SerializeField] Vector2 deadZone = new(2.5f, 1.5f);
     [SerializeField, Min(0.01f)] float smoothTime = 0.3f;
     [SerializeField, Min(0f)] float maximumSpeed = 20f;
 
@@ -38,19 +36,9 @@ public class LobbyCameraController : MonoBehaviour
             initialized = true;
         }
 
-        targetPosition.x = CalculateAxisTarget(
-            targetPosition.x,
-            player1.x,
-            player2.x,
-            deadZone.x
-        );
-
-        targetPosition.y = CalculateAxisTarget(
-            targetPosition.y,
-            player1.y,
-            player2.y,
-            deadZone.y
-        );
+        Vector2 playerCenter = (player1 + player2) * 0.5f;
+        targetPosition.x = playerCenter.x;
+        targetPosition.y = playerCenter.y;
 
         ClampTargetToBounds();
 
@@ -64,27 +52,6 @@ public class LobbyCameraController : MonoBehaviour
         );
         nextPosition.z = transform.position.z;
         transform.position = nextPosition;
-    }
-
-    static float CalculateAxisTarget(
-        float currentTarget,
-        float player1,
-        float player2,
-        float deadZoneSize)
-    {
-        float halfDeadZone = Mathf.Max(0f, deadZoneSize);
-        float trailingPosition = Mathf.Min(player1, player2);
-        float leadingPosition = Mathf.Max(player1, player2);
-
-        // 두 플레이어가 모두 오른쪽/위쪽 경계를 넘었을 때만 전진한다.
-        if (trailingPosition > currentTarget + halfDeadZone)
-            return trailingPosition - halfDeadZone;
-
-        // 두 플레이어가 모두 왼쪽/아래쪽 경계를 넘었을 때만 후진한다.
-        if (leadingPosition < currentTarget - halfDeadZone)
-            return leadingPosition + halfDeadZone;
-
-        return currentTarget;
     }
 
     bool TryGetPlayerPositions(out Vector2 player1, out Vector2 player2)
@@ -129,20 +96,7 @@ public class LobbyCameraController : MonoBehaviour
 
     void OnValidate()
     {
-        deadZone.x = Mathf.Max(0f, deadZone.x);
-        deadZone.y = Mathf.Max(0f, deadZone.y);
         smoothTime = Mathf.Max(0.01f, smoothTime);
         maximumSpeed = Mathf.Max(0f, maximumSpeed);
     }
-
-#if UNITY_EDITOR
-    void OnDrawGizmosSelected()
-    {
-        Gizmos.color = new Color(0.2f, 0.8f, 1f, 0.7f);
-        Gizmos.DrawWireCube(
-            transform.position,
-            new Vector3(deadZone.x * 2f, deadZone.y * 2f, 0f)
-        );
-    }
-#endif
 }

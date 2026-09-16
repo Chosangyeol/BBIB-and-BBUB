@@ -42,6 +42,7 @@ public class ThrowingMonster : MonoBehaviour
     [SerializeField] bool inheritPlatformVelocity = true;
 
     [Header("Animation Triggers")]
+    [SerializeField] string attackBoolName = "isAttacking";
     [SerializeField] string aimTriggerName = "Aim";
     [SerializeField] string throwTriggerName = "Throw";
     [SerializeField] string idleTriggerName = "Idle";
@@ -92,6 +93,7 @@ public class ThrowingMonster : MonoBehaviour
 
     void OnDisable()
     {
+        SetAnimatorBool(attackBoolName, false);
         HideTargetMarker();
     }
 
@@ -112,13 +114,11 @@ public class ThrowingMonster : MonoBehaviour
             case EThrowingMonsterState.Aiming:
                 if (!RefreshTargetOrIdle())
                     break;
-                LookAtTarget();
                 if (TickState(aimDuration))
                     BeginThrow();
                 break;
 
             case EThrowingMonsterState.Throwing:
-                LookAtTarget();
                 if (TickState(throwPoseDuration))
                     BeginRecover();
                 break;
@@ -135,6 +135,7 @@ public class ThrowingMonster : MonoBehaviour
         state = EThrowingMonsterState.Aiming;
         stateElapsed = 0f;
         throwSpawned = false;
+        SetAnimatorBool(attackBoolName, true);
         SetAnimatorTrigger(aimTriggerName);
         ShowTargetMarker();
     }
@@ -153,6 +154,7 @@ public class ThrowingMonster : MonoBehaviour
         state = EThrowingMonsterState.Recovering;
         stateElapsed = 0f;
         currentTarget = null;
+        SetAnimatorBool(attackBoolName, false);
     }
 
     void ReturnToIdle()
@@ -160,6 +162,7 @@ public class ThrowingMonster : MonoBehaviour
         HideTargetMarker();
         state = EThrowingMonsterState.Idle;
         stateElapsed = 0f;
+        SetAnimatorBool(attackBoolName, false);
         SetAnimatorTrigger(idleTriggerName);
     }
 
@@ -195,19 +198,6 @@ public class ThrowingMonster : MonoBehaviour
             currentTarget = null;
 
         return currentTarget;
-    }
-
-    void LookAtTarget()
-    {
-        if (currentTarget == null || visualRoot == null)
-            return;
-
-        Vector2 toTarget = (Vector2)currentTarget.transform.position - ThrowOrigin;
-        if (toTarget.sqrMagnitude < 0.0001f)
-            return;
-
-        float angle = Mathf.Atan2(toTarget.y, toTarget.x) * Mathf.Rad2Deg;
-        visualRoot.rotation = Quaternion.Euler(0f, 0f, angle);
     }
 
     void SpawnProjectile()
@@ -344,12 +334,38 @@ public class ThrowingMonster : MonoBehaviour
     void SetAnimatorTrigger(string triggerName)
     {
         if (animator == null || animator.runtimeAnimatorController == null ||
-            string.IsNullOrWhiteSpace(triggerName))
+            string.IsNullOrWhiteSpace(triggerName) ||
+            !HasAnimatorParameter(triggerName, AnimatorControllerParameterType.Trigger))
         {
             return;
         }
 
         animator.SetTrigger(triggerName);
+    }
+
+    void SetAnimatorBool(string parameterName, bool value)
+    {
+        if (animator == null || animator.runtimeAnimatorController == null ||
+            string.IsNullOrWhiteSpace(parameterName) ||
+            !HasAnimatorParameter(parameterName, AnimatorControllerParameterType.Bool))
+        {
+            return;
+        }
+
+        animator.SetBool(parameterName, value);
+    }
+
+    bool HasAnimatorParameter(string parameterName, AnimatorControllerParameterType type)
+    {
+        AnimatorControllerParameter[] parameters = animator.parameters;
+        for (int i = 0; i < parameters.Length; i++)
+        {
+            AnimatorControllerParameter parameter = parameters[i];
+            if (parameter.type == type && parameter.name == parameterName)
+                return true;
+        }
+
+        return false;
     }
 
     void OnValidate()
