@@ -80,6 +80,18 @@ PrefabInstance:
       propertyPath: m_LocalRotation.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -7552582706839291426, guid: 57dfd8cc17f450e4ba52ae5d42700a87, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -7552582706839291426, guid: 57dfd8cc17f450e4ba52ae5d42700a87, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -7552582706839291426, guid: 57dfd8cc17f450e4ba52ae5d42700a87, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: -12474165469362080, guid: 57dfd8cc17f450e4ba52ae5d42700a87, type: 3}
       propertyPath: m_LocalPosition.x
       value: -2.365

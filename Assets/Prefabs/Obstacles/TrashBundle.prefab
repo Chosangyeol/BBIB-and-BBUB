@@ -82,7 +82,7 @@ SpriteRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_Sprite: {fileID: 10913, guid: 0000000000000000f000000000000000, type: 0}
-  m_Color: {r: 0.63473177, g: 1, b: 0, a: 0.19607843}
+  m_Color: {r: 0.5536382, g: 0.735849, b: 0.23186183, a: 0.5882353}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -223,6 +223,10 @@ MonoBehaviour:
   effectAmount: 0.2
   effectDuration: 0
   destroyOnEnter: 0
+  alphaPulseRenderer: {fileID: 661408828354745687}
+  minimumAlpha: 50
+  maximumAlpha: 150
+  alphaFadeDuration: 1.5
 --- !u!1 &3873456894200424790
 GameObject:
   m_ObjectHideFlags: 0
