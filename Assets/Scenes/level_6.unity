@@ -934,7 +934,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LobbyCameraController
   playerManager: {fileID: 149215763}
-  deadZone: {x: 7, y: 3}
   smoothTime: 0.3
   maximumSpeed: 20
   cameraBounds: {fileID: 997774506}
@@ -2705,6 +2704,18 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 2033233834}
     m_Modifications:
+    - target: {fileID: 4852851707954473266, guid: 0fb0942d35e49724a82e7399b5c5ea5b, type: 3}
+      propertyPath: m_Name
+      value: MonsterShoot
+      objectReference: {fileID: 0}
+    - target: {fileID: 5445855664831597778, guid: 0fb0942d35e49724a82e7399b5c5ea5b, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 5445855664831597778, guid: 0fb0942d35e49724a82e7399b5c5ea5b, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.5
+      objectReference: {fileID: 0}
     - target: {fileID: 5445855664831597778, guid: 0fb0942d35e49724a82e7399b5c5ea5b, type: 3}
       propertyPath: m_LocalPosition.x
       value: -32
@@ -2744,10 +2755,6 @@ PrefabInstance:
     - target: {fileID: 5445855664831597778, guid: 0fb0942d35e49724a82e7399b5c5ea5b, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4852851707954473266, guid: 0fb0942d35e49724a82e7399b5c5ea5b, type: 3}
-      propertyPath: m_Name
-      value: MonsterShoot
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -3033,6 +3040,18 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 2033233834}
     m_Modifications:
+    - target: {fileID: 4852851707954473266, guid: 0fb0942d35e49724a82e7399b5c5ea5b, type: 3}
+      propertyPath: m_Name
+      value: MonsterShoot (2)
+      objectReference: {fileID: 0}
+    - target: {fileID: 5445855664831597778, guid: 0fb0942d35e49724a82e7399b5c5ea5b, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 5445855664831597778, guid: 0fb0942d35e49724a82e7399b5c5ea5b, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.5
+      objectReference: {fileID: 0}
     - target: {fileID: 5445855664831597778, guid: 0fb0942d35e49724a82e7399b5c5ea5b, type: 3}
       propertyPath: m_LocalPosition.x
       value: 31
@@ -3072,10 +3091,6 @@ PrefabInstance:
     - target: {fileID: 5445855664831597778, guid: 0fb0942d35e49724a82e7399b5c5ea5b, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4852851707954473266, guid: 0fb0942d35e49724a82e7399b5c5ea5b, type: 3}
-      propertyPath: m_Name
-      value: MonsterShoot (2)
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -4293,13 +4308,25 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 2033233834}
     m_Modifications:
+    - target: {fileID: 4852851707954473266, guid: 0fb0942d35e49724a82e7399b5c5ea5b, type: 3}
+      propertyPath: m_Name
+      value: MonsterShoot (1)
+      objectReference: {fileID: 0}
+    - target: {fileID: 5445855664831597778, guid: 0fb0942d35e49724a82e7399b5c5ea5b, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 5445855664831597778, guid: 0fb0942d35e49724a82e7399b5c5ea5b, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.5
+      objectReference: {fileID: 0}
     - target: {fileID: 5445855664831597778, guid: 0fb0942d35e49724a82e7399b5c5ea5b, type: 3}
       propertyPath: m_LocalPosition.x
       value: -13
       objectReference: {fileID: 0}
     - target: {fileID: 5445855664831597778, guid: 0fb0942d35e49724a82e7399b5c5ea5b, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 15
+      value: 13
       objectReference: {fileID: 0}
     - target: {fileID: 5445855664831597778, guid: 0fb0942d35e49724a82e7399b5c5ea5b, type: 3}
       propertyPath: m_LocalPosition.z
@@ -4332,10 +4359,6 @@ PrefabInstance:
     - target: {fileID: 5445855664831597778, guid: 0fb0942d35e49724a82e7399b5c5ea5b, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4852851707954473266, guid: 0fb0942d35e49724a82e7399b5c5ea5b, type: 3}
-      propertyPath: m_Name
-      value: MonsterShoot (1)
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
