@@ -13,7 +13,7 @@ public class ThrowingMonster : MonoBehaviour
 {
     [Header("References")]
     [SerializeField] Animator animator;
-    [Tooltip("조준 시 회전할 외형. 비우면 자식 Enemy_3를 찾습니다.")]
+    [Tooltip("조준 시 사용할 외형. 비우면 자식 Enemy_4 또는 Enemy_3를 찾습니다.")]
     [SerializeField] Transform visualRoot;
     [SerializeField] Transform throwPoint;
     [SerializeField] ThrownWeapon projectilePrefab;
@@ -34,8 +34,8 @@ public class ThrowingMonster : MonoBehaviour
     [SerializeField, Min(0f)] float aimDuration = 3f;
     [Tooltip("총알의 속도를 조정합니다.")]
     [SerializeField, Min(0.1f)] float projectileSpeed = 8f;
-    [Tooltip("던지는 순간에 던지는 포즈를 유지하는 시간. 이 시간이 끝나면 Idle로 돌아갑니다.")]
-    [SerializeField, Min(0f)] float throwPoseDuration = 0.2f;
+    [Tooltip("던지는 순간에 던지는 포즈를 유지하는 시간. Attack 클립 길이에 맞춥니다.")]
+    [SerializeField, Min(0f)] float throwPoseDuration = 0.85f;
     [Tooltip("Idle로 돌아온 뒤 다음 조준까지 대기하는 시간입니다.")]
     [SerializeField, Min(0f)] float recoverDuration = 1f;
     [Tooltip("던지는 순간에 운석(이 오브젝트)의 이동 속도를 무기에 더합니다.")]
@@ -43,6 +43,7 @@ public class ThrowingMonster : MonoBehaviour
 
     [Header("Animation Triggers")]
     [SerializeField] string attackBoolName = "isAttacking";
+    [SerializeField] string lookIndexName = "LookIndex";
     [SerializeField] string aimTriggerName = "Aim";
     [SerializeField] string throwTriggerName = "Throw";
     [SerializeField] string idleTriggerName = "Idle";
@@ -83,6 +84,9 @@ public class ThrowingMonster : MonoBehaviour
     GameObject activeHead;
     int currentOutwardIndex = -1;
     int currentSide = -1;
+    int appliedLookIndex = -1;
+    bool appliedAttacking;
+    bool useLookIndexAnimator;
 
     Vector2 ThrowOrigin => throwPoint != null
         ? (Vector2)throwPoint.position
@@ -99,7 +103,9 @@ public class ThrowingMonster : MonoBehaviour
 
         if (visualRoot == null)
         {
-            Transform enemy = transform.Find("Enemy_3");
+            Transform enemy = transform.Find("Enemy_4");
+            if (enemy == null)
+                enemy = transform.Find("Enemy_3");
             visualRoot = enemy != null
                 ? enemy
                 : (animator != null ? animator.transform : transform);
@@ -109,8 +115,13 @@ public class ThrowingMonster : MonoBehaviour
             throwPoint = visualRoot != null ? visualRoot : transform;
 
         lastWorldPosition = transform.position;
-        BindMissingHeads();
-        CacheHeadObjects();
+        useLookIndexAnimator = HasAnimatorParameter(lookIndexName, AnimatorControllerParameterType.Int);
+        if (!useLookIndexAnimator)
+        {
+            BindMissingHeads();
+            CacheHeadObjects();
+        }
+
         LookIdleLeft();
     }
 
@@ -172,7 +183,7 @@ public class ThrowingMonster : MonoBehaviour
         state = EThrowingMonsterState.Aiming;
         stateElapsed = 0f;
         throwSpawned = false;
-        SetAnimatorBool(attackBoolName, true);
+        SetAnimatorBool(attackBoolName, false);
         SetAnimatorTrigger(aimTriggerName);
         ShowTargetMarker();
     }
@@ -181,6 +192,7 @@ public class ThrowingMonster : MonoBehaviour
     {
         state = EThrowingMonsterState.Throwing;
         stateElapsed = 0f;
+        ApplyLookPose(Mathf.Max(appliedLookIndex, 0), true);
         SetAnimatorTrigger(throwTriggerName);
         SpawnProjectile();
     }
@@ -386,8 +398,26 @@ public class ThrowingMonster : MonoBehaviour
         animator.SetBool(parameterName, value);
     }
 
+    void SetAnimatorInt(string parameterName, int value)
+    {
+        if (animator == null || animator.runtimeAnimatorController == null ||
+            string.IsNullOrWhiteSpace(parameterName) ||
+            !HasAnimatorParameter(parameterName, AnimatorControllerParameterType.Int))
+        {
+            return;
+        }
+
+        animator.SetInteger(parameterName, value);
+    }
+
     bool HasAnimatorParameter(string parameterName, AnimatorControllerParameterType type)
     {
+        if (animator == null || animator.runtimeAnimatorController == null ||
+            string.IsNullOrWhiteSpace(parameterName))
+        {
+            return false;
+        }
+
         AnimatorControllerParameter[] parameters = animator.parameters;
         for (int i = 0; i < parameters.Length; i++)
         {
@@ -401,6 +431,12 @@ public class ThrowingMonster : MonoBehaviour
 
     void UpdateHeadLook()
     {
+        if (state == EThrowingMonsterState.Throwing)
+        {
+            ApplyLookPose(Mathf.Max(appliedLookIndex, 0), true);
+            return;
+        }
+
         if (!ShouldLookAtTarget)
         {
             LookIdleLeft();
@@ -414,7 +450,7 @@ public class ThrowingMonster : MonoBehaviour
     {
         currentOutwardIndex = 0;
         currentSide = 0;
-        SetActiveHead(FirstAvailable(headLeft17, headLeft19, headLeft20, headRight17));
+        ApplyLookPose(0, false);
     }
 
     void LookAtWorldPosition(Vector3 worldPosition)
@@ -430,7 +466,42 @@ public class ThrowingMonster : MonoBehaviour
         int outward = PickOutwardIndex(ElevationFromHorizontal(dir));
         currentSide = side;
         currentOutwardIndex = outward;
-        SetActiveHead(HeadFor(side, outward));
+        ApplyLookPose(LookIndexFrom(side, outward), false);
+    }
+
+    static int LookIndexFrom(int side, int outward)
+    {
+        outward = Mathf.Clamp(outward, 0, 2);
+        if (side == 0)
+            return outward;
+
+        return 5 - outward;
+    }
+
+    void ApplyLookPose(int lookIndex, bool attacking)
+    {
+        lookIndex = Mathf.Clamp(lookIndex, 0, 5);
+        if (appliedLookIndex == lookIndex && appliedAttacking == attacking)
+            return;
+
+        appliedLookIndex = lookIndex;
+        appliedAttacking = attacking;
+
+        if (useLookIndexAnimator)
+        {
+            SetAnimatorInt(lookIndexName, lookIndex);
+            SetAnimatorBool(attackBoolName, attacking);
+            return;
+        }
+
+        SetActiveHead(HeadForLookIndex(lookIndex));
+    }
+
+    GameObject HeadForLookIndex(int lookIndex)
+    {
+        int side = lookIndex <= 2 ? 0 : 1;
+        int outward = lookIndex <= 2 ? lookIndex : 5 - lookIndex;
+        return HeadFor(side, outward);
     }
 
     int PickSide(float dirX)

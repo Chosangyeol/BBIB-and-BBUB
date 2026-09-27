@@ -2184,6 +2184,14 @@ PrefabInstance:
       value: MonsterShoot
       objectReference: {fileID: 0}
     - target: {fileID: 5445855664831597778, guid: 0fb0942d35e49724a82e7399b5c5ea5b, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 5445855664831597778, guid: 0fb0942d35e49724a82e7399b5c5ea5b, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 1.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 5445855664831597778, guid: 0fb0942d35e49724a82e7399b5c5ea5b, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
       objectReference: {fileID: 0}

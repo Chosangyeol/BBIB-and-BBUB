@@ -2710,11 +2710,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5445855664831597778, guid: 0fb0942d35e49724a82e7399b5c5ea5b, type: 3}
       propertyPath: m_LocalScale.x
-      value: 0.5
+      value: 1.5
       objectReference: {fileID: 0}
     - target: {fileID: 5445855664831597778, guid: 0fb0942d35e49724a82e7399b5c5ea5b, type: 3}
       propertyPath: m_LocalScale.y
-      value: 0.5
+      value: 1.5
       objectReference: {fileID: 0}
     - target: {fileID: 5445855664831597778, guid: 0fb0942d35e49724a82e7399b5c5ea5b, type: 3}
       propertyPath: m_LocalPosition.x
@@ -3046,11 +3046,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5445855664831597778, guid: 0fb0942d35e49724a82e7399b5c5ea5b, type: 3}
       propertyPath: m_LocalScale.x
-      value: 0.5
+      value: 1.5
       objectReference: {fileID: 0}
     - target: {fileID: 5445855664831597778, guid: 0fb0942d35e49724a82e7399b5c5ea5b, type: 3}
       propertyPath: m_LocalScale.y
-      value: 0.5
+      value: 1.5
       objectReference: {fileID: 0}
     - target: {fileID: 5445855664831597778, guid: 0fb0942d35e49724a82e7399b5c5ea5b, type: 3}
       propertyPath: m_LocalPosition.x
@@ -4308,17 +4308,25 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 2033233834}
     m_Modifications:
+    - target: {fileID: 190604635479852928, guid: 0fb0942d35e49724a82e7399b5c5ea5b, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 1.102364
+      objectReference: {fileID: 0}
+    - target: {fileID: 190604635479852928, guid: 0fb0942d35e49724a82e7399b5c5ea5b, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.38942963
+      objectReference: {fileID: 0}
     - target: {fileID: 4852851707954473266, guid: 0fb0942d35e49724a82e7399b5c5ea5b, type: 3}
       propertyPath: m_Name
       value: MonsterShoot (1)
       objectReference: {fileID: 0}
     - target: {fileID: 5445855664831597778, guid: 0fb0942d35e49724a82e7399b5c5ea5b, type: 3}
       propertyPath: m_LocalScale.x
-      value: 0.5
+      value: 1.5
       objectReference: {fileID: 0}
     - target: {fileID: 5445855664831597778, guid: 0fb0942d35e49724a82e7399b5c5ea5b, type: 3}
       propertyPath: m_LocalScale.y
-      value: 0.5
+      value: 1.5
       objectReference: {fileID: 0}
     - target: {fileID: 5445855664831597778, guid: 0fb0942d35e49724a82e7399b5c5ea5b, type: 3}
       propertyPath: m_LocalPosition.x
