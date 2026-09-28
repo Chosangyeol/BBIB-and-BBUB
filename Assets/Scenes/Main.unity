@@ -1376,8 +1376,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "2026 \uC778\uB514 (inD) \uAC8C\uC784\uC7BC @ \uB300\uC804      \uD300
-    5\uC9D5\uC5B4"
+  m_text: "2026 \uCDA9\uCCAD\uAD8C \uC778\uB514\uAC8C\uC784 \uACF5\uBAA8\uC804 \uC778\uB514\uC720(indie\xB7U)
+    \uC9C0\uC6D0 \uBE4C\uB4DC"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 88c0e7d37b052ed47926802fbe9cfa26, type: 2}
   m_sharedMaterial: {fileID: 5395988750132361738, guid: 88c0e7d37b052ed47926802fbe9cfa26, type: 2}
