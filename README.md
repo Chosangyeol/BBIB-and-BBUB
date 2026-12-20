@@ -36,6 +36,8 @@ Assets/Scripts/
 ├─ Obstacle/       함정·몬스터·맵 상호작용·점수
 ├─ GameSystem/     로비 게이트, 씬 전환, 저장
 ├─ Player/         플레이어, 효과 적용
-└─ UI/             컷씬, 진행 UI
+├─ Stage/          스테이지 데이터와 초기화
+├─ UI/             컷씬, 진행 UI
+└─ Editor/         스테이지 제작 에디터 창
 Assets/Scenes/     Lobby, level_1 ~ level_8, Intro/EndingCutscene
 ```
