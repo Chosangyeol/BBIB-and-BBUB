@@ -11,6 +11,51 @@
 | 장르 | 2D 탑뷰 · 로컬 2인 협동·경쟁 · 퍼즐 액션 (PC) |
 | 개발 인원 | 6인 (기획 1, 개발 4, 아트 1) |
 
+## 🎮 게임 방법
+
+- 두 플레이어가 로컬에서 줄에 묶인 로봇을 하나씩 조작합니다.
+- 스테이지가 시작되면 줄이 기둥(Peg)에 감긴 채로 놓여 있습니다. 줄을 모두 풀고 쓰레기를 다 모은 뒤, 둘이 함께 로켓에 타면 클리어입니다.
+- 서로 반대로 당겨 줄이 팽팽한 상태가 오래 이어지면 줄이 끊어지고, 제한 시간이 끝나거나 함정에 걸려도 실패합니다.
+
+## 🏗️ 게임 구조
+
+씬 흐름은 `IntroCutscene` → `Lobby`(스테이지 선택) → `level_1` ~ `level_8` → `EndingCutscene`입니다. 각 레벨 씬은 같은 매니저 구성 위에 기둥, 함정, 쓰레기 배치만 다르게 얹는 방식입니다.
+
+```mermaid
+flowchart LR
+  subgraph Core[로프 코어]
+    Rope[RopeSystem<br/>베를레 밧줄·감김·장력]
+    Peg[PegManager / Peg<br/>줄이 감기는 기둥]
+  end
+  Player[PlayerController ×2<br/>이동·당기기] <-->|양 끝 연결| Rope
+  Peg --> Rope
+  Effector[Effector<br/>속도 효과 합산] --> Player
+  subgraph Obstacles[함정·기믹]
+    Effects[플레이어 효과<br/>Slow·Kill·Knockback·Pull·Laser]
+    Monsters[SleepingMonster·WallChargeMonster<br/>ThrowingMonster]
+    Map[ButtonInteract → Door<br/>ObstacleMove]
+  end
+  Effects --> Effector
+  Effects -->|사망| HUD
+  Monsters -->|사망| HUD
+  Trash[TrashManager<br/>쓰레기 수집] --> HUD[CanvasIngame<br/>타이머·장력 게이지·승패]
+  Rope -->|감긴 각도·장력| HUD
+  HUD -->|클리어| Win[TryWinArea<br/>로켓 탑승]
+  StageData[(StageData<br/>ScriptableObject)] --> Init[StageInitializer<br/>시작 위치·줄 모양 복원]
+  Init --> Rope
+```
+
+| 구성 요소 | 역할 |
+| --- | --- |
+| `RopeSystem` | 두 플레이어를 잇는 베를레(Verlet) 밧줄. 기둥 감김 판정, 최대 길이와 장력, 끊어짐 처리 |
+| `PegManager`, `Peg` | 줄이 감길 수 있는 기둥 목록과 시작 시 감김 방향·횟수 |
+| `PlayerController`, `PlayerManager` | 두 플레이어의 이동·당기기 입력, 줄 연결, 사망 처리 |
+| `Effector` | 함정이 거는 감속 같은 효과를 출처별로 모아 최종 이동 속도를 계산 |
+| 함정·기믹 (`Obstacle/`) | 감속·즉사·넉백·끌어당김·레이저 효과, 몬스터 기믹, 버튼·문, 움직이는 장애물 |
+| `StageData`, `StageInitializer` | 에디터에서 줄 모양을 캡처해 ScriptableObject에 저장하고, 레벨 시작 시 그대로 복원 |
+| `CanvasIngame` | 제한 시간, 장력 게이지, 남은 쓰레기, 클리어 조건(줄 풀림 + 쓰레기 0) 판정, 사망·재시작 |
+| `LobbyGate`, `SceneLoader`, `UserDataManager` | 로비에서 스테이지 입장, 씬 전환, 진행 상황 저장 |
+
 ## 👤 조상열 담당 부분
 
 > 팀 프로젝트 저장소를 개인 계정으로 가져온 것입니다.
