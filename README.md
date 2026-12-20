@@ -58,7 +58,7 @@ flowchart LR
 
 ## 👤 조상열 담당 부분
 
-> 팀 프로젝트 저장소를 개인 계정으로 가져온 것입니다.
+> 이 저장소는 팀 원본 저장소 [pobadoba/rope](https://github.com/pobadoba/rope)를 포크한 것입니다.
 > 포트폴리오: [chosangyeol.github.io](https://chosangyeol.github.io/bbib.html)
 
 개발 파트에서 맵에 배치되는 함정과 기믹을 처음부터 끝까지 맡았고, 게임 스크립트의 약 52%를 작성했습니다.
