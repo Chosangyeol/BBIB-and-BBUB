@@ -61,7 +61,7 @@ flowchart LR
 > 이 저장소는 팀 원본 저장소 [pobadoba/rope](https://github.com/pobadoba/rope)를 포크한 것입니다.
 > 포트폴리오: [chosangyeol.github.io](https://chosangyeol.github.io/bbib.html)
 
-개발 파트에서 맵에 배치되는 함정과 기믹을 처음부터 끝까지 맡았고, 게임 스크립트의 약 52%를 작성했습니다.
+개발 파트에서 맵에 배치되는 함정과 기믹을 처음부터 끝까지 맡았습니다.
 핵심인 로프 시스템은 개발 4명이 함께 구현했고, 후반에는 기획 지원으로 함정·맵 배치를 같이 정했습니다.
 
 | 영역 | 담당 내용 | 주요 파일 |
